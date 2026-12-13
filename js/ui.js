@@ -1,10 +1,13 @@
 let messages = {};
 /** Load a UI locale. */
-export async function locale(language = 'fr') {
-  const response = await fetch(new URL('./i18n/'+language+'.json',import.meta.url));
+export async function locale(language = 'fr',isCurrent=()=>true) {
+  const response = await fetch(new URL('./i18n/'+language+'.json?v=2',import.meta.url));
   if (!response.ok) throw Error(response.status);
-  messages = await response.json();
+  const next = await response.json();
+  if (!isCurrent()) return false;
+  messages = next;
   document.documentElement.lang = language;
+  return true;
 }
 /** Look up a translated message and substitute named parameters. */
 export const t = (key, values = {}) => (messages[key] ?? key).replace(/\{(\w+)\}/g,(_,name) => values[name] ?? '');
@@ -46,3 +49,8 @@ export const range = (item,state) => format(item.start,state)+(item.end !== item
 export const money = value => new Intl.NumberFormat(document.documentElement.lang,{style:'currency',currency:'EUR'}).format(value);
 /** Create a random identifier on secure or plain HTTP static servers. */
 export const uid = () => [...crypto.getRandomValues(new Uint8Array(16))].map(byte=>byte.toString(16).padStart(2,'0')).join('');
+/** Translate known official calendar labels while preserving local and custom titles. */
+export function officialName(name) {
+  const key=name.normalize('NFD').replace(/\p{Diacritic}/gu,'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+  return messages.officialNames?.[key] ?? name;
+}

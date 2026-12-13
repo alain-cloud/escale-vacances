@@ -1,3 +1,4 @@
+import {religiousDates} from './modules/religious.js';
 import {add,bounds,days,valid} from './modules/dates.js';
 import {easter,holidays} from './modules/holidays.js';
 import {schoolDate} from './modules/school.js';
@@ -38,6 +39,20 @@ export async function tests() {
       const result=conflicts(trip,{...state,schoolPending:{start:'2027-05-10',end:'2027-12-31'}});
       equal(result.missed,[]);
       equal(result.uncertain,['2027-05-10']);
+    }],
+    ['Fêtes chrétiennes mobiles recalculées selon l’année',()=>{
+      equal(religiousDates(2027,'christian').find(item=>item.key==='easterSunday')?.date,'2027-03-28');
+      equal(religiousDates(2028,'christian').find(item=>item.key==='easterSunday')?.date,'2028-04-16');
+    }],
+    ['Calendrier hégirien : fêtes datées de l’année choisie',()=>{
+      const rows=religiousDates(2027,'muslim');
+      check(rows.some(item=>item.key==='ramadan'));
+      check(rows.some(item=>item.key==='eidFitr'));
+      check(rows.every(item=>item.date.startsWith('2027-')));
+    }],
+    ['Calendrier hébraïque : fêtes à cheval sur le Nouvel An civil',()=>{
+      check(religiousDates(2027,'jewish').some(item=>item.key==='roshHashana'&&item.date==='2027-10-02'));
+      check(religiousDates(2028,'jewish').some(item=>item.key==='hanukkah'&&item.date==='2028-01-01'));
     }],
     ['Validation des imports',()=>{equal(validate(state),state);rejects({...state,year:'2027'},'year');rejects({...state,vacations:[{...trip,end:'2027-05-01'}]},'vacations');rejects({...state,vacations:[{...trip,members:['introuvable']}]},'vacations');}],
     ['ICS à fin exclusive et rappels',()=>{const output=toICS({...state,events:[{...trip,repeat:'weekly',reminder:2}]});check(output.includes('DTEND;VALUE=DATE:20270511'));check(output.includes('RRULE:FREQ=WEEKLY'));check(output.includes('TRIGGER:-P2D'));}],

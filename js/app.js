@@ -1,26 +1,86 @@
+import {religiousDates,fetchJewishDates,traditions} from './modules/religious.js';
 import {add,bounds,overlaps,today,valid,weekday} from './modules/dates.js';
 import {fetchHolidays,holidays} from './modules/holidays.js';
 import {fetchSchool} from './modules/school.js';
 import {optimize} from './modules/optimizer.js';
 import {download,load,readCache,save,toCSV,toICS,validate,writeCache} from './modules/storage.js';
-import {calendar, dayIndex,layers} from './components/calendar.js';
-import {balances,recommendations} from './components/recommendations.js';
-import {timeline} from './components/timeline.js';
-import {collections,eventForm,preview,readEvent} from './components/eventForm.js';
-import {memberForm,readSettings,settings,zoneName} from './components/settings.js';
-import {button,e,format,h,icon,locale,range,t,uid} from './ui.js';
+import {calendar, dayIndex,layers} from './components/calendar.js?v=2';
+import {balances,recommendations} from './components/recommendations.js?v=2';
+import {timeline} from './components/timeline.js?v=2';
+import {collections,eventForm,preview,readEvent} from './components/eventForm.js?v=2';
+import {memberForm,readSettings,settings,zoneName} from './components/settings.js?v=2';
+import {button,e,format,h,icon,locale,officialName,range,t,uid} from './ui.js?v=2';
 
 const $ = selector => document.querySelector(selector);
 const dialog = $('#dialog');
 const bus = new EventTarget();
-const ui = {view:'year',month:0,layers:new Set(layers),expanded:false,loading:false};
+const ui = {religious:new Map(),view:'year',month:0,layers:new Set(layers),expanded:false,loading:false};
 const past = [], future = [];
+let language='fr', languageRequest=0;
 let state, localData, options, index, active, sync, toastTimer, drag;
 const notice = message => {
   $('#toast').textContent = message;
   clearTimeout(toastTimer);
   toastTimer = setTimeout(()=>$('#toast').textContent='',6000);
 };
+
+function preference(key, value) {
+  try {
+    if (value === undefined) return localStorage.getItem('escale-pref:'+key);
+    localStorage.setItem('escale-pref:'+key,value);
+  } catch { /* Preferences still apply in the current session. */ }
+}
+
+async function changeLanguage(next) {
+  const request = ++languageRequest;
+  try {
+    if (!await locale(next,()=>request===languageRequest)) return;
+    language=next;
+    preference('language',next);
+    document.title=t('pageTitle');
+    document.querySelectorAll('[data-text]').forEach(node=>node.textContent=t(node.dataset.text));
+    if (state) render();
+  } catch {
+    if (!state) throw Error('locale');
+    if (request===languageRequest) notice(t('languageFailed'));
+  }
+}
+
+function religiousData() {
+  const next={};
+  for (const tradition of traditions.filter(key=>ui.layers.has(key))) {
+    const key=state.year+':'+tradition;
+    if (!ui.religious.has(key)) {
+      const cache=tradition==='jewish' ? readCache('observances:'+key) : null;
+      const rows=cache?.rows ?? religiousDates(state.year,tradition);
+      ui.religious.set(key,{rows,source:cache?.rows?'cache':'computed',timestamp:cache?.timestamp});
+    }
+    next[tradition]=ui.religious.get(key);
+  }
+  return next;
+}
+
+async function refreshReligious(force=false) {
+  const year=state.year;
+  const key=year+':jewish';
+  const current=religiousData().jewish;
+  if (!current || ui.religiousRequest || !force && current.timestamp && Date.now()-current.timestamp<86400000) return;
+  const request={year};
+  ui.religiousRequest=request;
+  render();
+  try {
+    const rows=await fetchJewishDates(year,AbortSignal.timeout(6500));
+    const timestamp=Date.now();
+    writeCache('observances:'+key,rows,timestamp);
+    ui.religious.set(key,{rows,source:'hebcal',timestamp});
+  } catch {
+    ui.religious.set(key,{...current,offline:true});
+  } finally {
+    if (ui.religiousRequest===request) ui.religiousRequest=null;
+    if (state.year===year) render();
+    else if (ui.layers.has('jewish')) refreshReligious();
+  }
+}
 
 function regionalSchool(planner) {
   const key = planner.zone === 'DROM' ? planner.territory ?? 'guadeloupe' : planner.zone;
@@ -42,15 +102,18 @@ function render() {
     : focus?.dataset.view ? '[data-view="'+focus.dataset.view+'"]' : null;
   document.documentElement.dataset.theme = state.theme ?? 'light';
   const regional = state.mode === 'file' ? null : regionalSchool(state);
-  const calendarState = {...state,schoolPending:regional?.pending};
+  const calendarState = {...state,schoolPending:regional?.pending,religious:religiousData()};
+  if (state.mode==='internet') {
+    for (const section of ['holidays','schoolHolidays']) calendarState[section]=state[section].map(item=>({...item,name:officialName(item.name)}));
+  }
   options = optimize(calendarState);
   index = dayIndex(calendarState);
   const zone = zoneName(state.zone,state.territory);
   $('#header').innerHTML = `<div class="topbar"><a class="brand" href="#main"><img class="brand-icon" src="./assets/escale.svg" width="43" height="43" alt=""><span>Escale<small>${h('brandSubtitle')}</small></span></a>
   <nav aria-label="${h('navigation')}"><a href="#planning" class="nav-current">${icon('calendar')}${h('calendar')}</a><a href="#ponts">${icon('sparkle')}${h('navBridges')}</a><a href="#agenda">${icon('list')}${h('agenda')}</a></nav>
-  <div class="header-actions">${button('export','export','download','secondary')}${button('settings','settings','settings','icon-button',true)}</div></div>`;
+  <div class="header-actions"><div class="language-switch" role="group" aria-label="${h('language')}">${['fr','en'].map(code=>`<button type="button" lang="${code}" data-action="language-${code}" aria-pressed="${code===language}">${code.toUpperCase()}</button>`).join('')}</div>${button('export','export','download','secondary')}${button('settings','settings','settings','icon-button',true)}</div></div>`;
   const intro = $('#intro');
-  const introKey = state.year+'|'+zone;
+  const introKey = state.year+'|'+zone+'|'+language;
   if (intro.dataset.context !== introKey) {
     intro.dataset.context = introKey;
     intro.innerHTML = `<div class="intro-main"><div class="zone-pill">${icon('pin')}${h('franceZone',{zone})}</div><h1>${h('hero',{year:state.year})}</h1><p>${h('heroHelp')}</p></div>
@@ -91,6 +154,7 @@ function history(from,to) {
   ui.loading=false;
   to.push(state);
   state=from.pop();
+  queueMicrotask(()=>refreshReligious());
   ui.focus=null;
   bus.dispatchEvent(new Event('change'));
 }
@@ -188,6 +252,7 @@ function changeSettings(values) {
   ui.focus=null;
   const modeChanged = state.mode!==next.mode;
   commit(next);
+  if (contextChanged) refreshReligious();
   if (next.mode==='internet' && (contextChanged || modeChanged || !next.synced)) refresh();
 }
 function shiftYear(step) {
@@ -215,7 +280,14 @@ const actions = {
   'previous-year':()=>shiftYear(-1),'next-year':()=>shiftYear(1),
   'previous-month':()=>advanceMonth(-1),'next-month':()=>advanceMonth(1),
   'create-leave':()=>edit('vacations'),'create-event':()=>edit('events'),'create-exclusion':()=>edit('exclusions'),
-  manage,refresh:()=>refresh(true,true),undo:()=>history(past,future),redo:()=>history(future,past),
+  manage,refresh:()=>{refresh(true,true);refreshReligious(true);},
+  'refresh-religious':()=>{
+    for (const tradition of traditions.filter(key=>key!=='jewish')) ui.religious.delete(state.year+':'+tradition);
+    render();
+    if (ui.layers.has('jewish')) refreshReligious(true);
+    else notice(t('refreshed'));
+  },
+  'language-fr':()=>changeLanguage('fr'),'language-en':()=>changeLanguage('en'),undo:()=>history(past,future),redo:()=>history(future,past),
   ideas:()=>{ui.expanded=!ui.expanded;render();},
   'add-member':()=>{
     $('#family-fields').insertAdjacentHTML('beforeend',memberForm({id:uid(),name:'',role:'child',color:'#805ad5'}));
@@ -268,7 +340,12 @@ document.addEventListener('click',event=>{
     edit('vacations',{start:item.start,end:item.end,type:item.type,title:item.holiday?.name??t('schoolBreak'),members:state.family.filter(member=>member.role==='parent'||(item.school&&member.schooled!==false)).map(member=>member.id)});
   } else if (month!==undefined) {ui.month=Number(month);ui.view='month';render();$('#planning .month h3 button')?.focus();}
   else if (view) {ui.view=view;render();}
-  else if (layer) {ui.layers.has(layer)?ui.layers.delete(layer):ui.layers.add(layer);render();}
+  else if (layer) {
+    ui.layers.has(layer)?ui.layers.delete(layer):ui.layers.add(layer);
+    if (traditions.includes(layer)) preference('religious',traditions.filter(key=>ui.layers.has(key)).join(','));
+    render();
+    if (layer==='jewish'&&ui.layers.has(layer)) refreshReligious();
+  }
   else if (date && !dialog.open) details(date);
 });
 document.addEventListener('input',event=>{
@@ -296,6 +373,7 @@ document.addEventListener('submit',async event=>{
       const next={...validate(parsed),mode:'file',sources:{holidays:'file',schoolHolidays:'file'},synced:0};
       sync?.abort();ui.loading=false;ui.focus=null;
       commit(next);
+      refreshReligious();
       dialog.close();
     } else {
       const {section,rowId}=active;
@@ -382,8 +460,10 @@ document.addEventListener('keydown',event=>{
 dialog.addEventListener('close',()=>{active=null;});
 
 async function boot() {
-  await locale();
-  document.querySelectorAll('[data-text]').forEach(node=>node.textContent=t(node.dataset.text));
+  try {await changeLanguage(preference('language')==='en'?'en':'fr');}
+  catch {await changeLanguage('fr');}
+  const religious=preference('religious')?.split(',') ?? [];
+  traditions.filter(key=>religious.includes(key)).forEach(key=>ui.layers.add(key));
   const sources={holidays:'ferie-france',schoolHolidays:'vacations-zone-c',regionalSchool:'vacances-regionales',events:'evenements',exclusions:'exclusions'};
   const data = await Promise.all(Object.entries(sources).map(async ([section,file])=>{
     try {
@@ -404,5 +484,6 @@ async function boot() {
   }
   render();
   if (state.mode==='internet') refresh();
+  refreshReligious();
 }
 boot().catch(()=>{ $('#main').textContent='Impossible de charger Escale. / Escale could not load.'; });

@@ -28,6 +28,16 @@ Ouvrez [le planificateur local](http://127.0.0.1:8765/) ou [la suite de tests](h
 
 Les événements peuvent se répéter chaque semaine ou chaque année. Les rappels apparaissent dans le planificateur et accompagnent l’export ICS. Les 40 dernières modifications de la session peuvent être annulées et rétablies.
 
+## Langue et fêtes religieuses
+
+- **FR / EN** change la langue des commandes, des formulaires et de l’affichage des dates. Les titres saisis et importés gardent leur formulation d’origine.
+- Les calques **Chrétiennes**, **Musulmanes** et **Juives** sont désactivés au départ et peuvent être combinés. Escale mémorise la langue et les calques sur cet appareil.
+- Les principales fêtes chrétiennes suivent le calendrier occidental. Les dates fixes et celles liées à Pâques sont calculées pour chaque année affichée.
+- Les fêtes musulmanes sont recalculées à partir du calendrier hégirien Umm al-Qura fourni par le navigateur. Les dates sont indicatives et peuvent varier selon l’observation locale de la lune.
+- Les fêtes juives suivent le calendrier de la diaspora. Escale interroge [Hebcal](https://www.hebcal.com/home/195/jewish-calendar-rest-api) à l’activation ou au changement d’année, conserve les résultats en cache et peut calculer les fêtes principales hors ligne. **Actualiser les fêtes** relance le calcul et force la requête Hebcal si le calque juif est actif.
+
+Ces calques sont informatifs. Leur activation ne change ni les vacances scolaires ni les jours déduits des quotas de congés.
+
 ## Choisir une source de données
 
 | Mode | Fonctionnement |
@@ -65,7 +75,7 @@ Un fichier d’échange contient les champs racine `version` (`"1.0"`), `year`, 
 | `index.html`, `css/styles.css`, `assets/` | Interface, thèmes, mise en page imprimable, logo, favicon et illustration |
 | `js/app.js`, `js/components/` | État, historique et interface du planificateur |
 | `js/modules/` | Dates, sources officielles, optimisation, validation et exports |
-| `js/i18n/` | Dictionnaires français et anglais. L’interface démarre en français. |
+| `js/i18n/` | Dictionnaires français et anglais. Le français est utilisé par défaut. |
 | `data/` | Calendriers et données de secours |
 | `tests.html`, `js/tests.js` | Tests de régression exécutables dans le navigateur |
 

@@ -291,3 +291,25 @@ fieldset legend {font-weight:700}
   #intro .zone-pill {background:none;color:var(--ink);border-color:var(--line)}
   #intro::before,#intro::after {display:none}
 }
+.language-switch {display:flex;align-items:center;gap:2px;background:var(--bg);border:1px solid var(--line);border-radius:8px;padding:2px}
+.language-switch button {font-size:11px;font-weight:750;min-width:27px;min-height:31px;border-radius:5px;padding:3px}
+.language-switch button[aria-pressed=true] {background:var(--soft);color:var(--soft-ink)}
+.religion-controls {margin:0 0 12px;padding:7px 10px;display:flex;align-items:center;flex-wrap:wrap;gap:5px 9px;border:1px solid var(--line);border-radius:9px;font-size:12px}
+.religion-controls .legend {border:0;padding:0;margin:0}
+.religion-controls .secondary {min-height:27px;padding:3px 8px;font-size:11px}
+.religious-notes {width:100%;display:grid;gap:2px}
+.religious-notes:empty {display:none}
+.dot.christian {background:#9e4935}
+.dot.muslim {background:#11838c}
+.dot.jewish {background:#5366bd}
+.day.christian:not(.schoolHolidays):not(.holidays):not(.vacations):not(.events) {background-color:var(--holiday)}
+.day.muslim:not(.schoolHolidays):not(.holidays):not(.vacations):not(.events) {background-color:var(--soft)}
+.day.jewish:not(.schoolHolidays):not(.holidays):not(.vacations):not(.events) {background-color:var(--leave)}
+.day.selecting,.day[aria-current=date] {background:var(--accent);color:var(--paper)}
+@media(max-width:410px) {
+  .header-actions {gap:4px}
+  .header-actions .secondary {padding-inline:7px}
+  .brand {gap:5px;font-size:20px}
+  .brand small {font-size:10px}
+  .brand-icon {width:34px;height:34px}
+}

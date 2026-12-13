@@ -203,5 +203,6 @@
   "hanukkah": "Hanoucca",
   "purim": "Pourim",
   "tuBiShvat": "Tou Bichvat",
-  "tishaBav": "Ticha Beav"
+  "tishaBav": "Ticha Beav",
+  "exportFailed": "Le fichier n’a pas pu être partagé ou téléchargé."
 }

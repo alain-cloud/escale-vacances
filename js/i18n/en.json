@@ -243,5 +243,6 @@
     "vacances de la premiere periode": "First term break",
     "vacances de la troisieme periode": "Third term break",
     "vacances de la quatrieme periode": "Fourth term break"
-  }
+  },
+  "exportFailed": "The file could not be shared or downloaded."
 }

@@ -1,7 +1,7 @@
 import {add,bounds,days,includes,today,weekday,weekend} from '../modules/dates.js';
 import {traditions} from '../modules/religious.js';
 import {occurrences} from '../modules/optimizer.js';
-import {button,e,h,format,t} from '../ui.js?v=2';
+import {button,e,h,format,t} from '../ui.js?v=3';
 export const layers = ['holidays','schoolHolidays','vacations','events','weekends','exclusions'];
 /** Build the date index used by the calendar and day details. */
 export function dayIndex(state) {

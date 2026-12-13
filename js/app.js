@@ -1,15 +1,16 @@
+import {native,shareFile} from './modules/mobile.js';
 import {religiousDates,fetchJewishDates,traditions} from './modules/religious.js';
 import {add,bounds,overlaps,today,valid,weekday} from './modules/dates.js';
 import {fetchHolidays,holidays} from './modules/holidays.js';
 import {fetchSchool} from './modules/school.js';
 import {optimize} from './modules/optimizer.js';
 import {download,load,readCache,save,toCSV,toICS,validate,writeCache} from './modules/storage.js';
-import {calendar, dayIndex,layers} from './components/calendar.js?v=2';
-import {balances,recommendations} from './components/recommendations.js?v=2';
-import {timeline} from './components/timeline.js?v=2';
-import {collections,eventForm,preview,readEvent} from './components/eventForm.js?v=2';
-import {memberForm,readSettings,settings,zoneName} from './components/settings.js?v=2';
-import {button,e,format,h,icon,locale,officialName,range,t,uid} from './ui.js?v=2';
+import {calendar, dayIndex,layers} from './components/calendar.js?v=3';
+import {balances,recommendations} from './components/recommendations.js?v=3';
+import {timeline} from './components/timeline.js?v=3';
+import {collections,eventForm,preview,readEvent} from './components/eventForm.js?v=3';
+import {memberForm,readSettings,settings,zoneName} from './components/settings.js?v=3';
+import {button,e,format,h,icon,locale,officialName,range,t,uid} from './ui.js?v=3';
 
 const $ = selector => document.querySelector(selector);
 const dialog = $('#dialog');
@@ -262,8 +263,16 @@ function shiftYear(step) {
 function importDialog() {
   open(t('import'),`<form id="import-form"><p>${h('importHelp')}</p><label><span>${h('file')}</span><input type="file" name="file" accept=".json,application/json" required></label><p class="form-error" role="alert"></p><div class="form-actions"><button class="primary" type="submit">${h('import')}</button></div></form>`);
 }
+async function exportFile(name,content,type) {
+  try {
+    if (native) await shareFile(name,content);
+    else download(name,content,type);
+  } catch {
+    notice(t('exportFailed'));
+  }
+}
 function exportDialog() {
-  open(t('export'),`<div class="export-options">${button('json','exportJSON','download','secondary')}${button('ics','exportICS','calendar','secondary')}${button('csv','exportCSV','list','secondary')}${button('print','print','download','secondary')}${button('import','import','download','secondary')}</div>`);
+  open(t('export'),`<div class="export-options">${button('json','exportJSON','download','secondary')}${button('ics','exportICS','calendar','secondary')}${button('csv','exportCSV','list','secondary')}${native?'':button('print','print','download','secondary')}${button('import','import','download','secondary')}</div>`);
 }
 function advanceMonth(step) {
   ui.month+=step;
@@ -313,9 +322,9 @@ const actions = {
     notice(t('deleted'));
   },
   import:importDialog,export:exportDialog,
-  json:()=>download('escale-'+state.year+'.json',JSON.stringify(state,null,2),'application/json'),
-  ics:()=>download('escale-'+state.year+'.ics',toICS(state),'text/calendar;charset=utf-8'),
-  csv:()=>download('escale-'+state.year+'.csv',toCSV(state,[t('date'),t('member'),t('type')],{cp:t('cp'),rtt:t('rtt')}),'text/csv;charset=utf-8'),
+  json:()=>exportFile('escale-'+state.year+'.json',JSON.stringify(state,null,2),'application/json'),
+  ics:()=>exportFile('escale-'+state.year+'.ics',toICS(state),'text/calendar;charset=utf-8'),
+  csv:()=>exportFile('escale-'+state.year+'.csv',toCSV(state,[t('date'),t('member'),t('type')],{cp:t('cp'),rtt:t('rtt')}),'text/csv;charset=utf-8'),
   print:()=>{
     dialog.close();
     const view=ui.view;
@@ -460,6 +469,7 @@ document.addEventListener('keydown',event=>{
 dialog.addEventListener('close',()=>{active=null;});
 
 async function boot() {
+  document.documentElement.classList.toggle('native-app',native);
   try {await changeLanguage(preference('language')==='en'?'en':'fr');}
   catch {await changeLanguage('fr');}
   const religious=preference('religious')?.split(',') ?? [];

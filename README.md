@@ -84,3 +84,33 @@ Pour mettre à jour un calendrier régional, vérifiez l’arrêté de l’acad�
 ## Déploiement GitHub Pages
 
 Le site est servi depuis la racine de la branche `main`. Pour déployer une copie, ouvrez **Settings → Pages**, choisissez **Deploy from a branch**, puis **main** et **/(root)**. Le fichier `.nojekyll` active la publication directe des fichiers statiques. Les liens internes utilisent des chemins relatifs pour fonctionner sous le chemin du dépôt.
+
+## Applications iOS et Android
+
+Les applications Capacitor embarquent le calendrier, les traductions et les fichiers de secours. Elles démarrent sans connexion. Une connexion permet d’actualiser les sources externes. Le partage natif est utilisé pour les exports JSON, ICS et CSV. L’impression PDF est accessible dans la version web.
+
+### Préparer les deux projets
+
+```sh
+npm ci
+npm test
+npm run mobile:sync
+```
+
+Le dossier temporaire `mobile-web/` est régénéré à partir des fichiers du site. Les projets natifs se trouvent dans `ios/` et `android/`. Après une modification du site, relancez `npm run mobile:sync` avant la compilation. Le site GitHub Pages reste utilisable sans npm.
+
+### iOS
+
+Avec Node.js 22 ou supérieur et Xcode 26 ou supérieur sur macOS, lancez `npm run ios:open`. Xcode résout les dépendances via Swift Package Manager. Sélectionnez le programme **App** et un simulateur. Pour installer sur un iPhone ou archiver une version de distribution, choisissez une équipe Apple dans **Signing & Capabilities** et vérifiez la disponibilité de l’identifiant `fr.escale.vacances`.
+
+### Android
+
+Avec Node.js 22 ou supérieur et Android Studio 2025.2.1 ou supérieur, lancez `npm run android:open`. Utilisez le SDK Android 36 et un JDK 21 (fourni par les versions compatibles d’Android Studio). Pour générer l’APK de test en ligne de commande après synchronisation, lancez `./gradlew :app:assembleDebug` depuis `android/` (`gradlew.bat` sous Windows). Le fichier se trouve dans `android/app/build/outputs/apk/debug/app-debug.apk`. Une version Google Play nécessite un App Bundle signé et un compte Play Console.
+
+### Transférer un planning
+
+Chaque application conserve son propre planning. Pour le déplacer entre le navigateur, l’iPhone et Android, exportez-le en JSON et importez-le dans l’application de destination.
+
+### Domaine personnalisé
+
+GitHub Pages est configuré pour `escale.alaeddinenajjar.com`. Dans la zone Cloudflare `alaeddinenajjar.com`, l’enregistrement `CNAME` de `escale` doit pointer vers `alain-cloud.github.io` en mode **DNS uniquement**. Après validation DNS et émission du certificat par GitHub Pages, activez **Enforce HTTPS**. Le stockage du navigateur dépend de l’adresse du site. Pour reprendre un planning créé sous l’ancienne adresse, utilisez l’export puis l’import JSON.

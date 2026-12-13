@@ -1,0 +1,9 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="title">
+  <title id="title">Escale</title>
+  <rect x="1" y="1" width="62" height="62" rx="17" fill="#123d35"/>
+  <circle cx="45" cy="19" r="6" fill="#ffdb8d"/>
+  <path d="M31 11 17 36h14Z" fill="#fff5df"/>
+  <path d="M34 16v20h14Z" fill="#9cd5c1"/>
+  <path d="M14 40h36l-7 8H23Z" fill="#fff5df"/>
+  <path d="M10 52c4-3 7-3 11 0s7 3 11 0 7-3 11 0 7 3 11 0" fill="none" stroke="#9cd5c1" stroke-width="2.8" stroke-linecap="round"/>
+</svg>

@@ -1,0 +1,109 @@
+import {add, bounds, overlaps, valid} from './dates.js';
+import {leaveDates, leaveTypes} from './optimizer.js';
+import {territories} from './school.js';
+const key = 'escale-planner-v1';
+const isObject = item => item && typeof item === 'object' && !Array.isArray(item);
+const string = value => typeof value === 'string';
+const label = value => string(value) && value.trim().length > 0;
+const color = value => string(value) && /^#[0-9a-f]{6}$/i.test(value);
+const amount = value => typeof value === 'number' && Number.isFinite(value) && value >= 0;
+const optional = (value, check) => value === undefined || check(value);
+const oneOf = options => value => options.includes(value);
+const dateRange = item => isObject(item) && valid(item.start) && valid(item.end) && item.start <= item.end && Date.parse(item.end)-Date.parse(item.start) <= 366*86400000;
+const id = item => isObject(item) && label(item.id);
+const budget = item => isObject(item) && Object.values(item).every(amount);
+/** Validate the full state and report the first invalid section. */
+export function validate(state) {
+  if (!isObject(state) || state.version !== '1.0') throw Error('version');
+  if (!Number.isInteger(state.year) || state.year < 1900 || state.year > 2199) throw Error('year');
+  if (!['A','B','C','Corse','DROM'].includes(state.zone)) throw Error('zone');
+  if (!optional(state.territory,oneOf(Object.keys(territories)))) throw Error('zone');
+  const checks = {
+    family: item => id(item) && label(item.name) && ['parent','child'].includes(item.role) && color(item.color) && optional(item.cp,amount) && optional(item.rtt,amount) && optional(item.schooled,x => typeof x === 'boolean'),
+    holidays: item => isObject(item) && valid(item.date) && label(item.name),
+    schoolHolidays: item => dateRange(item) && label(item.name),
+    vacations: item => id(item) && dateRange(item) && label(item.title) && leaveTypes.includes(item.type) && optional(item.budget,budget) && optional(item.notes,string)
+      && Array.isArray(item.members) && item.members.length && new Set(item.members).size === item.members.length && item.members.every(member => state.family.some(person => person.id === member)),
+    events: item => id(item) && dateRange(item) && label(item.title) && optional(item.color,color) && optional(item.repeat,oneOf(['none','weekly','yearly']))
+      && optional(item.notes,string) && optional(item.icon,string) && optional(item.reminder,value => Number.isInteger(value) && value >= 0) && optional(item.budget,amount),
+    exclusions: item => id(item) && dateRange(item) && label(item.title)
+  };
+  for (const [section,check] of Object.entries(checks)) {
+    const rows = state[section];
+    if (!Array.isArray(rows) || !rows.every(check)) throw Error(section);
+    if (['family','vacations','events','exclusions'].includes(section) && new Set(rows.map(item => item.id)).size !== rows.length) throw Error(section);
+  }
+  if (state.calendars !== undefined) {
+    if (!isObject(state.calendars)) throw Error('settings');
+    for (const section of ['holidays','schoolHolidays']) {
+      const entries = state.calendars[section];
+      if (!isObject(entries) || !Object.values(entries).every(rows => Array.isArray(rows) && rows.every(checks[section]))) throw Error(section);
+    }
+  }
+  if (!optional(state.mode,oneOf(['internet','manual','file'])) || !optional(state.theme,oneOf(['light','dark','system'])) ||
+      !optional(state.dateFormat,oneOf(['short','long','iso'])) || !optional(state.weekStart,oneOf([0,1])) ||
+      !optional(state.region,oneOf(['metropole','alsace-moselle',...Object.keys(territories)])) || !optional(state.synced,amount) ||
+      !optional(state.sources,value => isObject(value) && ['holidays','schoolHolidays'].every(section => ['online','cache','local','computed','missing','manual','file'].includes(value[section])))) throw Error('settings');
+  return state;
+}
+/** Read and validate a saved planner. */
+export function load() {
+  const saved = localStorage.getItem(key);
+  return saved ? validate(JSON.parse(saved)) : null;
+}
+/** Persist a planner snapshot. */
+export const save = state => localStorage.setItem(key,JSON.stringify(state));
+/** Read a cached response for one data source. */
+export function readCache(key) {
+  try {return JSON.parse(localStorage.getItem('escale-cache:'+key));} catch {return null;}
+}
+/** Cache a response with its fetch timestamp. */
+export function writeCache(key, rows, timestamp) {
+  try {localStorage.setItem('escale-cache:'+key,JSON.stringify({rows,timestamp}));} catch { /* The active response remains usable. */ }
+}
+/** Download a generated file. */
+export function download(name, content, type) {
+  const url = URL.createObjectURL(new Blob([content],{type}));
+  const link = document.createElement('a');
+  link.href = url;
+  link.download = name;
+  link.click();
+  setTimeout(() => URL.revokeObjectURL(url),1000);
+}
+const escape = value => String(value).replaceAll('\\','\\\\').replace(/\r?\n/g,'\\n').replace(/([,;])/g,'\\$1');
+const compact = date => date.replaceAll('-','');
+/** Serialize the displayed calendar to all-day iCalendar events. */
+export function toICS(state) {
+  const year = bounds(state.year);
+  const items = [...state.holidays.map(item => ({title:item.name,start:item.date,end:item.date})), ...state.schoolHolidays.map(item => ({...item,title:item.name})),
+    ...state.vacations,...state.events,...state.exclusions].filter(item => item.repeat && item.repeat !== 'none' ? item.start <= year.end : overlaps(item,year));
+  const stamp = new Date().toISOString().replace(/[-:]|\.\d+/g,'');
+  const lines = ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Escale//Planner//FR','CALSCALE:GREGORIAN'];
+  items.forEach((item,index) => {
+    lines.push('BEGIN:VEVENT','UID:'+encodeURIComponent(item.id ?? item.start+'-'+index)+'@escale.local','DTSTAMP:'+stamp,
+      'DTSTART;VALUE=DATE:'+compact(item.start),'DTEND;VALUE=DATE:'+compact(add(item.end,1)),'SUMMARY:'+escape(item.title));
+    if (item.notes) lines.push('DESCRIPTION:'+escape(item.notes));
+    if (item.repeat && item.repeat !== 'none') lines.push('RRULE:FREQ='+item.repeat.toUpperCase());
+    if (item.reminder > 0) lines.push('BEGIN:VALARM','TRIGGER:-P'+item.reminder+'D','ACTION:DISPLAY','DESCRIPTION:'+escape(item.title),'END:VALARM');
+    lines.push('END:VEVENT');
+  });
+  const encoder = new TextEncoder();
+  const fold = line => {
+    let output = '', length = 0;
+    for (const char of line) {
+      const size = encoder.encode(char).length;
+      if (length + size > 75) {output += '\r\n '; length = 1;}
+      output += char;
+      length += size;
+    }
+    return output;
+  };
+  return [...lines,'END:VCALENDAR',''].map(fold).join('\r\n');
+}
+/** Serialize distinct charged leave days, with Excel formula injection protection. */
+export function toCSV(state, headings, names) {
+  const quote = value => '"' + (/^[\s]*[=+@-]|^[\t\r\n]/.test(value) ? "'" : '') + value.replaceAll('"','""') + '"';
+  const rows = state.family.filter(member => member.role === 'parent').flatMap(member =>
+    ['cp','rtt'].flatMap(type => leaveDates(state,member.id,type).map(date => [date,member.name,names[type]])));
+  return '\uFEFF'+[headings,...rows].map(row => row.map(quote).join(';')).join('\r\n');
+}

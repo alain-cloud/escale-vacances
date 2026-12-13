@@ -1,0 +1,248 @@
+{
+  "2027": {
+    "Corse": {
+      "periods": [
+        {
+          "name": "Vacances de Noël",
+          "start": "2026-12-19",
+          "end": "2027-01-03"
+        },
+        {
+          "name": "Vacances d’hiver",
+          "start": "2027-02-13",
+          "end": "2027-02-28"
+        },
+        {
+          "name": "Vacances de Pâques",
+          "start": "2027-04-10",
+          "end": "2027-04-25"
+        },
+        {
+          "name": "Pont de l’Ascension",
+          "start": "2027-05-07",
+          "end": "2027-05-07"
+        },
+        {
+          "name": "Début des vacances d’été",
+          "start": "2027-07-03",
+          "end": "2027-07-03"
+        }
+      ],
+      "sources": [
+        "https://www.ac-corse.fr/calendrier-scolaire-122048"
+      ],
+      "pending": {
+        "start": "2027-07-04",
+        "end": "2027-12-31"
+      }
+    },
+    "guyane": {
+      "periods": [
+        {
+          "name": "Vacances de Noël",
+          "start": "2026-12-19",
+          "end": "2027-01-03"
+        },
+        {
+          "name": "Vacances de Carnaval",
+          "start": "2027-02-06",
+          "end": "2027-02-17"
+        },
+        {
+          "name": "Vacances de Pâques",
+          "start": "2027-03-25",
+          "end": "2027-04-11"
+        },
+        {
+          "name": "Pont de l’Ascension",
+          "start": "2027-05-01",
+          "end": "2027-05-09"
+        },
+        {
+          "name": "Début des vacances d’été",
+          "start": "2027-07-03",
+          "end": "2027-07-03"
+        }
+      ],
+      "sources": [
+        "https://www.ac-guyane.fr/media/30267/download"
+      ],
+      "pending": {
+        "start": "2027-07-04",
+        "end": "2027-12-31"
+      }
+    },
+    "guadeloupe": {
+      "periods": [
+        {
+          "name": "Vacances de Noël",
+          "start": "2026-12-19",
+          "end": "2027-01-03"
+        },
+        {
+          "name": "Vacances de Carnaval",
+          "start": "2027-02-06",
+          "end": "2027-02-21"
+        },
+        {
+          "name": "Mi-carême",
+          "start": "2027-03-04",
+          "end": "2027-03-04"
+        },
+        {
+          "name": "Vacances de Pâques",
+          "start": "2027-03-25",
+          "end": "2027-04-11"
+        },
+        {
+          "name": "Pont de l’Ascension",
+          "start": "2027-05-07",
+          "end": "2027-05-07"
+        },
+        {
+          "name": "Vacances d’été",
+          "start": "2027-07-03",
+          "end": "2027-09-01"
+        },
+        {
+          "name": "Vacances de la Toussaint",
+          "start": "2027-10-23",
+          "end": "2027-11-07"
+        },
+        {
+          "name": "Vacances de Noël",
+          "start": "2027-12-18",
+          "end": "2028-01-02"
+        }
+      ],
+      "sources": [
+        "https://www.ac-guadeloupe.fr/calendriers/calendrier_vacances_scolaires",
+        "https://www.ac-guadeloupe.fr/media/21487/download"
+      ]
+    },
+    "martinique": {
+      "periods": [
+        {
+          "name": "Vacances de Noël",
+          "start": "2026-12-19",
+          "end": "2027-01-03"
+        },
+        {
+          "name": "Vacances de Carnaval",
+          "start": "2027-02-06",
+          "end": "2027-02-21"
+        },
+        {
+          "name": "Fêtes pascales",
+          "start": "2027-03-24",
+          "end": "2027-03-31"
+        },
+        {
+          "name": "Vacances de Pâques",
+          "start": "2027-04-20",
+          "end": "2027-05-02"
+        },
+        {
+          "name": "Pont de l’Ascension",
+          "start": "2027-05-07",
+          "end": "2027-05-08"
+        },
+        {
+          "name": "Vacances d’été",
+          "start": "2027-07-03",
+          "end": "2027-09-01"
+        },
+        {
+          "name": "Vacances de la Toussaint",
+          "start": "2027-10-22",
+          "end": "2027-11-03"
+        },
+        {
+          "name": "Vacances de Noël",
+          "start": "2027-12-17",
+          "end": "2028-01-02"
+        }
+      ],
+      "sources": [
+        "https://www.service-public.gouv.fr/simulateur/calcul/Dates_Vacances_Scolaires",
+        "https://www.martinique.gouv.fr/system/files/2026-12/recueil-r02-2026-440-recueil-des-actes-administratifs.pdf#page=29"
+      ]
+    },
+    "mayotte": {
+      "periods": [
+        {
+          "name": "Vacances de Noël",
+          "start": "2026-12-12",
+          "end": "2027-01-10"
+        },
+        {
+          "name": "Vacances de Carnaval",
+          "start": "2027-02-20",
+          "end": "2027-03-07"
+        },
+        {
+          "name": "Vacances de printemps",
+          "start": "2027-04-30",
+          "end": "2027-05-17"
+        },
+        {
+          "name": "Vacances d’été",
+          "start": "2027-07-10",
+          "end": "2027-08-22"
+        },
+        {
+          "name": "Vacances de la Toussaint",
+          "start": "2027-10-09",
+          "end": "2027-10-24"
+        },
+        {
+          "name": "Vacances de Noël",
+          "start": "2027-12-11",
+          "end": "2028-01-09"
+        }
+      ],
+      "sources": [
+        "https://www.ac-mayotte.fr/sites/ac_mayotte/files/2025-12/calendrier-scolaire-2026-2027---mayotte-24459.pdf",
+        "https://www.ac-mayotte.fr/sites/ac_mayotte/files/2025-12/calendrier-scolaire-2027-2028-mayotte-24462.pdf"
+      ]
+    },
+    "la-reunion": {
+      "periods": [
+        {
+          "name": "Vacances d’été austral",
+          "start": "2026-12-19",
+          "end": "2027-01-31"
+        },
+        {
+          "name": "Vacances de la troisième période",
+          "start": "2027-03-16",
+          "end": "2027-03-29"
+        },
+        {
+          "name": "Vacances de la quatrième période",
+          "start": "2027-05-05",
+          "end": "2027-05-18"
+        },
+        {
+          "name": "Vacances d’hiver austral",
+          "start": "2027-07-03",
+          "end": "2027-08-16"
+        },
+        {
+          "name": "Vacances de la première période",
+          "start": "2027-10-09",
+          "end": "2027-10-24"
+        },
+        {
+          "name": "Vacances d’été austral",
+          "start": "2027-12-18",
+          "end": "2028-01-31"
+        }
+      ],
+      "sources": [
+        "https://www.ac-reunion.fr/le-calendrier-scolaire",
+        "https://www.reunion.gouv.fr/contenu/telechargement/50275/378951/file/Arr%C3%AAt%C3%A9%20DSM%20n%C2%B02025-84%20du%2017.12.2025%20fixant%20les%20calendriers%20scolaires%202026-2027-2028-2029.pdf"
+      ]
+    }
+  }
+}

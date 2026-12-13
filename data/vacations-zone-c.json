@@ -1,0 +1,115 @@
+{
+  "2027": {
+    "A": [
+      {
+        "name": "Vacances de Noël",
+        "start": "2026-12-19",
+        "end": "2027-01-03"
+      },
+      {
+        "name": "Vacances d’hiver",
+        "start": "2027-02-13",
+        "end": "2027-02-28"
+      },
+      {
+        "name": "Vacances de printemps",
+        "start": "2027-04-10",
+        "end": "2027-04-25"
+      },
+      {
+        "name": "Pont de l’Ascension",
+        "start": "2027-05-07",
+        "end": "2027-05-07"
+      },
+      {
+        "name": "Vacances d’été",
+        "start": "2027-07-03",
+        "end": "2027-09-01"
+      },
+      {
+        "name": "Vacances de la Toussaint",
+        "start": "2027-10-23",
+        "end": "2027-11-07"
+      },
+      {
+        "name": "Vacances de Noël",
+        "start": "2027-12-18",
+        "end": "2028-01-02"
+      }
+    ],
+    "B": [
+      {
+        "name": "Vacances de Noël",
+        "start": "2026-12-19",
+        "end": "2027-01-03"
+      },
+      {
+        "name": "Vacances d’hiver",
+        "start": "2027-02-20",
+        "end": "2027-03-07"
+      },
+      {
+        "name": "Vacances de printemps",
+        "start": "2027-04-17",
+        "end": "2027-05-02"
+      },
+      {
+        "name": "Pont de l’Ascension",
+        "start": "2027-05-07",
+        "end": "2027-05-07"
+      },
+      {
+        "name": "Vacances d’été",
+        "start": "2027-07-03",
+        "end": "2027-09-01"
+      },
+      {
+        "name": "Vacances de la Toussaint",
+        "start": "2027-10-23",
+        "end": "2027-11-07"
+      },
+      {
+        "name": "Vacances de Noël",
+        "start": "2027-12-18",
+        "end": "2028-01-02"
+      }
+    ],
+    "C": [
+      {
+        "name": "Vacances de Noël",
+        "start": "2026-12-19",
+        "end": "2027-01-03"
+      },
+      {
+        "name": "Vacances d’hiver",
+        "start": "2027-02-06",
+        "end": "2027-02-21"
+      },
+      {
+        "name": "Vacances de printemps",
+        "start": "2027-04-03",
+        "end": "2027-04-18"
+      },
+      {
+        "name": "Pont de l’Ascension",
+        "start": "2027-05-07",
+        "end": "2027-05-07"
+      },
+      {
+        "name": "Vacances d’été",
+        "start": "2027-07-03",
+        "end": "2027-09-01"
+      },
+      {
+        "name": "Vacances de la Toussaint",
+        "start": "2027-10-23",
+        "end": "2027-11-07"
+      },
+      {
+        "name": "Vacances de Noël",
+        "start": "2027-12-18",
+        "end": "2028-01-02"
+      }
+    ]
+  }
+}

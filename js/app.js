@@ -1,0 +1,408 @@
+import {add,bounds,overlaps,today,valid,weekday} from './modules/dates.js';
+import {fetchHolidays,holidays} from './modules/holidays.js';
+import {fetchSchool} from './modules/school.js';
+import {optimize} from './modules/optimizer.js';
+import {download,load,readCache,save,toCSV,toICS,validate,writeCache} from './modules/storage.js';
+import {calendar, dayIndex,layers} from './components/calendar.js';
+import {balances,recommendations} from './components/recommendations.js';
+import {timeline} from './components/timeline.js';
+import {collections,eventForm,preview,readEvent} from './components/eventForm.js';
+import {memberForm,readSettings,settings,zoneName} from './components/settings.js';
+import {button,e,format,h,icon,locale,range,t,uid} from './ui.js';
+
+const $ = selector => document.querySelector(selector);
+const dialog = $('#dialog');
+const bus = new EventTarget();
+const ui = {view:'year',month:0,layers:new Set(layers),expanded:false,loading:false};
+const past = [], future = [];
+let state, localData, options, index, active, sync, toastTimer, drag;
+const notice = message => {
+  $('#toast').textContent = message;
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(()=>$('#toast').textContent='',6000);
+};
+
+function regionalSchool(planner) {
+  const key = planner.zone === 'DROM' ? planner.territory ?? 'guadeloupe' : planner.zone;
+  return localData.regionalSchool?.[planner.year]?.[key];
+}
+
+function baseline(state) {
+  const territory = state.zone==='DROM' ? state.territory ?? 'guadeloupe' : state.region ?? 'metropole';
+  const holidayRows = territory==='metropole' ? localData.holidays?.[state.year] : null;
+  const schoolRows = regionalSchool(state)?.periods ?? localData.schoolHolidays?.[state.year]?.[state.zone];
+  return {holidays:holidayRows ?? holidays(state.year,territory),schoolHolidays:schoolRows ?? [],synced:0,
+    sources:{holidays:holidayRows?'local':'computed',schoolHolidays:schoolRows?'local':'missing'}};
+}
+function render() {
+  const focus = document.activeElement;
+  const focusKey = focus?.dataset.date ? '[data-date="'+focus.dataset.date+'"]'
+    : focus?.dataset.action ? '[data-action="'+focus.dataset.action+'"]'
+    : focus?.dataset.layer ? '[data-layer="'+focus.dataset.layer+'"]'
+    : focus?.dataset.view ? '[data-view="'+focus.dataset.view+'"]' : null;
+  document.documentElement.dataset.theme = state.theme ?? 'light';
+  const regional = state.mode === 'file' ? null : regionalSchool(state);
+  const calendarState = {...state,schoolPending:regional?.pending};
+  options = optimize(calendarState);
+  index = dayIndex(calendarState);
+  const zone = zoneName(state.zone,state.territory);
+  $('#header').innerHTML = `<div class="topbar"><a class="brand" href="#main"><img class="brand-icon" src="./assets/escale.svg" width="43" height="43" alt=""><span>Escale<small>${h('brandSubtitle')}</small></span></a>
+  <nav aria-label="${h('navigation')}"><a href="#planning" class="nav-current">${icon('calendar')}${h('calendar')}</a><a href="#ponts">${icon('sparkle')}${h('navBridges')}</a><a href="#agenda">${icon('list')}${h('agenda')}</a></nav>
+  <div class="header-actions">${button('export','export','download','secondary')}${button('settings','settings','settings','icon-button',true)}</div></div>`;
+  const intro = $('#intro');
+  const introKey = state.year+'|'+zone;
+  if (intro.dataset.context !== introKey) {
+    intro.dataset.context = introKey;
+    intro.innerHTML = `<div class="intro-main"><div class="zone-pill">${icon('pin')}${h('franceZone',{zone})}</div><h1>${h('hero',{year:state.year})}</h1><p>${h('heroHelp')}</p></div>
+  <div class="intro-actions"><div class="year-switch">${button('previous-year','previousYear','left','icon-button',true)}<strong>${state.year}</strong>${button('next-year','nextYear','right','icon-button',true)}</div>${button('create-leave','newPlan','plus','primary')}</div>`;
+  }
+  $('#planning').innerHTML = calendar(calendarState,ui,index);
+  if (regional) {
+    const links = regional.sources.map((url,i)=>`<a href="${e(url)}" target="_blank" rel="noopener">${h('officialSource',{number:i+1})}</a>`).join('');
+    const message = regional.pending ? h('schoolPendingNotice',{year:state.year}) : h('schoolVerified');
+    $('#planning .legend').insertAdjacentHTML('beforebegin',`<div class="school-coverage ${regional.pending?'partial':''}"><span>${icon(regional.pending?'calendar':'check')}${message}</span><div>${links}</div></div>`);
+  }
+  $('#sidebar').innerHTML = recommendations(state,options,ui.expanded)+balances(state);
+  $('#agenda').innerHTML = timeline(calendarState);
+  $('#source').innerHTML = `<div class="source-copy"><span class="sync-light ${ui.loading?'pulse':''}"></span><div role="status">${ui.loading ? h('loading') : h('sourceLine',{holidays:t(state.sources?.holidays ?? state.mode ?? 'manual'),school:t(state.sources?.schoolHolidays ?? state.mode ?? 'manual')})}
+  ${state.synced && !ui.loading ? '<small>'+h('synced',{date:new Intl.DateTimeFormat(document.documentElement.lang,{dateStyle:'medium',timeStyle:'short',timeZone:'Europe/Paris'}).format(state.synced)})+'</small>' : ''}</div></div>
+  <div class="source-actions">${state.mode==='manual' ? button('manage','manageDates',null,'secondary') : state.mode==='file' ? button('import','import','download','secondary') : button('refresh','refresh','refresh','secondary')}
+  ${button('undo','undo','undo','icon-button',true)}${button('redo','redo','redo','icon-button',true)}</div>`;
+  $('[data-action="undo"]').disabled = !past.length;
+  $('[data-action="redo"]').disabled = !future.length;
+  if (state.mode==='internet') $('[data-action="refresh"]').disabled = ui.loading;
+  if (focusKey && !dialog.open && !focus.isConnected) $(focusKey)?.focus({preventScroll:true});
+}
+bus.addEventListener('change',()=>{
+  try { save(state); } catch {notice(t('saveFailed'));}
+  render();
+});
+function commit(next) {
+  validate(next);
+  past.push(state);
+  if (past.length>40) past.shift();
+  future.length=0;
+  state=next;
+  bus.dispatchEvent(new Event('change'));
+}
+function history(from,to) {
+  if (!from.length) return;
+  sync?.abort();
+  ui.loading=false;
+  to.push(state);
+  state=from.pop();
+  ui.focus=null;
+  bus.dispatchEvent(new Event('change'));
+}
+async function refresh(force=false,track=false) {
+  sync?.abort();
+  if (state.mode!=='internet') {ui.loading=false;return;}
+  const controller = new AbortController();
+  sync=controller;
+  const {year,zone,territory,region} = state;
+  const holidayRegion = zone==='DROM' ? territory ?? 'guadeloupe' : region ?? 'metropole';
+  const fallback = baseline(state);
+  ui.loading=true;
+  render();
+  const timeout = setTimeout(()=>controller.abort('timeout'),6500);
+  const requests = [
+    ['holidays','holidays:'+year+':'+holidayRegion,()=>fetchHolidays(year,holidayRegion,controller.signal)],
+    ['schoolHolidays','school-civil-v2:'+year+':'+zone+':'+(territory ?? ''),()=>fetchSchool(year,zone,territory ?? 'guadeloupe',controller.signal)]
+  ];
+  try {
+    const results = await Promise.all(requests.map(async ([section,key,fetcher])=>{
+      if (section==='schoolHolidays' && regionalSchool({year,zone,territory})) return [section,fallback[section],'local',0];
+      const cache = readCache(key);
+      if (!force && cache?.rows && Date.now()-cache.timestamp < 86400000) return [section,cache.rows,'cache',cache.timestamp];
+      try {
+        const rows = await fetcher();
+        const timestamp = Date.now();
+        writeCache(key,rows,timestamp);
+        return [section,rows,'online',timestamp];
+      } catch {
+        return cache?.rows ? [section,cache.rows,'cache',cache.timestamp] : [section,fallback[section],fallback.sources[section],0];
+      }
+    }));
+    if (sync!==controller || (controller.signal.aborted && controller.signal.reason!=='timeout') || state.mode!=='internet') return;
+    const next = {...state,sources:{},synced:0};
+    for (const [section,rows,origin,time] of results) {
+      next[section]=rows;
+      next.sources[section]=origin;
+      next.synced=Math.max(next.synced,time);
+    }
+    validate(next);
+    ui.loading=false;
+    if (track) commit(next);
+    else {state=next;bus.dispatchEvent(new Event('change'));}
+    if (results.some(([section,,origin])=>!['online','cache'].includes(origin) && !(section==='schoolHolidays' && regionalSchool(state)))) notice(t(next.sources.schoolHolidays==='missing'?'schoolUnavailable':'offline'));
+    else if (force) notice(t('refreshed'));
+  } catch {
+    if (sync===controller) {ui.loading=false;render();notice(t('syncFailed'));}
+  } finally {clearTimeout(timeout);}
+}
+function open(title,body,context=null) {
+  active=context;
+  dialog.innerHTML = '<div class="dialog-head"><h2 id="dialog-title">'+e(title)+'</h2>'+button('close','close','close','icon-button',true)+'</div>'+body;
+  if (!dialog.open) dialog.showModal();
+  (dialog.querySelector('input:not([type=hidden]), select') ?? dialog.querySelector('button')).focus();
+}
+function edit(section, item={}, rowId=null) {
+  const date = ui.focus?.startsWith(state.year+'-') ? ui.focus : today().startsWith(state.year+'-') ? today() : bounds(state.year).start;
+  const value = {start:date,end:date,date,...item};
+  open(t(rowId===null?'createTitle':'editTitle',{kind:t(section)}),eventForm(section,value,state,rowId!==null),{section,rowId});
+  if (section==='vacations') preview($('#item-form'),{...state,schoolPending:state.mode==='file'?null:regionalSchool(state)?.pending});
+}
+function details(date) {
+  const entries = index.get(date);
+  if (!entries) return;
+  ui.focus=date;
+  open(format(date,state,true),`<div class="day-detail">${Object.entries(entries).flatMap(([section,items])=>items.map(item=>`<div class="detail-row"><i class="dot ${section}"></i><div><strong>${e(item.title ?? item.name)}</strong><small>${h(section)}</small></div>${item.id?'<button class="secondary" data-edit="'+section+'" data-id="'+e(item.id)+'">'+h('edit')+'</button>':''}</div>`)).join('') || '<p>'+h('emptyDay')+'</p>'}</div><div class="form-actions">${button('create-event','newEvent','plus','secondary')}${button('create-leave','newPlan','plus','primary')}</div>`);
+}
+function manage() {
+  open(t('manageDates'),['holidays','schoolHolidays','exclusions'].map(section=>`<section class="manage-group"><h3>${h(section)}</h3><button class="secondary" type="button" data-new="${section}">${icon('plus')}${h('add')}</button>
+  <ul>${state[section].filter(item=>section!=='exclusions'||overlaps(item,bounds(state.year))).map(item=>`<li><span>${e(item.name ?? item.title)}<small>${e(item.date?format(item.date,state):range(item,state))}</small></span><button class="secondary" data-edit="${section}" data-id="${e(item.id ?? state[section].indexOf(item))}">${h('edit')}</button></li>`).join('')}</ul></section>`).join(''));
+}
+const calendarKey = (planner,section) => section==='holidays'
+  ? [planner.year,planner.zone==='DROM' ? planner.territory ?? 'guadeloupe' : planner.region ?? 'metropole'].join(':')
+  : [planner.year,planner.zone,planner.zone==='DROM' ? planner.territory ?? 'guadeloupe' : ''].join(':');
+
+function changeSettings(values) {
+  sync?.abort();
+  ui.loading=false;
+  let next={...state,...values};
+  const contextChanged = ['year','zone','region','territory'].some(key=>(next[key] ?? '')!==(state[key] ?? ''));
+  const calendars = structuredClone(state.calendars ?? {holidays:{},schoolHolidays:{}});
+  for (const section of ['holidays','schoolHolidays']) {
+    const currentKey = calendarKey(state,section);
+    const nextKey = calendarKey(next,section);
+    if (state.mode !== 'internet') calendars[section][currentKey] = state[section];
+    if (next.mode !== 'internet' && calendars[section][nextKey]) next[section] = calendars[section][nextKey];
+    else if (currentKey !== nextKey) next[section] = baseline(next)[section];
+  }
+  next.calendars = calendars;
+  if (contextChanged && next.mode==='internet') Object.assign(next,baseline(next));
+  if (next.mode!=='internet') {
+    next.sources={holidays:next.mode,schoolHolidays:next.mode};
+    next.synced=0;
+  }
+  ui.focus=null;
+  const modeChanged = state.mode!==next.mode;
+  commit(next);
+  if (next.mode==='internet' && (contextChanged || modeChanged || !next.synced)) refresh();
+}
+function shiftYear(step) {
+  const year=state.year+step;
+  if (year>=1900&&year<=2199) changeSettings({year});
+}
+function importDialog() {
+  open(t('import'),`<form id="import-form"><p>${h('importHelp')}</p><label><span>${h('file')}</span><input type="file" name="file" accept=".json,application/json" required></label><p class="form-error" role="alert"></p><div class="form-actions"><button class="primary" type="submit">${h('import')}</button></div></form>`);
+}
+function exportDialog() {
+  open(t('export'),`<div class="export-options">${button('json','exportJSON','download','secondary')}${button('ics','exportICS','calendar','secondary')}${button('csv','exportCSV','list','secondary')}${button('print','print','download','secondary')}${button('import','import','download','secondary')}</div>`);
+}
+function advanceMonth(step) {
+  ui.month+=step;
+  ui.focus=null;
+  if (ui.month<0||ui.month>11) {
+    if (state.year+(step>0?1:-1)<1900||state.year+(step>0?1:-1)>2199) {ui.month-=step;return;}
+    ui.month=(ui.month+12)%12;
+    shiftYear(step>0?1:-1);
+  } else render();
+}
+const actions = {
+  close:()=>dialog.close(),
+  settings:()=>open(t('settings'),settings(state)),
+  'previous-year':()=>shiftYear(-1),'next-year':()=>shiftYear(1),
+  'previous-month':()=>advanceMonth(-1),'next-month':()=>advanceMonth(1),
+  'create-leave':()=>edit('vacations'),'create-event':()=>edit('events'),'create-exclusion':()=>edit('exclusions'),
+  manage,refresh:()=>refresh(true,true),undo:()=>history(past,future),redo:()=>history(future,past),
+  ideas:()=>{ui.expanded=!ui.expanded;render();},
+  'add-member':()=>{
+    $('#family-fields').insertAdjacentHTML('beforeend',memberForm({id:uid(),name:'',role:'child',color:'#805ad5'}));
+    $('#family-fields fieldset:last-child input').focus();
+  },
+  'remove-member':target=>{
+    const row=target.closest('[data-member]');
+    if (state.vacations.some(item=>item.members.includes(row.dataset.member))) {
+      $('#settings-form .form-error').textContent=t('memberUsed');return;
+    }
+    row.remove();
+    $('[data-action="add-member"]').focus();
+  },
+  'delete-item':()=>{
+    const {section,rowId}=active;
+    open(t('delete'),'<p>'+h('confirmDelete')+'</p><div class="form-actions">'+button('close','cancel',null,'secondary')+button('confirm-delete','delete',null,'danger')+'</div>',{section,rowId});
+  },
+  'confirm-delete':()=>{
+    const {section,rowId}=active;
+    const next={...state,[section]:state[section].filter((item,i)=>(item.id??String(i))!==rowId)};
+    commit(next);
+    if (['holidays','schoolHolidays'].includes(section)) manage(); else dialog.close();
+    notice(t('deleted'));
+  },
+  import:importDialog,export:exportDialog,
+  json:()=>download('escale-'+state.year+'.json',JSON.stringify(state,null,2),'application/json'),
+  ics:()=>download('escale-'+state.year+'.ics',toICS(state),'text/calendar;charset=utf-8'),
+  csv:()=>download('escale-'+state.year+'.csv',toCSV(state,[t('date'),t('member'),t('type')],{cp:t('cp'),rtt:t('rtt')}),'text/csv;charset=utf-8'),
+  print:()=>{
+    dialog.close();
+    const view=ui.view;
+    ui.view='year';
+    render();
+    window.print();
+    ui.view=view;
+    render();
+  }
+};
+document.addEventListener('click',event=>{
+  const target=event.target.closest('button');
+  if (!target||!state) return;
+  const {action,edit:section,id,idea,month,view,layer,date,new:fresh}=target.dataset;
+  if (action) actions[action]?.(target);
+  else if (section) {
+    const item=state[section].find((item,i)=>(item.id??String(i))===id);
+    if (item) edit(section,item,id);
+  } else if (fresh) edit(fresh);
+  else if (idea!==undefined) {
+    const item=options[Number(idea)];
+    edit('vacations',{start:item.start,end:item.end,type:item.type,title:item.holiday?.name??t('schoolBreak'),members:state.family.filter(member=>member.role==='parent'||(item.school&&member.schooled!==false)).map(member=>member.id)});
+  } else if (month!==undefined) {ui.month=Number(month);ui.view='month';render();$('#planning .month h3 button')?.focus();}
+  else if (view) {ui.view=view;render();}
+  else if (layer) {ui.layers.has(layer)?ui.layers.delete(layer):ui.layers.add(layer);render();}
+  else if (date && !dialog.open) details(date);
+});
+document.addEventListener('input',event=>{
+  if (event.target.form?.id==='item-form' && active?.section==='vacations') preview(event.target.form,{...state,schoolPending:state.mode==='file'?null:regionalSchool(state)?.pending});
+  if (event.target.form?.id==='settings-form' && event.target.name==='zone') $('#territory-field').hidden=event.target.value!=='DROM';
+});
+document.addEventListener('submit',async event=>{
+  const form=event.target;
+  if (!['item-form','settings-form','import-form'].includes(form.id)) return;
+  event.preventDefault();
+  const error=form.querySelector('.form-error');
+  error.textContent='';
+  try {
+    if (form.id==='settings-form') {
+      changeSettings(readSettings(form));
+      dialog.close();
+    } else if (form.id==='import-form') {
+      const file=new FormData(form).get('file');
+      if (file.size>5*1024*1024) throw Error('fileSize');
+      const submit=form.querySelector('[type=submit]');
+      submit.disabled=true;
+      submit.textContent=t('loading');
+      const parsed=JSON.parse(await file.text());
+      if (!dialog.open||!form.isConnected) return;
+      const next={...validate(parsed),mode:'file',sources:{holidays:'file',schoolHolidays:'file'},synced:0};
+      sync?.abort();ui.loading=false;ui.focus=null;
+      commit(next);
+      dialog.close();
+    } else {
+      const {section,rowId}=active;
+      const official=['holidays','schoolHolidays'].includes(section);
+      const record=readEvent(form,section,official?undefined:rowId);
+      if (record.end && record.start>record.end) throw Error('dateOrder');
+      if (section==='holidays' && !record.date.startsWith(state.year+'-') ||
+          section==='schoolHolidays' && !overlaps(record,bounds(state.year))) throw Error('dateYear');
+      if (record.end && Date.parse(record.end)-Date.parse(record.start)>366*86400000) throw Error('dateLength');
+      if (section==='vacations'&&!record.members.length) throw Error('chooseMembers');
+      const rows=state[section].filter((item,i)=>(item.id??String(i))!==rowId);
+      if (section==='holidays'&&rows.some(item=>item.date===record.date) ||
+          ['schoolHolidays','exclusions'].includes(section)&&rows.some(item=>overlaps(item,record))) throw Error('overlap');
+      const next={...state,[section]:[...rows,record]};
+      commit(next);
+      if (official) manage(); else dialog.close();
+    }
+    notice(t('saved'));
+  } catch (issue) {
+    const submit=form.querySelector('[type=submit]');
+    submit.disabled=false;
+    submit.textContent=t(form.id==='import-form'?'import':'save');
+    error.textContent=issue instanceof SyntaxError ? t('invalidJSON') :
+      ['dateOrder','dateYear','dateLength','chooseMembers','overlap','fileSize'].includes(issue.message) ? t(issue.message) : t('invalidSection',{section:t([ ...collections,'family','version','year','zone','settings'].includes(issue.message)?issue.message:'file')});
+  }
+});
+function highlight(start,end) {
+  const lower=start<end?start:end,upper=start<end?end:start;
+  document.querySelectorAll('[data-date]').forEach(cell=>cell.classList.toggle('selecting',!!start&&cell.dataset.date>=lower&&cell.dataset.date<=upper));
+}
+$('#planning').addEventListener('pointerdown',event=>{
+  const cell=event.target.closest('[data-date]');
+  if (cell && event.button===0 && event.pointerType!=='touch') drag={start:cell.dataset.date,end:cell.dataset.date};
+});
+window.addEventListener('pointermove',event=>{
+  if (!drag) return;
+  const cell=document.elementFromPoint(event.clientX,event.clientY)?.closest('[data-date]');
+  if (cell&&cell.dataset.date!==drag.end) {
+    drag.end=cell.dataset.date;
+    highlight(drag.start,drag.end);
+  }
+});
+window.addEventListener('pointercancel',()=>{drag=null;highlight('','');});
+window.addEventListener('pointerup',()=>{
+  if (!drag) return;
+  const {start,end}=drag;
+  drag=null;
+  highlight('','');
+  if (start!==end) edit('vacations',{start:start<end?start:end,end:start<end?end:start});
+});
+$('#planning').addEventListener('focusin',event=>{
+  const cell=event.target.closest('[data-date]');
+  if (!cell) return;
+  cell.closest('[role=grid]').querySelectorAll('[data-date]').forEach(node=>node.tabIndex=node===cell?0:-1);
+});
+document.addEventListener('keydown',event=>{
+  if ((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==='z'&&!event.target.closest('input,textarea,select')&&!dialog.open) {
+    event.preventDefault();
+    event.shiftKey?actions.redo():actions.undo();
+    return;
+  }
+  const date=event.target.dataset.date;
+  if (!date) return;
+  const offset=(weekday(date)-(state.weekStart??1)+7)%7;
+  const jump={ArrowLeft:-1,ArrowRight:1,ArrowUp:-7,ArrowDown:7,Home:-offset,End:6-offset}[event.key];
+  if (jump===undefined) {
+    if (event.shiftKey&&event.key==='Enter'&&ui.anchor) {
+      event.preventDefault();
+      const [start,end]=[date,ui.anchor].sort();
+      ui.anchor=null;highlight('','');edit('vacations',{start,end});
+    }
+    return;
+  }
+  event.preventDefault();
+  const next=add(date,jump);
+  if (!valid(next)||!next.startsWith(state.year+'-')) return;
+  if (event.shiftKey) ui.anchor??=date;
+  else ui.anchor=null;
+  ui.focus=next;
+  if (ui.view==='month'&&Number(next.slice(5,7))-1!==ui.month) {ui.month=Number(next.slice(5,7))-1;render();}
+  $('[data-date="'+next+'"]')?.focus();
+  highlight(ui.anchor??'',next);
+});
+dialog.addEventListener('close',()=>{active=null;});
+
+async function boot() {
+  await locale();
+  document.querySelectorAll('[data-text]').forEach(node=>node.textContent=t(node.dataset.text));
+  const sources={holidays:'ferie-france',schoolHolidays:'vacations-zone-c',regionalSchool:'vacances-regionales',events:'evenements',exclusions:'exclusions'};
+  const data = await Promise.all(Object.entries(sources).map(async ([section,file])=>{
+    try {
+      const response=await fetch('./data/'+file+'.json',{signal:AbortSignal.timeout(4000)});
+      if (!response.ok) throw Error(response.status);
+      return [section,await response.json()];
+    } catch {return [section,null];}
+  }));
+  localData=Object.fromEntries(data);
+  try {state=load();} catch {notice(t('restoreFailed'));}
+  if (!state) {
+    state={version:'1.0',year:2027,zone:'C',mode:'internet',theme:'light',region:'metropole',territory:'guadeloupe',weekStart:1,dateFormat:'short',
+      family:[
+        {id:'p1',name:t('parent1'),role:'parent',color:'#188067',cp:25,rtt:10},{id:'p2',name:t('parent2'),role:'parent',color:'#7457ae',cp:25,rtt:10},
+        {id:'c1',name:t('child1'),role:'child',color:'#ca7049',schooled:true},{id:'c2',name:t('child2'),role:'child',color:'#347eac',schooled:true}
+      ],vacations:[],events:localData.events??[],exclusions:localData.exclusions??[]};
+    Object.assign(state,baseline(state));
+  }
+  render();
+  if (state.mode==='internet') refresh();
+}
+boot().catch(()=>{ $('#main').textContent='Impossible de charger Escale. / Escale could not load.'; });

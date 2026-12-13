@@ -204,5 +204,11 @@
   "purim": "Pourim",
   "tuBiShvat": "Tou Bichvat",
   "tishaBav": "Ticha Beav",
-  "exportFailed": "Le fichier n’a pas pu être partagé ou téléchargé."
+  "exportFailed": "Le fichier n’a pas pu être partagé ou téléchargé.",
+  "downloads": "Téléchargements",
+  "downloadApk": "Télécharger l’APK",
+  "downloadAndroidHelp": "APK de test à installer sur Android 7 ou version ultérieure.",
+  "installIosHelp": "Sur iPhone ou iPad, ouvrez Escale dans Safari, puis choisissez Partager → Sur l’écran d’accueil.",
+  "downloadIosSimulator": "Télécharger l’app pour simulateur",
+  "iosSimulatorHelp": "Archive pour le simulateur Xcode sur Mac Apple Silicon. L’installation native sur iPhone nécessite une version signée."
 }

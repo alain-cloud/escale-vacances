@@ -323,3 +323,10 @@ fieldset legend {font-weight:700}
 .native-app #toast {
   bottom:calc(12px + var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px)));
 }
+
+#downloads {margin-top:16px;padding:18px;border:1px solid var(--line);border-radius:19px;background:var(--paper);box-shadow:var(--shadow)}
+.download-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:12px;margin-top:12px}
+.download-card {border:1px solid var(--line);border-radius:12px;padding:13px;background:var(--bg)}
+.download-card p {margin:5px 0 10px;color:var(--muted);font-size:13px}
+.download-card small {margin-top:6px}
+@media print {#downloads {display:none}}

@@ -1,5 +1,5 @@
 import {leaveTypes,conflicts} from '../modules/optimizer.js';
-import {e,h,money,button,uid} from '../ui.js?v=3';
+import {e,h,money,button,uid} from '../ui.js?v=4';
 export const collections = ['vacations','events','exclusions','holidays','schoolHolidays'];
 /** Render options with escaped values and labels. */
 export const choices = (values,selected) => values.map(([value,label])=>`<option value="${e(value)}" ${value===selected?'selected':''}>${e(label)}</option>`).join('');

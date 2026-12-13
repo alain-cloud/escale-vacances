@@ -244,5 +244,11 @@
     "vacances de la troisieme periode": "Third term break",
     "vacances de la quatrieme periode": "Fourth term break"
   },
-  "exportFailed": "The file could not be shared or downloaded."
+  "exportFailed": "The file could not be shared or downloaded.",
+  "downloads": "Downloads",
+  "downloadApk": "Download APK",
+  "downloadAndroidHelp": "Test APK for Android 7 or later.",
+  "installIosHelp": "On iPhone or iPad, open Escale in Safari and choose Share → Add to Home Screen.",
+  "downloadIosSimulator": "Download Simulator app",
+  "iosSimulatorHelp": "Archive for Xcode Simulator on Apple Silicon Macs. Installing the native app on an iPhone requires a signed build."
 }

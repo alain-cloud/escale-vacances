@@ -5,12 +5,12 @@ import {fetchHolidays,holidays} from './modules/holidays.js';
 import {fetchSchool} from './modules/school.js';
 import {optimize} from './modules/optimizer.js';
 import {download,load,readCache,save,toCSV,toICS,validate,writeCache} from './modules/storage.js';
-import {calendar, dayIndex,layers} from './components/calendar.js?v=3';
-import {balances,recommendations} from './components/recommendations.js?v=3';
-import {timeline} from './components/timeline.js?v=3';
-import {collections,eventForm,preview,readEvent} from './components/eventForm.js?v=3';
-import {memberForm,readSettings,settings,zoneName} from './components/settings.js?v=3';
-import {button,e,format,h,icon,locale,officialName,range,t,uid} from './ui.js?v=3';
+import {calendar, dayIndex,layers} from './components/calendar.js?v=4';
+import {balances,recommendations} from './components/recommendations.js?v=4';
+import {timeline} from './components/timeline.js?v=4';
+import {collections,eventForm,preview,readEvent} from './components/eventForm.js?v=4';
+import {memberForm,readSettings,settings,zoneName} from './components/settings.js?v=4';
+import {button,e,format,h,icon,locale,officialName,range,t,uid} from './ui.js?v=4';
 
 const $ = selector => document.querySelector(selector);
 const dialog = $('#dialog');
@@ -111,7 +111,7 @@ function render() {
   index = dayIndex(calendarState);
   const zone = zoneName(state.zone,state.territory);
   $('#header').innerHTML = `<div class="topbar"><a class="brand" href="#main"><img class="brand-icon" src="./assets/escale.svg" width="43" height="43" alt=""><span>Escale<small>${h('brandSubtitle')}</small></span></a>
-  <nav aria-label="${h('navigation')}"><a href="#planning" class="nav-current">${icon('calendar')}${h('calendar')}</a><a href="#ponts">${icon('sparkle')}${h('navBridges')}</a><a href="#agenda">${icon('list')}${h('agenda')}</a></nav>
+  <nav aria-label="${h('navigation')}"><a href="#planning" class="nav-current">${icon('calendar')}${h('calendar')}</a><a href="#ponts">${icon('sparkle')}${h('navBridges')}</a><a href="#agenda">${icon('list')}${h('agenda')}</a>${native?'':`<a href="#downloads">${icon('download')}${h('downloads')}</a>`}</nav>
   <div class="header-actions"><div class="language-switch" role="group" aria-label="${h('language')}">${['fr','en'].map(code=>`<button type="button" lang="${code}" data-action="language-${code}" aria-pressed="${code===language}">${code.toUpperCase()}</button>`).join('')}</div>${button('export','export','download','secondary')}${button('settings','settings','settings','icon-button',true)}</div></div>`;
   const intro = $('#intro');
   const introKey = state.year+'|'+zone+'|'+language;
@@ -128,6 +128,16 @@ function render() {
   }
   $('#sidebar').innerHTML = recommendations(state,options,ui.expanded)+balances(state);
   $('#agenda').innerHTML = timeline(calendarState);
+  if (!native) {
+    const release = 'https://github.com/alain-cloud/escale-vacances/releases/download/v1.0.0/';
+    const downloads = $('#downloads');
+    downloads.hidden=false;
+    downloads.innerHTML = `<div class="section-head"><h2 id="downloads-title">${h('downloads')}</h2></div>
+      <div class="download-grid">
+        <article class="download-card"><h3>Android</h3><p>${h('downloadAndroidHelp')}</p><a class="primary" href="${release}Escale-Android.apk">${icon('download')}${h('downloadApk')}</a></article>
+        <article class="download-card"><h3>iPhone / iPad</h3><p>${h('installIosHelp')}</p><a class="secondary" href="${release}Escale-iOS-Simulator-arm64.zip">${icon('download')}${h('downloadIosSimulator')}</a><small>${h('iosSimulatorHelp')}</small></article>
+      </div>`;
+  }
   $('#source').innerHTML = `<div class="source-copy"><span class="sync-light ${ui.loading?'pulse':''}"></span><div role="status">${ui.loading ? h('loading') : h('sourceLine',{holidays:t(state.sources?.holidays ?? state.mode ?? 'manual'),school:t(state.sources?.schoolHolidays ?? state.mode ?? 'manual')})}
   ${state.synced && !ui.loading ? '<small>'+h('synced',{date:new Intl.DateTimeFormat(document.documentElement.lang,{dateStyle:'medium',timeStyle:'short',timeZone:'Europe/Paris'}).format(state.synced)})+'</small>' : ''}</div></div>
   <div class="source-actions">${state.mode==='manual' ? button('manage','manageDates',null,'secondary') : state.mode==='file' ? button('import','import','download','secondary') : button('refresh','refresh','refresh','secondary')}
@@ -470,6 +480,7 @@ dialog.addEventListener('close',()=>{active=null;});
 
 async function boot() {
   document.documentElement.classList.toggle('native-app',native);
+  if (!native && 'serviceWorker' in navigator) navigator.serviceWorker.register('./service-worker.js').catch(()=>{});
   try {await changeLanguage(preference('language')==='en'?'en':'fr');}
   catch {await changeLanguage('fr');}
   const religious=preference('religious')?.split(',') ?? [];

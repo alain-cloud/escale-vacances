@@ -4,7 +4,7 @@
 
 Planificateur de vacances en famille pour la France. Escale rassemble les vacances scolaires, les jours fériés, les congés et les événements dans un calendrier. Il suggère des ponts compatibles avec les exclusions et les quotas des parents.
 
-**[Ouvrir le planificateur](https://alain-cloud.github.io/escale-vacances/)** · **[Lancer les tests](https://alain-cloud.github.io/escale-vacances/tests.html)**
+**[Ouvrir le planificateur](https://escale.alaeddinenajjar.com/)** · **[Lancer les tests](https://escale.alaeddinenajjar.com/tests.html)**
 
 ## Démarrer en local
 

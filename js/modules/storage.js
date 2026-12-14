@@ -12,6 +12,11 @@ const oneOf = options => value => options.includes(value);
 const dateRange = item => isObject(item) && valid(item.start) && valid(item.end) && item.start <= item.end && Date.parse(item.end)-Date.parse(item.start) <= 366*86400000;
 const id = item => isObject(item) && label(item.id);
 const budget = item => isObject(item) && Object.values(item).every(amount);
+const travel = (trip,item) => isObject(trip) && string(trip.destination) &&
+  ['packing','stops','bookings'].every(key=>Array.isArray(trip[key]) && trip[key].every(row=>
+    isObject(row) && label(row.description) && (key==='packing'?typeof row.done==='boolean':
+      valid(row.when) && row.when>=item.start && row.when<=item.end && string(row.hour) &&
+      (!row.hour || /^(?:[01]\d|2[0-3]):[0-5]\d$/.test(row.hour)) && (key!=='bookings'||string(row.reference)))));
 /** Validate the full state and report the first invalid section. */
 export function validate(state) {
   if (!isObject(state) || state.version !== '1.0') throw Error('version');
@@ -25,7 +30,7 @@ export function validate(state) {
     family: item => id(item) && label(item.name) && ['parent','child'].includes(item.role) && color(item.color) && optional(item.cp,amount) && optional(item.rtt,amount) && optional(item.schooled,x => typeof x === 'boolean'),
     holidays: item => isObject(item) && valid(item.date) && label(item.name),
     schoolHolidays: item => dateRange(item) && label(item.name),
-    vacations: item => id(item) && dateRange(item) && label(item.title) && leaveTypes.includes(item.type) && optional(item.status,oneOf(['requested','approved','rejected'])) && optional(item.actual,amount)
+    vacations: item => id(item) && dateRange(item) && label(item.title) && leaveTypes.includes(item.type) && optional(item.travel,t=>travel(t,item)) && optional(item.status,oneOf(['requested','approved','rejected'])) && optional(item.actual,amount)
       && optional(item.due,d=>valid(d)) && optional(item.budget,budget) && optional(item.notes,string)
       && Array.isArray(item.members) && item.members.length && new Set(item.members).size === item.members.length && item.members.every(member => state.family.some(person => person.id === member)),
     events: item => id(item) && dateRange(item) && label(item.title) && optional(item.color,color) && optional(item.repeat,oneOf(['none','weekly','yearly']))

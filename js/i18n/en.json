@@ -298,5 +298,19 @@
   "overCap": "Current spending already exceeds this limit.",
   "noSummer": "No two-week summer break fits these constraints.",
   "noCare": "Full coverage is unavailable. Check balances, existing plans and blackouts.",
-  "strategyHelp": "Optional breaks can use up to 100%, 80% or 55% of remaining days and budget. Required summer and childcare come first. Estimates may coincide."
+  "strategyHelp": "Optional breaks can use up to 100%, 80% or 55% of remaining days and budget. Required summer and childcare come first. Estimates may coincide.",
+  "travel": "Travel",
+  "newTrip": "New trip",
+  "travelHelp": "Plan your route, reservations and packing list. Choose Trip to count annual leave.",
+  "destination": "Destination",
+  "stops": "Itinerary",
+  "bookings": "Bookings",
+  "packing": "Packing checklist",
+  "packed": "Packed",
+  "hour": "Local time",
+  "when": "Date",
+  "description": "Description",
+  "reference": "Booking reference",
+  "map": "View map",
+  "travelDates": "Itinerary and booking dates must be within the trip."
 }

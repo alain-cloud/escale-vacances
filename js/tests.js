@@ -24,6 +24,13 @@ const rejects = (candidate,section) => {
 export async function tests() {
   const targets={cap:3000,daily:85,priority:true,reserve:3,care:false,summer:true};
   const cases = [
+    ['Travel backup and date validation',()=>{
+      const travel={destination:'Nice',stops:[],bookings:[{when:trip.start,hour:'11:00',description:'Train',reference:'ABC'}],packing:[{description:'Hat',done:true}]};
+      const snapshot={...state,vacations:[{...trip,travel}]};
+      equal(validate(JSON.parse(JSON.stringify(snapshot))).vacations[0].travel,travel);
+      travel.bookings[0].when=add(trip.end,1);
+      rejects(snapshot,'vacations');
+    }],
     ['Annual spending and requested leave',()=>{
       const report=summary({...state,vacations:[{...trip,status:'requested',actual:0}]});
       equal([report.planned,report.actual,report.forecast,report.gaps.length],[50,0,0,0]);

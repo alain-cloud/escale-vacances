@@ -362,3 +362,17 @@ fieldset legend {font-weight:700}
 @media(max-width:850px){.metrics {grid-template-columns:repeat(2,minmax(0,1fr))}.insights,.annual-grid,#comparisons {grid-template-columns:minmax(0,1fr)}#overview {padding:0 12px}.metrics>div {padding:10px}.bars button {font-size:9px}}
 @media print {#overview {display:none}}
 #toast {pointer-events:none}
+
+#travel {margin-top:16px;scroll-margin-top:90px}
+.trip-grid {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,290px),1fr));gap:14px}
+.trip-grid article {border-radius:14px;background:var(--soft);color:var(--soft-ink);padding:18px;overflow-wrap:anywhere}
+.trip-grid h3 {font:600 23px Georgia,serif;margin:5px 0}
+.trip-grid h4,.trip-grid button {margin:14px 0 4px}
+.trip-grid label,.trip-grid p {font-size:14px;margin:6px 0}
+.trip-grid a {color:inherit;text-decoration:underline}
+.trip-grid label:has(:checked) {text-decoration:line-through;opacity:.8}
+.travel-editor {border:1px solid var(--line);border-radius:12px;padding:12px}
+.travel-editor summary {cursor:pointer;font-weight:700;color:var(--soft-ink)}
+.travel-editor fieldset,.travel-editor>label,#invite-result label {margin-top:12px}
+.travel-row {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;padding:12px 0;border-bottom:1px solid var(--line)}
+.travel-row button {justify-self:start;align-self:end}

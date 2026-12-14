@@ -6,7 +6,7 @@ Escale helps families in France plan a year of time off. Compare public holidays
 
 **[Open Escale](https://escale.alaeddinenajjar.com/)** · [Downloads](https://escale.alaeddinenajjar.com/#downloads) · [Native builds 1.2.0](https://github.com/alain-cloud/escale-vacances/releases/tag/v1.2.0) · [Browser tests](https://escale.alaeddinenajjar.com/tests.html)
 
-**Web v1.2.0** includes the v1.1 dashboard and v1.2 annual planner. Use the [live dashboard](https://escale.alaeddinenajjar.com/#overview) for these features. The Android APK and Apple Silicon simulator archive include the same planner in **v1.2.0 (build 2)**. Export a JSON backup before upgrading.
+**Escale 1.4.0** adds [travel planning](#travel-planning). The website and mobile packages store plans locally. There are no accounts or automatic sync.
 
 The interface opens in French by default. Choose **EN** to follow the English instructions below. Escale saves your plans on the device you use. Export a JSON backup before changing devices or clearing browser data.
 
@@ -45,6 +45,21 @@ Escale flags overlapping blackouts, events during trips and potential school abs
 | Shift + Enter | Open the selected range for planning |
 
 Use **Ctrl + Z** (macOS **Command + Z**) to undo and add **Shift** to redo. These shortcuts apply outside form fields and dialogs. Escale keeps up to 40 changes in the current session.
+
+## Share a plan with family
+
+Use **Export → JSON** and send the file privately. It can contain names, notes, costs and reservation references. On the other device, back up the existing plan first, then import the file through **Export**. This replaces the destination plan. Edits made on different devices do not merge. To share only calendar entries, use ICS instead.
+
+## Travel planning
+
+Select **Travel → New trip**. Set the title, dates and participants. Trip entries count against annual leave. To attach travel details to another type of entry, open **Travel** in its editor.
+
+- **Destination** displays a link to OpenStreetMap. Selecting the link sends the destination to that service.
+- **Itinerary** accepts multiple dated stops with an optional local time. Stops are sorted by date and time when saved.
+- **Bookings** records a date, optional local time, description and reservation reference. Keep dates inside the trip range. Use the existing budget and payment deadline for trip-level costs.
+- **Packing checklist** lets you add items and check them off directly on the travel card. Completion counts update with each change. Undo and redo apply to checklist edits.
+
+The travel board shows active trips in the selected year. Rejected entries remain in Family agenda. Travel data is included in JSON backups. ICS and CSV retain their existing calendar and leave formats.
 
 ## Dashboard
 
@@ -172,6 +187,8 @@ Start with an exported file to preserve optional settings. The [validator](js/mo
 | `vacations` | Entries with an ID, title, start, end, type and a nonempty `members` list of distinct family IDs |
 | `events` | Entries with an ID, title, start and end. Optional `repeat` values are `none`, `weekly` and `yearly`. |
 | `exclusions` | Blackouts with an ID, title, start and end |
+
+The optional vacation object field `travel` contains `destination`, `stops`, `bookings` and `packing`. Stops and bookings have `when`, `hour` and `description`. Bookings also have `reference`. Packing rows have `description` and a boolean `done`.
 
 Optional vacation fields include `status` (requested, approved or rejected), `actual` (nonnegative euro total) and `due` (payment date). The optional `annual` object maps year strings to `cap` (euros or null), `daily`, `reserve` and three booleans named `priority`, `summer` and `care`. Existing version 1.0 files remain readable.
 

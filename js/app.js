@@ -5,16 +5,17 @@ import {fetchHolidays,holidays} from './modules/holidays.js';
 import {fetchSchool} from './modules/school.js';
 import {optimize} from './modules/optimizer.js';
 import {download,load,readCache,save,toCSV,toICS,validate,writeCache} from './modules/storage.js';
-import {calendar, dayIndex,layers} from './components/calendar.js?v=6';
-import {balances,recommendations} from './components/recommendations.js?v=6';
-import {timeline} from './components/timeline.js?v=6';
-import {collections,eventForm,preview,readEvent} from './components/eventForm.js?v=6';
-import {memberForm,readSettings,settings,zoneName} from './components/settings.js?v=6';
-import {button,e,format,h,icon,locale,officialName,range,t,uid} from './ui.js?v=6';
+import {calendar, dayIndex,layers} from './components/calendar.js?v=8';
+import {balances,recommendations} from './components/recommendations.js?v=8';
+import {timeline} from './components/timeline.js?v=8';
+import {collections,eventForm,preview,readEvent} from './components/eventForm.js?v=8';
+import {memberForm,readSettings,settings,zoneName} from './components/settings.js?v=8';
+import {button,e,format,h,icon,locale,officialName,range,t,uid} from './ui.js?v=8';
 
 import {scenarios} from './modules/annual.js';
-import {dashboard,comparisons} from './components/dashboard.js?v=6';
+import {dashboard,comparisons} from './components/dashboard.js?v=8';
 let plans, planState;
+import {travelBoard,travelRow} from './components/travel.js?v=8';
 const $ = selector => document.querySelector(selector);
 const dialog = $('#dialog');
 const bus = new EventTarget();
@@ -113,8 +114,8 @@ function render() {
   options = optimize(calendarState);
   index = dayIndex(calendarState);
   const zone = zoneName(state.zone,state.territory);
-  $('#header').innerHTML = `<div class="topbar"><a class="brand" href="#main"><img class="brand-icon" src="./assets/escale.svg" width="43" height="43" alt=""><span>Escale<small>${h('brandSubtitle')} · v1.2</small></span></a>
-  <nav aria-label="${h('navigation')}"><a href="#planning" class="nav-current">${icon('calendar')}${h('calendar')}</a><a href="#overview" id="overview-link">${icon('compass')}${h('dashboard')}</a><a href="#ponts">${icon('sparkle')}${h('navBridges')}</a><a href="#agenda">${icon('list')}${h('agenda')}</a>${native?'':`<a href="#downloads">${icon('download')}${h('downloads')}</a>`}</nav>
+  $('#header').innerHTML = `<div class="topbar"><a class="brand" href="#main"><img class="brand-icon" src="./assets/escale.svg" width="43" height="43" alt=""><span>Escale<small>${h('brandSubtitle')} · v1.4</small></span></a>
+  <nav aria-label="${h('navigation')}"><a href="#planning" class="nav-current">${icon('calendar')}${h('calendar')}</a><a href="#overview" id="overview-link">${icon('compass')}${h('dashboard')}</a><a href="#ponts">${icon('sparkle')}${h('navBridges')}</a><a href="#travel">${h('travel')}</a><a href="#agenda">${icon('list')}${h('agenda')}</a>${native?'':`<a href="#downloads">${icon('download')}${h('downloads')}</a>`}</nav>
   <div class="header-actions"><div class="language-switch" role="group" aria-label="${h('language')}">${['fr','en'].map(code=>`<button type="button" lang="${code}" data-action="language-${code}" aria-pressed="${code===language}">${code.toUpperCase()}</button>`).join('')}</div>${button('export','export','download','secondary')}${button('settings','settings','settings','icon-button',true)}</div></div>`;
   const intro = $('#intro');
   const introKey = state.year+'|'+zone+'|'+language;
@@ -144,6 +145,7 @@ function render() {
   }
   $('#sidebar').innerHTML = recommendations(state,options,ui.expanded)+balances(state);
   $('#agenda').innerHTML = timeline(calendarState);
+  $('#travel').innerHTML=travelBoard(state,false);
   if (!native) {
     const release = 'https://github.com/alain-cloud/escale-vacances/releases/download/v1.2.0/';
     const downloads = $('#downloads');
@@ -314,6 +316,7 @@ const actions = {
   settings:()=>open(t('settings'),settings(state)),
   'previous-year':()=>shiftYear(-1),'next-year':()=>shiftYear(1),
   'previous-month':()=>advanceMonth(-1),'next-month':()=>advanceMonth(1),
+  'new-trip':()=>edit('vacations',{type:'trip'}),
   'create-leave':()=>edit('vacations'),'create-event':()=>edit('events'),'create-exclusion':()=>edit('exclusions'),
   manage,refresh:()=>{refresh(true,true);refreshReligious(true);},
   'refresh-religious':()=>{
@@ -365,6 +368,13 @@ document.addEventListener('click',event=>{
   const target=event.target.closest('button');
   if (!target||!state) return;
   const {action,edit:section,id,idea,month,view,layer,date,new:fresh}=target.dataset;
+  if(target.hasAttribute('data-add-row')){
+    const group=target.dataset.addRow;
+    target.insertAdjacentHTML('beforebegin',travelRow(group,{when:$('#item-form').elements.start.value}));
+    target.previousElementSibling.querySelector('input').focus();
+    return;
+  }
+  if(target.hasAttribute('data-remove-row')){target.closest('.travel-row').remove();return;}
   if (target.dataset.spend) $('#month-total').textContent=target.dataset.spend;
   else if (target.dataset.apply!==undefined && planState===state) {
     const plan=plans?.[Number(target.dataset.apply)];
@@ -391,6 +401,15 @@ document.addEventListener('click',event=>{
     if (layer==='jewish'&&ui.layers.has(layer)) refreshReligious();
   }
   else if (date && !dialog.open) details(date);
+});
+document.addEventListener('change',event=>{
+  const field=event.target;
+  if(field.dataset.pack!==undefined){
+    const next=structuredClone(state);
+    next.vacations.find(v=>v.id===field.dataset.trip).travel.packing[Number(field.dataset.pack)].done=field.checked;
+    commit(next);
+  }
+  if(field.form?.id==='item-form'&&field.name==='type'&&field.value==='trip')$('.travel-editor').open=true;
 });
 document.addEventListener('input',event=>{
   if(event.target.form?.id==='annual-form'){
@@ -447,6 +466,7 @@ document.addEventListener('submit',async event=>{
           section==='schoolHolidays' && !overlaps(record,bounds(state.year))) throw Error('dateYear');
       if (record.end && Date.parse(record.end)-Date.parse(record.start)>366*86400000) throw Error('dateLength');
       if (section==='vacations'&&!record.members.length) throw Error('chooseMembers');
+      if(record.travel && [...record.travel.stops,...record.travel.bookings].some(r=>r.when<record.start||r.when>record.end)) throw Error('travelDates');
       const rows=state[section].filter((item,i)=>(item.id??String(i))!==rowId);
       if (section==='holidays'&&rows.some(item=>item.date===record.date) ||
           ['schoolHolidays','exclusions'].includes(section)&&rows.some(item=>overlaps(item,record))) throw Error('overlap');
@@ -460,7 +480,7 @@ document.addEventListener('submit',async event=>{
     submit.disabled=false;
     submit.textContent=t(form.id==='import-form'?'import':'save');
     error.textContent=issue instanceof SyntaxError ? t('invalidJSON') :
-      ['dateOrder','dateYear','dateLength','chooseMembers','overlap','fileSize'].includes(issue.message) ? t(issue.message) : t('invalidSection',{section:t([ ...collections,'family','version','year','zone','settings'].includes(issue.message)?issue.message:'file')});
+      ['travelDates','dateOrder','dateYear','dateLength','chooseMembers','overlap','fileSize'].includes(issue.message) ? t(issue.message) : t('invalidSection',{section:t([ ...collections,'family','version','year','zone','settings'].includes(issue.message)?issue.message:'file')});
   }
 });
 function highlight(start,end) {

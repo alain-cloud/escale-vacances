@@ -258,5 +258,19 @@
   "overCap": "Les dépenses dépassent déjà ce plafond.",
   "noSummer": "Aucune période estivale de deux semaines ne respecte ces contraintes.",
   "noCare": "Couverture impossible. Vérifiez les soldes, les projets et les indisponibilités.",
-  "strategyHelp": "Les séjours facultatifs utilisent au plus 100 %, 80 % ou 55 % du solde de jours et du budget. Les contraintes d’été et de garde sont prioritaires. Les résultats peuvent coïncider."
+  "strategyHelp": "Les séjours facultatifs utilisent au plus 100 %, 80 % ou 55 % du solde de jours et du budget. Les contraintes d’été et de garde sont prioritaires. Les résultats peuvent coïncider.",
+  "travel": "Voyages",
+  "newTrip": "Nouveau voyage",
+  "travelHelp": "Organisez étapes, réservations et bagages. Le type Voyage décompte les congés payés.",
+  "destination": "Destination",
+  "stops": "Itinéraire",
+  "bookings": "Réservations",
+  "packing": "Liste de bagages",
+  "packed": "Dans la valise",
+  "hour": "Heure locale",
+  "when": "Date",
+  "description": "Description",
+  "reference": "Référence de réservation",
+  "map": "Voir la carte",
+  "travelDates": "Les étapes et réservations doivent se situer pendant le voyage."
 }

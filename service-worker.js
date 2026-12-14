@@ -1,11 +1,11 @@
-const CACHE = 'escale-shell-v8';
+const CACHE = 'escale-shell-v9';
 const scope = self.registration.scope;
 const index = new URL('index.html',scope).href;
 const shell = [
   'index.html','manifest.webmanifest','css/styles.css?v=8',
   'assets/escale.svg','assets/corsican-coast.webp',
   ...[180,192,512].map(size=>'assets/escale-icon-'+size+'.png'),
-  'js/app.js?v=8','js/ui.js?v=8','js/components/eventForm.js',
+  'js/app.js?v=9','js/ui.js?v=8','js/components/eventForm.js',
   ...['travel','dashboard','calendar','eventForm','recommendations','settings','timeline'].map(name=>'js/components/'+name+'.js?v=8'),
   ...['annual','dates','holidays','mobile','optimizer','religious','school','storage'].map(name=>'js/modules/'+name+'.js'),
   ...['fr','en'].map(lang=>'js/i18n/'+lang+'.json?v=8'),

@@ -1,0 +1,119 @@
+import {add,bounds,days,includes,overlaps,today} from './dates.js';
+import {workingDays,leaveDates} from './optimizer.js';
+
+export const activeLeave = v => v.status !== 'rejected' && ['cp','rtt','trip'].includes(v.type);
+export const planned = v => Object.values(v.budget ?? {}).reduce((a,b)=>a+b,0);
+const sum = values => values.reduce((a,b)=>a+b,0);
+const has = (rows,date) => rows.some(row=>includes(row,date));
+
+export function summary(state) {
+  const year=bounds(state.year);
+  const entries=state.vacations.filter(v=>v.status!=='rejected' && overlaps(v,year));
+  const monthly=Array.from({length:12},()=>({planned:0,actual:0,forecast:0}));
+  for (const v of entries.filter(v=>includes(year,v.start))) {
+    const m=monthly[Number(v.start.slice(5,7))-1];
+    m.planned+=planned(v);
+    m.actual+=v.actual??0;
+    m.forecast+=v.actual??planned(v);
+  }
+  const parents=state.family.filter(p=>p.role==='parent').map(p=>{
+    const cp=leaveDates(state,p.id,'cp'), rtt=leaveDates(state,p.id,'rtt');
+    return {...p,cp:(p.cp??25)-cp.length,rtt:(p.rtt??10)-rtt.length,off:new Set([...cp,...rtt])};
+  });
+  const work=new Set(workingDays(year,state.holidays));
+  const school=[...work].filter(d=>has(state.schoolHolidays,d));
+  const gaps=school.filter(d=>!parents.some(p=>p.off.has(d)));
+  const leave=entries.filter(activeLeave).filter(v=>parents.some(p=>v.members.includes(p.id)));
+  const duration=[...days(year.start,year.end)].filter(d=>has(leave,d)).length;
+  const charged=new Set(parents.flatMap(p=>[...p.off])).size;
+  return {entries,monthly,parents,work,school,gaps,efficiency:charged?duration/charged:null,
+    planned:sum(monthly.map(m=>m.planned)),actual:sum(monthly.map(m=>m.actual)),forecast:sum(monthly.map(m=>m.forecast))};
+}
+
+// Generate candidate windows once. New breaks never overlap an existing commitment.
+export function scenarios(state,config,now=today()) {
+  const stats=summary(state), year=bounds(state.year);
+  const {work,parents}=stats;
+  const first=now>year.start?now:year.start;
+  const gaps=stats.gaps.filter(d=>d>=first);
+  const school=new Set(stats.school);
+  const blocked=new Set([...days(first,year.end)].filter(d=>has(state.exclusions,d)||has(stats.entries,d)));
+  const windows=[];
+  for (const start of days(first,year.end)) {
+    if (blocked.has(start)) continue;
+    const dates=[];
+    for (let n=1;n<=16;n++) {
+      const end=add(start,n-1);
+      if (end>year.end || blocked.has(end)) break;
+      if (work.has(end)) dates.push(end);
+      if (!dates.length || n<3) continue;
+      const summer=n===14 && start>=state.year+'-07-01' && end<=state.year+'-08-31';
+      if (!summer && (dates.length>5 || n===dates.length ||
+        (start>first && !work.has(add(start,-1)) && !blocked.has(add(start,-1))) ||
+        (end<year.end && !work.has(add(end,1)) && !blocked.has(add(end,1))))) continue;
+      const covered=dates.filter(d=>school.has(d)).length;
+      windows.push({start,end,n,dates:[...dates],summer,covered});
+    }
+  }
+  const existingSummer=[...days(state.year+'-07-01',state.year+'-08-18')].some(start=>
+    [...days(start,add(start,13))].every(d=>!work.has(d)||parents.every(p=>p.off.has(d))));
+  function build(strategy,i,ranking=i) {
+    const people=parents.map(p=>({...p,used:0}));
+    const available=p=>Math.floor(p.cp)+Math.floor(p.rtt)-config.reserve;
+    const fraction=[1,.8,.55][i];
+    let limit=Infinity,spending=Infinity;
+    const breaks=[],rows=[],missing=new Set(gaps);
+    let cost=0, duration=0;
+    const result=error=>({strategy,error,rows,breaks,people:people.map((p,j)=>({...p,
+      usedCP:parents[j].cp-p.cp,usedRTT:parents[j].rtt-p.rtt})),cost,duration,gaps:[...missing]});
+    if (!people.length) return result('emptyParents');
+    if (people.some(p=>p.cp<0||p.rtt<0||available(p)<0)) return result('noReserve');
+    if (config.cap!=null && Math.round(stats.forecast*100)>Math.round(config.cap*100)) return result('overCap');
+    if (config.care && (!school.size || state.schoolPending)) return result('incomplete');
+    const score=w=>[w.n+2*w.n/w.dates.length,w.n/w.dates.length+w.n/6,w.n/w.dates.length][ranking]
+      +(config.priority?10*w.covered/w.dates.length:0);
+    const sorted=windows.map(w=>({...w,score:score(w)})).sort((a,b)=>b.score-a.score||a.start.localeCompare(b.start));
+    function charge(p,d) {
+      const type=p.cp>=1?'cp':'rtt';
+      p[type]--; p.used++;
+      const last=rows.at(-1);
+      if (last && last.care && last.members[0]===p.id && last.type===type && add(last.end,1)===d) last.end=d;
+      else rows.push({care:true,start:d,end:d,type,members:[p.id],status:'requested'});
+    }
+    function take(w,required=false) {
+      const count=w.dates.length;
+      const price=Math.round(w.n*config.daily*100)/100;
+      if (Math.round((cost+price)*100)>Math.round(spending*100) || people.some(p=>available(p)<count || (!required && p.used+count>limit)) ||
+          (config.cap!=null && Math.round((stats.forecast+cost+price)*100)>Math.round(config.cap*100)) ||
+          breaks.some(b=>overlaps(b,w))) return false;
+      if (config.care && sum(people.map(available))-count*people.length<missing.size-w.covered) return false;
+      const offset=rows.length;
+      for (const p of people) {
+        const cp=Math.min(count,Math.floor(p.cp));
+        const split=cp && cp<count?w.dates[cp]:null;
+        if (cp) rows.push({start:w.start,end:split?add(split,-1):w.end,type:'cp',members:[p.id],status:'requested'});
+        if (cp<count) rows.push({start:split??w.start,end:w.end,type:'rtt',members:[p.id],status:'requested'});
+        p.cp-=cp; p.rtt-=count-cp; p.used+=count;
+      }
+      rows[offset].budget={activities:price};
+      for (const d of w.dates) missing.delete(d);
+      cost+=price; duration+=w.n; breaks.push(w);
+      return true;
+    }
+    if (config.summer && !existingSummer && !sorted.some(w=>w.summer&&take(w,true))) return result('noSummer');
+    // Mandatory summer and care can exceed the optional targets, never the hard limits.
+    limit=people[0].used+Math.floor(Math.min(...people.map(available))*fraction);
+    if (config.cap!=null) spending=cost+Math.max(0,config.cap-stats.forecast-cost)*fraction;
+    for (const w of sorted) if (!w.summer && (i!==2 || w.n/w.dates.length>=2.5)) take(w);
+    if (config.care) for (const d of missing) {
+      const p=[...people].sort((a,b)=>available(b)-available(a))[0];
+      if (blocked.has(d)||available(p)<1) return result('noCare');
+      charge(p,d); missing.delete(d);
+    }
+    return result(rows.length?null:'emptyIdeas');
+  }
+  // Compare long-window and efficiency-first passes under identical limits.
+  const maximum=[0,1,2].map(rank=>build('maximum',0,rank))
+    .sort((a,b)=>Number(!!a.error)-Number(!!b.error)||b.duration-a.duration||a.gaps.length-b.gaps.length)[0];
+  return [maximum,build('balanced',1),build('saveDays',2)];
+}

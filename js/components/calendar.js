@@ -1,7 +1,7 @@
 import {add,bounds,days,includes,today,weekday,weekend} from '../modules/dates.js';
 import {traditions} from '../modules/religious.js';
 import {occurrences} from '../modules/optimizer.js';
-import {button,e,h,format,t} from '../ui.js?v=4';
+import {button,e,h,format,t} from '../ui.js?v=6';
 export const layers = ['holidays','schoolHolidays','vacations','events','weekends','exclusions'];
 /** Build the date index used by the calendar and day details. */
 export function dayIndex(state) {
@@ -18,7 +18,7 @@ export function dayIndex(state) {
   return new Map([...days(year.start,year.end)].map(date => [date,{
     holidays:state.holidays.filter(item => item.date === date),
     schoolHolidays:state.schoolHolidays.filter(item => includes(item,date)),
-    vacations:state.vacations.filter(item => includes(item,date)),
+    vacations:state.vacations.filter(item => item.status!=='rejected' && includes(item,date)),
     events:eventDates.filter(item => includes(item,date)),
     weekends:weekend(date) ? [{name:t('weekends')}] : [],
     exclusions:state.exclusions.filter(item => includes(item,date)),

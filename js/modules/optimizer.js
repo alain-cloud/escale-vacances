@@ -8,7 +8,7 @@ export function workingDays(range, holidays) {
 /** Count distinct leave days per member and bucket in the active year. */
 export function leaveDates(state, id, type) {
   const year = bounds(state.year);
-  const selected = state.vacations.filter(item => item.members.includes(id) && overlaps(item,year));
+  const selected = state.vacations.filter(item => item.status!=='rejected' && item.members.includes(id) && overlaps(item,year));
   const charged = item => workingDays({start:item.start > year.start ? item.start : year.start,end:item.end < year.end ? item.end : year.end},state.holidays);
   const rtt = new Set(selected.filter(item => item.type === 'rtt').flatMap(charged));
   if (type === 'rtt') return [...rtt].sort();

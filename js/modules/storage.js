@@ -18,11 +18,15 @@ export function validate(state) {
   if (!Number.isInteger(state.year) || state.year < 1900 || state.year > 2199) throw Error('year');
   if (!['A','B','C','Corse','DROM'].includes(state.zone)) throw Error('zone');
   if (!optional(state.territory,oneOf(Object.keys(territories)))) throw Error('zone');
+  if (state.annual !== undefined && (!isObject(state.annual) || !Object.values(state.annual).every(c=>isObject(c)
+    && (c.cap===null||amount(c.cap)) && amount(c.daily) && Number.isInteger(c.reserve) && c.reserve>=0
+    && ['priority','care','summer'].every(k=>typeof c[k]==='boolean')))) throw Error('settings');
   const checks = {
     family: item => id(item) && label(item.name) && ['parent','child'].includes(item.role) && color(item.color) && optional(item.cp,amount) && optional(item.rtt,amount) && optional(item.schooled,x => typeof x === 'boolean'),
     holidays: item => isObject(item) && valid(item.date) && label(item.name),
     schoolHolidays: item => dateRange(item) && label(item.name),
-    vacations: item => id(item) && dateRange(item) && label(item.title) && leaveTypes.includes(item.type) && optional(item.budget,budget) && optional(item.notes,string)
+    vacations: item => id(item) && dateRange(item) && label(item.title) && leaveTypes.includes(item.type) && optional(item.status,oneOf(['requested','approved','rejected'])) && optional(item.actual,amount)
+      && optional(item.due,d=>valid(d)) && optional(item.budget,budget) && optional(item.notes,string)
       && Array.isArray(item.members) && item.members.length && new Set(item.members).size === item.members.length && item.members.every(member => state.family.some(person => person.id === member)),
     events: item => id(item) && dateRange(item) && label(item.title) && optional(item.color,color) && optional(item.repeat,oneOf(['none','weekly','yearly']))
       && optional(item.notes,string) && optional(item.icon,string) && optional(item.reminder,value => Number.isInteger(value) && value >= 0) && optional(item.budget,amount),
@@ -76,7 +80,7 @@ const compact = date => date.replaceAll('-','');
 export function toICS(state) {
   const year = bounds(state.year);
   const items = [...state.holidays.map(item => ({title:item.name,start:item.date,end:item.date})), ...state.schoolHolidays.map(item => ({...item,title:item.name})),
-    ...state.vacations,...state.events,...state.exclusions].filter(item => item.repeat && item.repeat !== 'none' ? item.start <= year.end : overlaps(item,year));
+    ...state.vacations.filter(v=>v.status!=='rejected'),...state.events,...state.exclusions].filter(item => item.repeat && item.repeat !== 'none' ? item.start <= year.end : overlaps(item,year));
   const stamp = new Date().toISOString().replace(/[-:]|\.\d+/g,'');
   const lines = ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Escale//Planner//FR','CALSCALE:GREGORIAN'];
   items.forEach((item,index) => {

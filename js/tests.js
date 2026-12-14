@@ -1,3 +1,4 @@
+import {summary,scenarios} from './modules/annual.js';
 import {religiousDates} from './modules/religious.js';
 import {add,bounds,days,valid} from './modules/dates.js';
 import {easter,holidays} from './modules/holidays.js';
@@ -21,7 +22,59 @@ const rejects = (candidate,section) => {
 };
 /** Run pure regression checks and return individual results. */
 export async function tests() {
+  const targets={cap:3000,daily:85,priority:true,reserve:3,care:false,summer:true};
   const cases = [
+    ['Annual spending and requested leave',()=>{
+      const report=summary({...state,vacations:[{...trip,status:'requested',actual:0}]});
+      equal([report.planned,report.actual,report.forecast,report.gaps.length],[50,0,0,0]);
+      equal(report.monthly[4].planned,50);
+      equal(report.parents[0].cp,23);
+    }],
+    ['Rejected leave releases dates, costs and calendar exports',()=>{
+      const rejected={...state,vacations:[{...trip,status:'rejected'}]};
+      const report=summary(rejected);
+      equal([report.forecast,report.parents[0].cp,report.gaps.length],[0,25,1]);
+      check(!toICS(rejected).includes(trip.title));
+    }],
+    ['Annual settings and status validation',()=>{
+      validate({...state,annual:{2027:targets},vacations:[{...trip,due:'2027-01-03',actual:42,status:'approved'}]});
+      rejects({...state,annual:{2027:{...targets,reserve:-1}}},'settings');
+      for(const props of [{status:'invalid'},{actual:-1},{due:'2027-02-29'}])
+        rejects({...state,vacations:[{...trip,...props}]},'vacations');
+    }],
+    ['Annual scenarios respect summer, quotas, budget and blackouts',()=>{
+      const family=[parent,{...parent,id:'other',cp:4,rtt:20}];
+      const input={...state,family,exclusions:[{...trip,id:'block'}]};
+      const choices=scenarios(input,targets,'2027-03-01');
+      equal(choices.length,3);
+      for(const plan of choices){
+        equal(plan.error,null);
+        check(plan.breaks.some(b=>b.summer&&b.n===14));
+        check(plan.rows.every(r=>r.start>='2027-03-01'&&(r.end<trip.start||r.start>trip.end)));
+        const applied=validate({...input,vacations:plan.rows.map((r,i)=>({...r,title:'Test',id:String(i)}))});
+        const report=summary(applied);
+        equal(report.forecast,plan.cost);
+        check(plan.cost<=targets.cap);
+        report.parents.forEach((p,i)=>{
+          equal([p.cp,p.rtt],[plan.people[i].cp,plan.people[i].rtt]);
+          check(p.cp>=0&&p.rtt>=0&&p.cp+p.rtt>=targets.reserve);
+        });
+      }
+      check(choices[0].duration>=choices[2].duration);
+    }],
+    ['Childcare fills gaps even without a travel budget',()=>{
+      const config={...targets,cap:0,care:true,summer:false};
+      for(const plan of scenarios(state,config,yearRange.start)){
+        equal(plan.error,null);equal(plan.cost,0);
+        equal(summary({...state,vacations:plan.rows}).gaps,[]);
+      }
+      equal(scenarios({...state,schoolPending:yearRange},config,yearRange.start)[0].error,'incomplete');
+      equal(scenarios({...state,exclusions:[trip]},config,yearRange.start)[0].error,'noCare');
+    }],
+    ['Impossible requirements never produce applicable plans',()=>{
+      check(scenarios(state,{...targets,cap:0},yearRange.start).every(p=>p.error==='noSummer'));
+      check(scenarios(state,{...targets,reserve:36},yearRange.start).every(p=>p.error==='noReserve'));
+    }],
     ['Année bissextile et dates invalides',()=>{equal([...days('2028-02-28','2028-03-01')].length,3);check(!valid('2027-02-29'));}],
     ['Changement d’heure',()=>equal(add('2027-03-28',1),'2027-03-29')],
     ['Pâques, Ascension et Pentecôte',()=>{equal(easter(2027),'2027-03-28');check(state.holidays.some(item=>item.date==='2027-05-06'));check(state.holidays.some(item=>item.date==='2027-05-17'));}],

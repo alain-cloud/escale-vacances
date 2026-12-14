@@ -5,13 +5,16 @@ import {fetchHolidays,holidays} from './modules/holidays.js';
 import {fetchSchool} from './modules/school.js';
 import {optimize} from './modules/optimizer.js';
 import {download,load,readCache,save,toCSV,toICS,validate,writeCache} from './modules/storage.js';
-import {calendar, dayIndex,layers} from './components/calendar.js?v=4';
-import {balances,recommendations} from './components/recommendations.js?v=4';
-import {timeline} from './components/timeline.js?v=4';
-import {collections,eventForm,preview,readEvent} from './components/eventForm.js?v=4';
-import {memberForm,readSettings,settings,zoneName} from './components/settings.js?v=4';
-import {button,e,format,h,icon,locale,officialName,range,t,uid} from './ui.js?v=4';
+import {calendar, dayIndex,layers} from './components/calendar.js?v=6';
+import {balances,recommendations} from './components/recommendations.js?v=6';
+import {timeline} from './components/timeline.js?v=6';
+import {collections,eventForm,preview,readEvent} from './components/eventForm.js?v=6';
+import {memberForm,readSettings,settings,zoneName} from './components/settings.js?v=6';
+import {button,e,format,h,icon,locale,officialName,range,t,uid} from './ui.js?v=6';
 
+import {scenarios} from './modules/annual.js';
+import {dashboard,comparisons} from './components/dashboard.js?v=6';
+let plans, planState;
 const $ = selector => document.querySelector(selector);
 const dialog = $('#dialog');
 const bus = new EventTarget();
@@ -110,8 +113,8 @@ function render() {
   options = optimize(calendarState);
   index = dayIndex(calendarState);
   const zone = zoneName(state.zone,state.territory);
-  $('#header').innerHTML = `<div class="topbar"><a class="brand" href="#main"><img class="brand-icon" src="./assets/escale.svg" width="43" height="43" alt=""><span>Escale<small>${h('brandSubtitle')}</small></span></a>
-  <nav aria-label="${h('navigation')}"><a href="#planning" class="nav-current">${icon('calendar')}${h('calendar')}</a><a href="#ponts">${icon('sparkle')}${h('navBridges')}</a><a href="#agenda">${icon('list')}${h('agenda')}</a>${native?'':`<a href="#downloads">${icon('download')}${h('downloads')}</a>`}</nav>
+  $('#header').innerHTML = `<div class="topbar"><a class="brand" href="#main"><img class="brand-icon" src="./assets/escale.svg" width="43" height="43" alt=""><span>Escale<small>${h('brandSubtitle')} · v1.2</small></span></a>
+  <nav aria-label="${h('navigation')}"><a href="#planning" class="nav-current">${icon('calendar')}${h('calendar')}</a><a href="#overview" id="overview-link">${icon('compass')}${h('dashboard')}</a><a href="#ponts">${icon('sparkle')}${h('navBridges')}</a><a href="#agenda">${icon('list')}${h('agenda')}</a>${native?'':`<a href="#downloads">${icon('download')}${h('downloads')}</a>`}</nav>
   <div class="header-actions"><div class="language-switch" role="group" aria-label="${h('language')}">${['fr','en'].map(code=>`<button type="button" lang="${code}" data-action="language-${code}" aria-pressed="${code===language}">${code.toUpperCase()}</button>`).join('')}</div>${button('export','export','download','secondary')}${button('settings','settings','settings','icon-button',true)}</div></div>`;
   const intro = $('#intro');
   const introKey = state.year+'|'+zone+'|'+language;
@@ -120,6 +123,19 @@ function render() {
     intro.innerHTML = `<div class="intro-main"><div class="zone-pill">${icon('pin')}${h('franceZone',{zone})}</div><h1>${h('hero',{year:state.year})}</h1><p>${h('heroHelp')}</p></div>
   <div class="intro-actions"><div class="year-switch">${button('previous-year','previousYear','left','icon-button',true)}<strong>${state.year}</strong>${button('next-year','nextYear','right','icon-button',true)}</div>${button('create-leave','newPlan','plus','primary')}</div>`;
   }
+  const overview=$('#overview');
+  const expanded=$('#overview>details')?.open ?? location.hash==='#overview';
+  const draft=overview.dataset.year===String(state.year) && overview.dataset.dirty ? new FormData($('#annual-form')) : null;
+  overview.innerHTML=dashboard(calendarState,expanded);
+  overview.dataset.year=state.year;
+  $('#overview-link').onclick=()=>$('#overview>details').open=true;
+  if (draft) {
+    for(const field of $('#annual-form').elements) {
+      if(field.type==='checkbox') field.checked=draft.has(field.name);
+      else if(field.name) field.value=draft.get(field.name);
+    }
+  } else delete overview.dataset.dirty;
+  if (planState===state && plans) $('#comparisons').innerHTML=comparisons(plans,state);
   $('#planning').innerHTML = calendar(calendarState,ui,index);
   if (regional) {
     const links = regional.sources.map((url,i)=>`<a href="${e(url)}" target="_blank" rel="noopener">${h('officialSource',{number:i+1})}</a>`).join('');
@@ -132,7 +148,7 @@ function render() {
     const release = 'https://github.com/alain-cloud/escale-vacances/releases/download/v1.0.0/';
     const downloads = $('#downloads');
     downloads.hidden=false;
-    downloads.innerHTML = `<div class="section-head"><h2 id="downloads-title">${h('downloads')}</h2></div>
+    downloads.innerHTML = `<div class="section-head"><h2 id="downloads-title">${h('downloads')} · v1.0.0</h2></div>
       <div class="download-grid">
         <article class="download-card"><h3>Android</h3><p>${h('downloadAndroidHelp')}</p><a class="primary" href="${release}Escale-Android.apk">${icon('download')}${h('downloadApk')}</a></article>
         <article class="download-card"><h3>iPhone / iPad</h3><p>${h('installIosHelp')}</p><a class="secondary" href="${release}Escale-iOS-Simulator-arm64.zip">${icon('download')}${h('downloadIosSimulator')}</a><small>${h('iosSimulatorHelp')}</small></article>
@@ -349,7 +365,16 @@ document.addEventListener('click',event=>{
   const target=event.target.closest('button');
   if (!target||!state) return;
   const {action,edit:section,id,idea,month,view,layer,date,new:fresh}=target.dataset;
-  if (action) actions[action]?.(target);
+  if (target.dataset.spend) $('#month-total').textContent=target.dataset.spend;
+  else if (target.dataset.apply!==undefined && planState===state) {
+    const plan=plans?.[Number(target.dataset.apply)];
+    if (!plan || plan.error) return;
+    const items=plan.rows.map(({care,...row})=>({...row,id:uid(),title:t(care?'childcare':plan.strategy)}));
+    plans=null;
+    commit({...state,vacations:[...state.vacations,...items]});
+    notice(t('saved'));
+  }
+  else if (action) actions[action]?.(target);
   else if (section) {
     const item=state[section].find((item,i)=>(item.id??String(i))===id);
     if (item) edit(section,item,id);
@@ -368,11 +393,30 @@ document.addEventListener('click',event=>{
   else if (date && !dialog.open) details(date);
 });
 document.addEventListener('input',event=>{
+  if(event.target.form?.id==='annual-form'){
+    $('#overview').dataset.dirty='1';
+    plans=null;
+    $('#comparisons').replaceChildren();
+  }
   if (event.target.form?.id==='item-form' && active?.section==='vacations') preview(event.target.form,{...state,schoolPending:state.mode==='file'?null:regionalSchool(state)?.pending});
   if (event.target.form?.id==='settings-form' && event.target.name==='zone') $('#territory-field').hidden=event.target.value!=='DROM';
 });
 document.addEventListener('submit',async event=>{
   const form=event.target;
+  if(form.id==='annual-form'){
+    event.preventDefault();
+    const data=new FormData(form);
+    const config={cap:data.get('cap')===''?null:Number(data.get('cap')),daily:Number(data.get('daily')),
+      reserve:Number(data.get('reserve')),priority:data.has('priority'),summer:data.has('summer'),care:data.has('care')};
+    delete $('#overview').dataset.dirty;
+    if(JSON.stringify(state.annual?.[state.year])!==JSON.stringify(config))
+      commit({...state,annual:{...state.annual,[state.year]:config}});
+    planState=state;
+    plans=scenarios({...state,schoolPending:state.mode==='file'?null:regionalSchool(state)?.pending},config);
+    $('#comparisons').innerHTML=comparisons(plans,state);
+    $('#comparisons').scrollIntoView({block:'nearest'});
+    return;
+  }
   if (!['item-form','settings-form','import-form'].includes(form.id)) return;
   event.preventDefault();
   const error=form.querySelector('.form-error');

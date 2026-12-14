@@ -1,5 +1,5 @@
 import {leaveTypes,conflicts} from '../modules/optimizer.js';
-import {e,h,money,button,uid} from '../ui.js?v=4';
+import {e,h,money,button,uid} from '../ui.js?v=6';
 export const collections = ['vacations','events','exclusions','holidays','schoolHolidays'];
 /** Render options with escaped values and labels. */
 export const choices = (values,selected) => values.map(([value,label])=>`<option value="${e(value)}" ${value===selected?'selected':''}>${e(label)}</option>`).join('');
@@ -17,8 +17,9 @@ export function eventForm(section,item,state,editing=false) {
     ${field(official?'name':'title',input('title',item.title ?? item.name,'text','required maxlength="160"'))}
     <div class="form-grid">${field(holiday?'date':'start',input('start',date,'date','required'))}${holiday ? '' : field('end',input('end',item.end ?? date,'date','required'))}</div>
     ${section === 'vacations' ? field('type','<select name="type">'+choices(leaveTypes.map(type=>[type,h(type)]),item.type ?? 'cp')+'</select>')+
+      field('approval','<select name="status">'+choices(['requested','approved','rejected'].map(key=>[key,h(key)]),item.status??(editing?'approved':'requested'))+'</select>')+
       '<fieldset><legend>'+h('members')+'</legend><div class="member-checks">'+state.family.map(member=>`<label class="inline"><input name="members" type="checkbox" value="${e(member.id)}" ${(item.members ?? state.family.filter(person=>person.role==='parent').map(person=>person.id)).includes(member.id)?'checked':''}>${e(member.name)}</label>`).join('')+'</div></fieldset>'+
-      '<fieldset><legend>'+h('tripBudget')+'</legend><div class="form-grid">'+budgetKeys.map(key=>number(key,item.budget?.[key])).join('')+'</div><output id="budget-preview"></output></fieldset><div id="form-conflicts" class="warning" aria-live="polite"></div>' : ''}
+      '<fieldset><legend>'+h('tripBudget')+'</legend><div class="form-grid">'+budgetKeys.map(key=>number(key,item.budget?.[key])).join('')+number('actual',item.actual)+field('due',input('due',item.due,'date'))+'</div><output id="budget-preview"></output></fieldset><div id="form-conflicts" class="warning" aria-live="polite"></div>' : ''}
     ${section === 'events' ? '<div class="form-grid">'+field('color',input('color',item.color ?? '#805ad5','color'))+
       field('icon',input('icon',item.icon,'text','maxlength="12" placeholder="🎂"'))+
       field('repeat','<select name="repeat">'+choices(['none','weekly','yearly'].map(key=>[key,h(key)]),item.repeat ?? 'none')+'</select>')+
@@ -35,7 +36,7 @@ export function readEvent(form,section,id) {
   if (section==='holidays') return {name:title,date:start};
   if (section==='schoolHolidays') return {name:title,start,end};
   const item = {id:id ?? uid(),title,start,end,notes:data.get('notes')};
-  if (section==='vacations') Object.assign(item,{type:data.get('type'),members:data.getAll('members'),budget:Object.fromEntries(budgetKeys.map(key=>[key,Number(data.get(key))]))});
+  if (section==='vacations') Object.assign(item,{status:data.get('status'),actual:data.get('actual')===''?undefined:Number(data.get('actual')),due:data.get('due')||undefined,type:data.get('type'),members:data.getAll('members'),budget:Object.fromEntries(budgetKeys.map(key=>[key,Number(data.get(key))]))});
   if (section==='events') Object.assign(item,{color:data.get('color'),icon:data.get('icon'),repeat:data.get('repeat'),reminder:Number(data.get('reminder')),budget:Number(data.get('eventBudget'))});
   return item;
 }

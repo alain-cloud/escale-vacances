@@ -4,11 +4,13 @@
 
 Escale helps families in France plan a year of time off. Compare public holidays with school breaks, find long weekends that fit each parent’s leave balance, and keep trips, budgets and family events on one calendar.
 
-**[Open Escale](https://escale.alaeddinenajjar.com/)** · [Downloads](https://escale.alaeddinenajjar.com/#downloads) · [Release 1.0.0](https://github.com/alain-cloud/escale-vacances/releases/tag/v1.0.0) · [Browser tests](https://escale.alaeddinenajjar.com/tests.html)
+**[Open Escale](https://escale.alaeddinenajjar.com/)** · [Downloads](https://escale.alaeddinenajjar.com/#downloads) · [Native builds 1.0.0](https://github.com/alain-cloud/escale-vacances/releases/tag/v1.0.0) · [Browser tests](https://escale.alaeddinenajjar.com/tests.html)
+
+**Web v1.2.0** includes the v1.1 dashboard and v1.2 annual planner. Use the [live dashboard](https://escale.alaeddinenajjar.com/#overview) for these features. The downloadable APK and simulator archive are still v1.0.0.
 
 The interface opens in French by default. Choose **EN** to follow the English instructions below. Escale saves your plans on the device you use. Export a JSON backup before changing devices or clearing browser data.
 
-[Installation](#installation) · [Planning](#plan-your-year) · [Leave calculations](#how-leave-is-counted) · [Calendar data](#calendar-data) · [Backups](#backups-and-exports) · [Development](#local-development) · [Mobile builds](#mobile-builds) · [Deployment](#github-pages-deployment) · [Troubleshooting](#troubleshooting)
+[Installation](#installation) · [Planning](#plan-your-year) · [Dashboard](#dashboard) · [Annual planner](#annual-planner) · [Leave calculations](#how-leave-is-counted) · [Calendar data](#calendar-data) · [Backups](#backups-and-exports) · [Development](#local-development) · [Mobile builds](#mobile-builds) · [Deployment](#github-pages-deployment) · [Troubleshooting](#troubleshooting)
 
 ## Installation
 
@@ -43,6 +45,45 @@ Escale flags overlapping blackouts, events during trips and potential school abs
 | Shift + Enter | Open the selected range for planning |
 
 Use **Ctrl + Z** (macOS **Command + Z**) to undo and add **Shift** to redo. These shortcuts apply outside form fields and dialogs. Escale keeps up to 40 changes in the current session.
+
+## Dashboard
+
+Open **Dashboard** above the calendar. The dashboard follows the year selected in the header. Choose a month in the chart for exact euro amounts.
+
+| Indicator | How to read it |
+| --- | --- |
+| Next break | Days until the next annual leave, RTT or trip in this year. A break already underway appears as in progress. |
+| Leave balances | Annual leave and RTT left for each parent after existing requests and approved leave. |
+| Monthly spending | Green bars show planned costs and orange bars show actual totals. Compare this year with the previous year using entries saved on this device. |
+| Forecast | Each entry uses the actual total if supplied, including zero. Otherwise it uses the sum of transport, lodging and activities. Costs belong to the start month, even across New Year. Event budgets are separate. |
+| Bookings and payments | Select an upcoming entry or payment deadline to edit it. These dates are entered manually and stay in the app. |
+| School break coverage | Share of known school break working days with at least one parent on leave. Expand the uncovered count for exact date ranges. Weekends, public holidays and remote work do not count as leave. |
+| Leave efficiency | Distinct calendar dates in parent breaks divided by distinct charged dates across the household. Overlapping parents count once. A dash means no dates were charged. |
+
+### Track a request
+
+Open **Plan time off** or edit an item in **Family agenda**. Choose **Requested**, **Approved** or **Rejected**. New entries start as requested. Older records without a status count as approved. Requested and approved entries reserve leave and count toward coverage. Rejected entries remain editable in the agenda and are excluded from the calendar, balances, spending, ICS and CSV. Status changes are local and do not send a request to an employer.
+
+Enter a planned budget first. When the total is known, fill in **Actual total (€)**. Leave that field empty to keep using the estimate. Set **Payment due** to surface a deadline on the dashboard.
+
+## Annual planner
+
+1. Set each parent’s allowances and record blackouts. Review the school calendar for the selected year.
+2. Open **Dashboard → Annual planner**. Enter an optional annual euro limit, the household cost per calendar day away and the combined number of annual leave and RTT days to keep per parent. A blank limit allows unlimited spending. A zero limit permits only zero-cost plans.
+3. Choose whether to prioritize school breaks, require two consecutive weeks in July–August or require a parent on leave every remaining school break working day.
+4. Choose **Save and compare** to store the targets for this year. Select **Review dates** to inspect the assignments for each parent before choosing **Apply plan**. Applying adds requested entries in one change. Undo removes the batch.
+
+| Strategy | Optional spending and leave target |
+| --- | --- |
+| Maximum time off | Up to 100% of remaining capacity. Compares several rankings and keeps the longest combined break duration found. |
+| Balanced | Up to 80%, weighting both break duration and days off per leave day. |
+| Save leave | Up to 55%, selecting optional breaks with at least 2.5 days off per leave day. |
+
+The [annual planner](js/modules/annual.js) uses a heuristic. It compares eligible windows starting today or later within the selected year, skipping blackouts and existing active plans. It can return similar results under tight constraints and does not guarantee a global optimum. The separate **Best long weekends** panel still suggests individual breaks.
+
+A required summer break takes priority. The planner reserves capacity for childcare and assigns any remaining uncovered weekdays to the parent with the most available days. Home childcare costs €0 in this model. Required assignments can exceed a strategy’s optional target while respecting the annual cap and reserve. Full coverage is unavailable if the calendar is missing or marked pending. Check requested leave with each parent before relying on coverage.
+
+The comparison shows additional break days, cost, leave used and remaining balances. Childcare-only days count toward leave usage separately from shared break duration. A 14-day break at €85 per day adds €1,190 for the household. The planner records the estimate once under activities on the first parent’s entry. Adjust the breakdown after applying. Annual leave is used before RTT, with separate records when a break spans both.
 
 ## How leave is counted
 
@@ -131,6 +172,8 @@ Start with an exported file to preserve optional settings. The [validator](js/mo
 | `vacations` | Entries with an ID, title, start, end, type and a nonempty `members` list of distinct family IDs |
 | `events` | Entries with an ID, title, start and end. Optional `repeat` values are `none`, `weekly` and `yearly`. |
 | `exclusions` | Blackouts with an ID, title, start and end |
+
+Optional vacation fields include `status` (requested, approved or rejected), `actual` (nonnegative euro total) and `due` (payment date). The optional `annual` object maps year strings to `cap` (euros or null), `daily`, `reserve` and three booleans named `priority`, `summer` and `care`. Existing version 1.0 files remain readable.
 
 All six collections are arrays. IDs must be unique within each collection that uses them. Allowances and budget amounts must be nonnegative. The validator reports the first invalid section.
 

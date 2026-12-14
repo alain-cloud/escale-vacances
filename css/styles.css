@@ -330,3 +330,35 @@ fieldset legend {font-weight:700}
 .download-card p {margin:5px 0 10px;color:var(--muted);font-size:13px}
 .download-card small {margin-top:6px}
 @media print {#downloads {display:none}}
+
+#overview {margin:0 0 18px;padding:0 20px;scroll-margin-top:100px;overflow-wrap:anywhere}
+#overview summary {cursor:pointer;color:var(--soft-ink);font-weight:700;font-size:14px;padding:14px 0}
+#overview>details>summary {display:flex;align-items:center;justify-content:space-between;gap:12px}
+#overview summary span {display:flex;align-items:center;gap:8px}
+#overview svg {vertical-align:middle;width:19px;height:19px}
+#overview p,#overview output,.due-link,.metrics span {color:var(--muted);font-size:13px;margin:6px 0;line-height:1.55}
+.metrics,.insights,.annual-grid,#comparisons {display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:14px}
+.metrics {grid-template-columns:repeat(4,minmax(0,1fr))}
+.metrics>div,#comparisons article {border-radius:14px;padding:16px;background:var(--soft);color:var(--soft-ink)}
+.metrics strong,.metrics span {display:block}
+.metrics strong {font-size:clamp(18px,2vw,26px);margin-top:5px}
+.insights {grid-template-columns:minmax(0,3fr) minmax(0,2fr);margin:18px 0}
+.insights article {padding:8px;min-width:0}
+.insights article+article {max-height:340px;overflow:auto}
+.insights h3 {margin-top:8px}
+.due-link {display:block;text-align:left;background:none;border:0;text-decoration:underline;padding:0}
+.bars {display:flex;gap:3px;margin:12px 0}
+.bars button {background:none;border:0;min-width:0;flex:1;color:var(--muted);padding:0;font-size:clamp(9px,1vw,12px);overflow:hidden}
+.bars span {display:flex;justify-content:center;align-items:end;gap:2px;height:90px;background:var(--bg);border-bottom:1px solid var(--line);margin-bottom:5px}
+.bars i {background:#519e87;width:32%;border-radius:3px 3px 0 0}
+.bars i+i {background:#da8756}
+.bars button:hover span,.bars button:focus span {background:var(--soft)}
+#annual-form,.gaps {border-top:1px solid var(--line)}
+#annual-form {padding:18px 0;display:grid;gap:12px}
+#annual-form .primary {justify-self:start}
+#comparisons:not(:empty) {padding-bottom:20px}
+#comparisons article:nth-child(2) {border:1px solid var(--focus)}
+#comparisons details {max-height:226px;overflow:auto;margin-bottom:12px}
+@media(max-width:850px){.metrics {grid-template-columns:repeat(2,minmax(0,1fr))}.insights,.annual-grid,#comparisons {grid-template-columns:minmax(0,1fr)}#overview {padding:0 12px}.metrics>div {padding:10px}.bars button {font-size:9px}}
+@media print {#overview {display:none}}
+#toast {pointer-events:none}

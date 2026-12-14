@@ -4,9 +4,9 @@
 
 Escale helps families in France plan a year of time off. Compare public holidays with school breaks, find long weekends that fit each parent’s leave balance, and keep trips, budgets and family events on one calendar.
 
-**[Open Escale](https://escale.alaeddinenajjar.com/)** · [Downloads](https://escale.alaeddinenajjar.com/#downloads) · [Native builds 1.4.0](https://github.com/alain-cloud/escale-vacances/releases/tag/v1.4.0) · [Browser tests](https://escale.alaeddinenajjar.com/tests.html)
+**[Open Escale](https://escale.alaeddinenajjar.com/)** · [Downloads](https://escale.alaeddinenajjar.com/#downloads) · [Native builds 1.5.0](https://github.com/alain-cloud/escale-vacances/releases/tag/v1.5.0) · [Browser tests](https://escale.alaeddinenajjar.com/tests.html)
 
-**Escale web 1.5.0** adds [Google Calendar and Outlook](#google-calendar-and-outlook) and [browser reminders](#browser-reminders). The website and mobile packages store plans locally. There are no accounts or automatic sync. Both native packages are version 1.4.0 (build 3). Export a JSON backup before upgrading.
+**Escale web 1.5.0** adds [Google Calendar and Outlook](#google-calendar-and-outlook) and [browser reminders](#browser-reminders). The website and mobile packages store plans locally. There are no accounts or automatic sync. Both native packages are version 1.5.0 (build 4). Export a JSON backup before upgrading.
 
 The interface opens in French by default. Choose **EN** to follow the English instructions below. Escale saves your plans on the device you use. Export a JSON backup before changing devices or clearing browser data.
 
@@ -17,9 +17,9 @@ The interface opens in French by default. Choose **EN** to follow the English in
 | Platform | How to get started |
 | --- | --- |
 | Desktop or mobile browser | Open [Escale](https://escale.alaeddinenajjar.com/) and let the first online load finish so the browser can cache the app for offline use. |
-| Android 7 or later | Download the [Android test APK](https://github.com/alain-cloud/escale-vacances/releases/download/v1.4.0/Escale-Android.apk), open it and follow the Android installation prompts. This build uses a debug signature. If you grant temporary installation permission to your browser or file manager, revoke it afterward. |
+| Android 7 or later | Download the [Android test APK](https://github.com/alain-cloud/escale-vacances/releases/download/v1.5.0/Escale-Android.apk), open it and follow the Android installation prompts. This build uses a debug signature. If you grant temporary installation permission to your browser or file manager, revoke it afterward. |
 | iPhone or iPad | Open [Escale in Safari](https://escale.alaeddinenajjar.com/), tap **Share → Add to Home Screen**, enable **Open as Web App** if offered, then tap **Add**. Launch the home-screen app once while online. |
-| iOS Simulator on an Apple Silicon Mac | Download the [arm64 simulator ZIP](https://github.com/alain-cloud/escale-vacances/releases/download/v1.4.0/Escale-iOS-Simulator-arm64.zip), unzip it, start an iPhone simulator in Xcode 26 or later and drag `App.app` onto the simulator. |
+| iOS Simulator on an Apple Silicon Mac | Download the [arm64 simulator ZIP](https://github.com/alain-cloud/escale-vacances/releases/download/v1.5.0/Escale-iOS-Simulator-arm64.zip), unzip it, start an iPhone simulator in Xcode 26 or later and drag `App.app` onto the simulator. |
 
 **Physical iPhones and iPads** can use the home-screen web app. The ZIP runs only in the simulator. A native device release requires Apple signing and a distribution channel such as TestFlight or the App Store.
 
@@ -71,7 +71,7 @@ In **Family agenda → Reminder settings**, choose how many days in advance to s
 - The planner stays fully static. There is no scheduled push service. Browser alerts require an open, running page, HTTPS or localhost, and browser support. Sleeping devices and suspended tabs can delay delivery. In-app reminders still work without permission.
 - For alerts when the planner is closed, add the event to your calendar and confirm a reminder there. To stop browser alerts, clear the checkbox. To restore blocked permissions, change the browser's site settings.
 
-These features are in the web release. The v1.4.0 mobile archives remain available for travel planning.
+The Android and iOS simulator builds include calendar links, single-event ICS sharing and in-app reminders. Browser alerts require a supported web browser. For notifications after closing the app, import the event into your calendar and confirm its alert settings.
 
 ## Share a plan with family
 

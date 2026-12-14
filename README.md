@@ -1,26 +1,142 @@
 # Escale
 
-![Logo Escale](assets/escale.svg)
+![Escale logo](assets/escale.svg)
 
-Planificateur de vacances en famille pour la France. Escale rassemble les vacances scolaires, les jours fériés, les congés et les événements dans un calendrier. Il suggère des ponts compatibles avec les exclusions et les quotas des parents.
+Escale helps families in France plan a year of time off. Compare public holidays with school breaks, find long weekends that fit each parent’s leave balance, and keep trips, budgets and family events on one calendar.
 
-**[Ouvrir le planificateur](https://escale.alaeddinenajjar.com/)** · **[Lancer les tests](https://escale.alaeddinenajjar.com/tests.html)**
+**[Open Escale](https://escale.alaeddinenajjar.com/)** · [Downloads](https://escale.alaeddinenajjar.com/#downloads) · [Release 1.0.0](https://github.com/alain-cloud/escale-vacances/releases/tag/v1.0.0) · [Browser tests](https://escale.alaeddinenajjar.com/tests.html)
 
-## Installer Escale
+The interface opens in French by default. Choose **EN** to follow the English instructions below. Escale saves your plans on the device you use. Export a JSON backup before changing devices or clearing browser data.
 
-Les liens de téléchargement sont également disponibles dans la [section Téléchargements du site](https://escale.alaeddinenajjar.com/#downloads). Les [fichiers de la version 1.0.0](https://github.com/alain-cloud/escale-vacances/releases/tag/v1.0.0) sont hébergés dans GitHub Releases.
+[Installation](#installation) · [Planning](#plan-your-year) · [Leave calculations](#how-leave-is-counted) · [Calendar data](#calendar-data) · [Backups](#backups-and-exports) · [Development](#local-development) · [Mobile builds](#mobile-builds) · [Deployment](#github-pages-deployment) · [Troubleshooting](#troubleshooting)
 
-| Plateforme | Installation |
+## Installation
+
+| Platform | How to get started |
 | --- | --- |
-| Android 7 ou ultérieur | Téléchargez l’[APK de test](https://github.com/alain-cloud/escale-vacances/releases/download/v1.0.0/Escale-Android.apk), ouvrez-le sur votre appareil et suivez le dialogue Android. Selon le téléphone, il peut être nécessaire d’autoriser temporairement les installations depuis le navigateur ou le gestionnaire de fichiers utilisé. |
-| iPhone et iPad | Dans Safari, ouvrez [Escale](https://escale.alaeddinenajjar.com/), puis choisissez **Partager → Sur l’écran d’accueil**. Activez **Ouvrir comme app web** si Safari le propose. Laissez le site terminer son premier chargement en ligne pour préparer l’accès hors connexion. |
-| Simulateur iOS sur Mac Apple Silicon | Téléchargez l’[archive du simulateur](https://github.com/alain-cloud/escale-vacances/releases/download/v1.0.0/Escale-iOS-Simulator-arm64.zip), décompressez-la, puis glissez `App.app` dans un simulateur iPhone démarré depuis Xcode 26 ou supérieur. |
+| Desktop or mobile browser | Open [Escale](https://escale.alaeddinenajjar.com/) and let the first online load finish so the browser can cache the app for offline use. |
+| Android 7 or later | Download the [Android test APK](https://github.com/alain-cloud/escale-vacances/releases/download/v1.0.0/Escale-Android.apk), open it and follow the Android installation prompts. This build uses a debug signature. If you grant temporary installation permission to your browser or file manager, revoke it afterward. |
+| iPhone or iPad | Open [Escale in Safari](https://escale.alaeddinenajjar.com/), tap **Share → Add to Home Screen**, enable **Open as Web App** if offered, then tap **Add**. Launch the home-screen app once while online. |
+| iOS Simulator on an Apple Silicon Mac | Download the [arm64 simulator ZIP](https://github.com/alain-cloud/escale-vacances/releases/download/v1.0.0/Escale-iOS-Simulator-arm64.zip), unzip it, start an iPhone simulator in Xcode 26 or later and drag `App.app` onto the simulator. |
 
-L’APK est signé pour les tests. La version native iOS pour un appareil physique nécessite une signature Apple et un canal de distribution comme TestFlight ou l’App Store. L’archive du simulateur ne s’installe pas sur un iPhone.
+**Physical iPhones and iPads** can use the home-screen web app. The ZIP runs only in the simulator. A native device release requires Apple signing and a distribution channel such as TestFlight or the App Store.
 
-## Démarrer en local
+## Plan your year
 
-Le site utilise HTML, CSS et les modules JavaScript natifs. Il se lance avec un serveur HTTP statique, sans installation de dépendances ni compilation.
+1. Open **Settings**. Select the calendar year, public holiday region and school zone. For an overseas department or region (DROM), select the territory too. The public holiday region determines working days. The school zone determines school breaks.
+2. Add parents and children, assign colors, and set each parent’s annual leave and RTT allowances. Indicate which children attend school so Escale can flag potential missed classes.
+3. Switch between **Year** and **Month**. Toggle calendar layers to compare holidays, leave, events, weekends and unavailable dates. Choose a theme, week start and date format in Settings.
+4. Click a date for details, drag across a range or choose **Plan time off**. Select the participants and entry type. Enter transport, accommodation and activity costs to see the total and cost per person.
+5. In **Family agenda**, add events or mark unavailable periods as **Blackouts**. Events can repeat weekly or yearly. Reminders appear in the planner and are included in calendar exports.
+6. Review **Best long weekends**. Open a suggestion, check the participants and dates, then save it. Review leave balances and any warnings before booking.
+
+Escale flags overlapping blackouts, events during trips and potential school absences. For children who attend school, weekdays outside known breaks can trigger a warning unless the entry is remote work. Dates awaiting publication appear separately.
+
+### Keyboard controls
+
+| With focus on a calendar date | Action |
+| --- | --- |
+| Left / Right | Move one day |
+| Up / Down | Move one week |
+| Home / End | Move to the first or last day of the week |
+| Shift + arrow | Extend the selected range |
+| Shift + Enter | Open the selected range for planning |
+
+Use **Ctrl + Z** (macOS **Command + Z**) to undo and add **Shift** to redo. These shortcuts apply outside form fields and dialogs. Escale keeps up to 40 changes in the current session.
+
+## How leave is counted
+
+Escale counts Monday through Friday, excluding public holidays in the selected region. School breaks alone do not reduce the number of working days. Each person’s balance counts distinct dates within the active calendar year.
+
+| Entry | Effect on a participating parent’s balance |
+| --- | --- |
+| Annual leave (`cp`) or trip (`trip`) | Deducts annual leave for working days |
+| RTT (`rtt`), time off earned through reduced working hours | Deducts RTT and takes precedence over annual leave on overlapping dates |
+| Remote work (`remote`) or activity (`activity`) | Leaves both balances unchanged |
+
+### How long weekends are ranked
+
+Suppose Thursday is a public holiday and both parents normally work Friday. Taking Friday off gives the family four consecutive days through Sunday. Each parent needs one day of leave, so the score is **4 ÷ 1 = 4**. If one parent already booked Friday, only the other needs an additional day.
+
+The [optimizer](js/modules/optimizer.js) applies these rules to the active year.
+
+- Consider breaks of 4–16 consecutive days that avoid blackouts. A break must include a weekday public holiday or have every working day fall within a school break.
+- Subtract each parent’s existing leave. Use the largest additional requirement among parents as the cost. Keep costs of 1–5 days.
+- Check whether every parent can cover their own cost with annual leave. If that fails, try RTT for everyone. A single suggestion uses one allowance type.
+- Divide the length of the break by the cost. For equal scores, prefer school breaks, then longer breaks, then earlier dates. Show up to 12 non-overlapping suggestions.
+
+Each suggestion uses the balances available when calculated. Save a choice and review the updated balances before selecting another.
+
+## Calendar data
+
+| Mode | When to use it |
+| --- | --- |
+| Internet | Fetch official calendars and cache the responses. Use the refresh control to request fresh data. For Corsica and DROM in 2027, Escale uses the regional publications bundled with the app. |
+| Manual | Add or correct public holidays and school breaks. The editor checks date order and overlapping periods. |
+| JSON file | Restore a saved planner through **Export**. A validated import replaces the current plan. |
+
+Online sources include the [French public holiday API](https://calendrier.api.gouv.fr/jours-feries/) and the [Ministry of Education school calendar](https://data.education.gouv.fr/explore/dataset/fr-en-calendrier-scolaire/). A calendar year spans two school years. Escale reads both and treats the day before classes resume as the last holiday date.
+
+When a source is unavailable, Escale can use cached responses, bundled JSON files and local public holiday calculations. School coverage depends on the year and territory. A cached app can open offline even when a particular year’s calendar is incomplete.
+
+### Bundled school calendars for 2027
+
+The following sources document the bundled snapshot dated **13 December 2026**. For Corsica and French Guiana, the snapshot confirms the summer break starts on **3 July 2027**. The return to school, autumn half-term and Christmas dates are marked as pending in that snapshot.
+
+| Area | Source publications |
+| --- | --- |
+| Corsica | [Corsica education authority](https://www.ac-corse.fr/calendrier-scolaire-122048) |
+| Guadeloupe | [School calendars for 2026–27 and 2027–28](https://www.ac-guadeloupe.fr/calendriers/calendrier_vacances_scolaires) |
+| French Guiana | [School calendar for 2026–27](https://www.ac-guyane.fr/media/30267/download) |
+| Martinique | [Public service calendar for 2026–27](https://www.service-public.gouv.fr/simulateur/calcul/Dates_Vacances_Scolaires) · [Regional order for 2027–28, page 29](https://www.martinique.gouv.fr/system/files/2026-12/recueil-r02-2026-440-recueil-des-actes-administratifs.pdf#page=29) |
+| Mayotte | [Mayotte education authority](https://www.ac-mayotte.fr/calendriers-scolaires-121778) |
+| Réunion | [School calendar and multi-year order](https://www.ac-reunion.fr/le-calendrier-scolaire) |
+| Zones A, B and C | [Ministry of Education](https://www.education.gouv.fr/calendrier-scolaire-toutes-les-dates-des-cours-et-des-vacances-100148) · [National order for 2027–28](https://www.legifrance.gouv.fr/eli/arrete/2026/7/21/MENE2618978A/jo/texte) |
+
+### Languages and religious observances
+
+**FR / EN** changes the controls, forms and date display. Imported and user-entered titles keep their original wording. Escale remembers your language and layer choices on this device.
+
+Three optional layers start disabled. Combine them freely without changing school breaks or leave deductions.
+
+- **Christian** dates include fixed observances and those tied to Western Easter.
+- **Muslim** dates use the browser’s Umm al-Qura calendar and may vary with local moon sightings.
+- **Jewish** dates follow the diaspora calendar. Escale queries [Hebcal](https://www.hebcal.com/home/195/jewish-calendar-rest-api) when you enable the layer or change years. It caches results and can calculate major observances offline. Refreshing observances requests fresh Hebcal data when this layer is active.
+
+## Backups and exports
+
+Escale saves plans in local storage under `escale-planner-v1`. Each browser, site address and native installation has separate storage. Refreshing official calendars does not sync your plans across devices.
+
+| Format | Use |
+| --- | --- |
+| JSON | Back up or transfer the complete plan. Keep this file private because it may contain names, travel dates, costs and notes. |
+| ICS | Add events and reminders to a calendar app. All-day entries use an exclusive end date in ICS. |
+| CSV | Review the individual dates deducted from leave balances, with duplicate charges removed. |
+| PDF | Use the web version’s print dialog and select **Save as PDF**. |
+
+To transfer a plan, select **Export** on the original device and save the JSON file. Back up any existing plan on the destination, then import the file there through **Export**. Check the year, family and balances. You can undo an import during the same session. Native builds use the system share sheet for JSON, ICS and CSV.
+
+### JSON format
+
+Start with an exported file to preserve optional settings. The [validator](js/modules/storage.js) checks the following required fields. Dates use `YYYY-MM-DD` and both ends of a range are inclusive.
+
+| Field | Expected value |
+| --- | --- |
+| `version` | String `"1.0"` |
+| `year` | Integer from 1900 through 2199. Coverage varies by year. |
+| `zone` | `A`, `B`, `C`, `Corse` or `DROM`. The optional `territory` identifies the overseas area. |
+| `family` | Members with an ID, name, role (`parent` or `child`) and hex color such as `#347268`. Optional fields include `cp`, `rtt` and `schooled`. |
+| `holidays` | Public holidays with a name and date |
+| `schoolHolidays` | Named periods with start and end dates |
+| `vacations` | Entries with an ID, title, start, end, type and a nonempty `members` list of distinct family IDs |
+| `events` | Entries with an ID, title, start and end. Optional `repeat` values are `none`, `weekly` and `yearly`. |
+| `exclusions` | Blackouts with an ID, title, start and end |
+
+All six collections are arrays. IDs must be unique within each collection that uses them. Allowances and budget amounts must be nonnegative. The validator reports the first invalid section.
+
+## Local development
+
+The website uses HTML, CSS and native JavaScript modules. Serve it over HTTP so the browser can load modules and JSON files. The website needs no npm installation or build step.
 
 ```sh
 git clone https://github.com/alain-cloud/escale-vacances.git
@@ -28,109 +144,89 @@ cd escale-vacances
 python3 -m http.server 8765 --bind 127.0.0.1
 ```
 
-Ouvrez [le planificateur local](http://127.0.0.1:8765/) ou [la suite de tests](http://127.0.0.1:8765/tests.html). Le serveur HTTP permet au navigateur de charger les modules et les fichiers JSON.
+Open the [local planner](http://127.0.0.1:8765/) or [browser tests](http://127.0.0.1:8765/tests.html). Press **Ctrl + C** in the terminal to stop the server.
 
-## Utiliser le planificateur
+### Tests
 
-1. Dans **Paramètres**, choisissez l’année, la zone scolaire, le territoire si nécessaire, les membres de la famille et les quotas de congés payés et de RTT.
-2. Cliquez sur un jour pour en afficher le détail. Glissez sur les dates ou utilisez **Planifier un congé** pour ajouter une période. Au clavier, utilisez les flèches, étendez la sélection avec **Maj + flèche**, puis validez avec **Maj + Entrée**.
-3. Choisissez le type et les participants. Renseignez les dépenses de transport, d’hébergement et d’activités pour calculer le total et le coût par personne.
-4. Consultez **Les meilleurs ponts** pour comparer les jours libres et les jours à poser. Ajoutez vos indisponibilités dans **Agenda familial**.
-5. Utilisez **Exporter** pour créer une sauvegarde JSON, un agenda ICS, un CSV des jours imputés aux quotas, ou enregistrer un PDF depuis la boîte d’impression.
-
-Les événements peuvent se répéter chaque semaine ou chaque année. Les rappels apparaissent dans le planificateur et accompagnent l’export ICS. Les 40 dernières modifications de la session peuvent être annulées et rétablies.
-
-## Langue et fêtes religieuses
-
-- **FR / EN** change la langue des commandes, des formulaires et de l’affichage des dates. Les titres saisis et importés gardent leur formulation d’origine.
-- Les calques **Chrétiennes**, **Musulmanes** et **Juives** sont désactivés au départ et peuvent être combinés. Escale mémorise la langue et les calques sur cet appareil.
-- Les principales fêtes chrétiennes suivent le calendrier occidental. Les dates fixes et celles liées à Pâques sont calculées pour chaque année affichée.
-- Les fêtes musulmanes sont recalculées à partir du calendrier hégirien Umm al-Qura fourni par le navigateur. Les dates sont indicatives et peuvent varier selon l’observation locale de la lune.
-- Les fêtes juives suivent le calendrier de la diaspora. Escale interroge [Hebcal](https://www.hebcal.com/home/195/jewish-calendar-rest-api) à l’activation ou au changement d’année, conserve les résultats en cache et peut calculer les fêtes principales hors ligne. **Actualiser les fêtes** relance le calcul et force la requête Hebcal si le calque juif est actif.
-
-Ces calques sont informatifs. Leur activation ne change ni les vacances scolaires ni les jours déduits des quotas de congés.
-
-## Choisir une source de données
-
-| Mode | Fonctionnement |
-| --- | --- |
-| Internet | Récupère les calendriers officiels et conserve les réponses en cache dans le navigateur. **Actualiser** force une nouvelle requête. Pour la Corse et les DROM en 2027, le calendrier scolaire embarqué s’appuie sur les publications régionales vérifiées. |
-| Saisie manuelle | **Gérer les dates** permet d’ajouter ou de corriger les jours fériés et vacances scolaires. Le formulaire valide l’ordre des dates et détecte les chevauchements. |
-| Fichier JSON | Importez une sauvegarde Escale v1.0 depuis **Exporter**. L’import validé remplace le planning et peut être annulé pendant la session. |
-
-Le mode Internet utilise l’[API publique des jours fériés](https://calendrier.api.gouv.fr/jours-feries/) et le [jeu de données du ministère de l’Éducation nationale](https://data.education.gouv.fr/explore/dataset/fr-en-calendrier-scolaire/). En cas d’indisponibilité, Escale utilise les réponses précédemment enregistrées, les fichiers JSON embarqués et le calcul local des jours fériés. Le site met les fichiers essentiels en cache après un premier chargement en ligne. L’application native les embarque dès l’installation. Une connexion permet de synchroniser les calendriers officiels et de télécharger les nouvelles versions.
-
-### Couverture des vacances scolaires en 2027
-
-Les fichiers embarqués couvrent les zones A, B et C ainsi que les périodes publiées pour les six territoires ci-dessous. Le **3 juillet** confirme le début des vacances d’été en Corse et en Guyane. La reprise, la Toussaint et Noël y sont signalés comme non publiés au **13 décembre 2026**.
-
-| Territoire | Références officielles |
-| --- | --- |
-| Corse | [Académie de Corse](https://www.ac-corse.fr/calendrier-scolaire-122048) |
-| Guadeloupe | [Calendriers académiques 2026–2027 et 2027–2028](https://www.ac-guadeloupe.fr/calendriers/calendrier_vacances_scolaires) |
-| Guyane | [Calendrier académique 2026–2027](https://www.ac-guyane.fr/media/30267/download) |
-| Martinique | [Service Public 2026–2027](https://www.service-public.gouv.fr/simulateur/calcul/Dates_Vacances_Scolaires) · [Arrêté 2027–2028](https://www.martinique.gouv.fr/system/files/2026-12/recueil-r02-2026-440-recueil-des-actes-administratifs.pdf#page=29) |
-| Mayotte | [Calendriers de l’académie](https://www.ac-mayotte.fr/calendriers-scolaires-121778) |
-| La Réunion | [Calendrier et arrêté pluriannuel](https://www.ac-reunion.fr/le-calendrier-scolaire) |
-| Zones A, B et C | [Ministère](https://www.education.gouv.fr/calendrier-scolaire-toutes-les-dates-des-cours-et-des-vacances-100148) · [Arrêté 2027–2028](https://www.legifrance.gouv.fr/eli/arrete/2026/7/21/MENE2618978A/jo/texte) |
-
-## Stockage et format d’échange
-
-Les données de planning restent dans le stockage local du navigateur pour l’adresse utilisée. Le site GitHub Pages et le serveur local ont des sauvegardes distinctes. Exportez un JSON pour transférer le planning ou conserver une copie.
-
-Un fichier d’échange contient les champs racine `version` (`"1.0"`), `year`, `zone`, `family`, `holidays`, `schoolHolidays`, `vacations`, `events` et `exclusions`. Les dates suivent le format `AAAA-MM-JJ` et les fins de période sont incluses. Le code de validation est dans [storage.js](js/modules/storage.js). Pour créer un exemple compatible, utilisez l’export JSON depuis un planning vide.
-
-## Structure et maintenance
-
-| Chemin | Contenu |
-| --- | --- |
-| `index.html`, `css/styles.css`, `assets/` | Interface, thèmes, mise en page imprimable, logo, favicon et illustration |
-| `js/app.js`, `js/components/` | État, historique et interface du planificateur |
-| `js/modules/` | Dates, sources officielles, optimisation, validation et exports |
-| `js/i18n/` | Dictionnaires français et anglais. Le français est utilisé par défaut. |
-| `data/` | Calendriers et données de secours |
-| `manifest.webmanifest`, `service-worker.js` | Installation de l’app web et cache hors connexion |
-| `android/`, `ios/`, `.github/workflows/ios-simulator.yml` | Projets natifs et compilation du simulateur iOS |
-| `tests.html`, `js/tests.js` | Tests de régression exécutables dans le navigateur |
-
-Pour mettre à jour un calendrier régional, vérifiez l’arrêté de l’académie, modifiez l’entrée du territoire dans `data/vacances-regionales.json` et ajoutez le lien officiel à `sources`. Indiquez la veille de la reprise comme dernier jour inclus. Retirez la période `pending` lorsque les dates manquantes sont publiées, puis lancez les tests et comparez quelques jours charnières dans le calendrier.
-
-## Déploiement GitHub Pages
-
-Après un changement des ressources utilisées hors ligne, mettez à jour les chemins versionnés dans le site et dans `service-worker.js`, puis incrémentez la version du cache. Vérifiez le calendrier, le changement de langue et la page de téléchargement sur le domaine public.
-
-Le site est servi depuis la racine de la branche `main`. Pour déployer une copie, ouvrez **Settings → Pages**, choisissez **Deploy from a branch**, puis **main** et **/(root)**. Le fichier `.nojekyll` active la publication directe des fichiers statiques. Les liens internes utilisent des chemins relatifs pour fonctionner sous le chemin du dépôt.
-
-## Applications iOS et Android
-
-Les applications Capacitor embarquent le calendrier, les traductions et les fichiers de secours. Elles démarrent sans connexion. Une connexion permet d’actualiser les sources externes. Le partage natif est utilisé pour les exports JSON, ICS et CSV. L’impression PDF est accessible dans la version web.
-
-### Préparer les deux projets
+With Node.js 22 or later, run these commands from the repository root in another terminal.
 
 ```sh
 npm ci
 npm test
-npm run mobile:sync
 ```
 
-Le dossier temporaire `mobile-web/` est régénéré à partir des fichiers du site. Les projets natifs se trouvent dans `ios/` et `android/`. Après une modification du site, relancez `npm run mobile:sync` avant la compilation. Le site GitHub Pages reste utilisable sans npm.
+The test command runs planner regression tests and checks that the service worker caches the imported modules. To test offline startup, load the planner online, wait for the service worker to activate, switch the browser to offline mode and reload. Check the calendar and switch languages. Reconnect before refreshing online data.
 
-### iOS
+### Repository guide
 
-Avec Node.js 22 ou supérieur et Xcode 26 ou supérieur sur macOS, lancez `npm run ios:open`. Xcode résout les dépendances via Swift Package Manager. Sélectionnez le schéma **App** et un simulateur. Le workflow manuel **Build iOS Simulator app** compile la version Apple Silicon et fournit un ZIP contenant `App.app`. Pour installer sur un iPhone ou archiver une version de distribution, choisissez une équipe Apple dans **Signing & Capabilities** et vérifiez la disponibilité de l’identifiant `fr.escale.vacances`.
+| Path | Responsibility |
+| --- | --- |
+| [index.html](index.html), [CSS](css/styles.css), [assets](assets/) | Layout, themes, print styles, logo and icons |
+| [App](js/app.js), [UI helpers](js/ui.js), [components](js/components/) | State, history, navigation, forms and calendar rendering |
+| [Modules](js/modules/) | Dates, calendar providers, optimization, validation, exports and native integration |
+| [Translations](js/i18n/) | French and English dictionaries. Update both when adding interface text. |
+| [Data](data/) | Bundled calendars and fallback data |
+| [Manifest](manifest.webmanifest), [service worker](service-worker.js) | Installation and offline cache |
+| [Tests](js/tests.js), [scripts](scripts/) | Regression checks, offline checks and mobile preparation |
+| [Capacitor configuration](capacitor.config.json), [Android](android/), [iOS](ios/) | App identity, web assets and platform projects |
+
+### Update regional school dates
+
+1. Check the regional education authority’s publication against the sources above.
+2. Update the year and territory in [vacances-regionales.json](data/vacances-regionales.json). Add the official URL to `sources` and use the day before classes resume as the inclusive end date.
+3. Narrow or remove the `pending` period as dates become available. Update the coverage notes in this README.
+4. Run `npm test` and check the first day off, last day off and first day back. Update the offline cache and rebuild native packages to distribute the revised data.
+
+## Mobile builds
+
+The Capacitor projects bundle the planner, translations and fallback calendars for offline startup. Run `npm ci` and `npm test` from the repository root first.
+
+| Command | Result |
+| --- | --- |
+| `npm run mobile:prepare` | Regenerates `mobile-web/` from web source files. Regeneration overwrites edits inside that directory. |
+| `npm run mobile:sync` | Prepares web files and synchronizes both native projects. Repeat after web changes before building. |
+| `npm run android:open` | Prepares and syncs Android, then opens Android Studio. |
+| `npm run ios:open` | Prepares and syncs iOS, then opens Xcode. |
 
 ### Android
 
-Avec Node.js 22 ou supérieur et Android Studio 2025.2.1 ou supérieur, lancez `npm run android:open`. Utilisez le SDK Android 36 et un JDK 21 (fourni par les versions compatibles d’Android Studio). Pour générer l’APK de test en ligne de commande après synchronisation, lancez `./gradlew :app:assembleDebug` depuis `android/` (`gradlew.bat` sous Windows). Le fichier se trouve dans `android/app/build/outputs/apk/debug/app-debug.apk`. Une version Google Play nécessite un App Bundle signé et un compte Play Console.
+Use Android Studio 2025.2.1 or later, Android SDK 36 and JDK 21. After synchronization, build the test APK from the repository root.
 
-### Publier une version mobile
+```sh
+cd android
+./gradlew :app:assembleDebug
+```
 
-Compilez l’APK de test et l’application pour simulateur à partir du même commit, vérifiez que les fichiers du calendrier et des traductions sont intégrés, puis joignez les fichiers `Escale-Android.apk` et `Escale-iOS-Simulator-arm64.zip` à la GitHub Release correspondante. Lors d’un changement de version, actualisez le tag des liens dans `js/app.js` et dans cette documentation. Vérifiez que les deux fichiers se téléchargent sans connexion à GitHub.
+On Windows use `gradlew.bat :app:assembleDebug`. The output is `android/app/build/outputs/apk/debug/app-debug.apk` relative to the repository root. Google Play distribution requires a signed release bundle and a Play Console account.
 
-### Transférer un planning
+### iOS
 
-Chaque application conserve son propre planning. Pour le déplacer entre le navigateur, l’iPhone et Android, exportez-le en JSON et importez-le dans l’application de destination.
+On macOS with Xcode 26 or later, run `npm run ios:open`. Let Swift Package Manager resolve dependencies, choose the **App** scheme and select a simulator. For a physical device or distribution archive, select an Apple team in **Signing & Capabilities** and verify that the team can use `fr.escale.vacances`.
 
-### Domaine personnalisé
+For a downloadable simulator build, open **Actions → Build iOS Simulator app → Run workflow** on GitHub. The [workflow](.github/workflows/ios-simulator.yml) builds an unsigned arm64 simulator app, checks the bundle identifier, platform and embedded assets, then uploads an artifact containing `Escale-iOS-Simulator-arm64.zip`.
 
-GitHub Pages est configuré pour `escale.alaeddinenajjar.com`. Dans la zone Cloudflare `alaeddinenajjar.com`, l’enregistrement `CNAME` de `escale` doit pointer vers `alain-cloud.github.io` en mode **DNS uniquement**. Après validation DNS et émission du certificat par GitHub Pages, activez **Enforce HTTPS**. Le stockage du navigateur dépend de l’adresse du site. Pour reprendre un planning créé sous l’ancienne adresse, utilisez l’export puis l’import JSON.
+### Publish a mobile release
+
+1. Build both packages from the same commit. Check the bundled calendar, translations and offline startup on each platform.
+2. Create a GitHub release for the version tag. Attach the debug APK as `Escale-Android.apk` and the simulator archive as `Escale-iOS-Simulator-arm64.zip`. Extract the inner ZIP from the Actions artifact if needed.
+3. Update the release tag in [js/app.js](js/app.js) and the installation links in this README.
+4. After deployment, open [Downloads](https://escale.alaeddinenajjar.com/#downloads) in a signed-out browser and download both files.
+
+## GitHub Pages deployment
+
+The live site publishes static files from the root of `main`. In **Settings → Pages**, select **Deploy from a branch**, **main** and **/(root)**. The [.nojekyll](.nojekyll) file enables direct static publishing. Keep internal asset paths relative so forks can run under a repository path.
+
+The production [CNAME](CNAME) is `escale.alaeddinenajjar.com`. In Cloudflare, the `escale` CNAME points to `alain-cloud.github.io` in DNS-only mode. Enable **Enforce HTTPS** after GitHub validates DNS and issues the certificate. For a fork, replace or remove the production CNAME before enabling Pages.
+
+When changing cached assets, update versioned URLs in the site and [service worker](service-worker.js), then increment the cache version. Run the tests, push the changes and check the Pages deployment in Actions. Verify HTTPS, calendar rendering, language switching, offline reload and downloads on the public domain.
+
+## Troubleshooting
+
+| Symptom | What to check |
+| --- | --- |
+| The calendar is blank locally | Start the HTTP server from the repository root and use the localhost URL. Check the browser console for missing modules or JSON files. |
+| A plan appears empty after a move | Open the original browser, address or app. Export its JSON and import it at the destination. |
+| No long weekends appear | Check that at least one parent exists. Review remaining allowances, blackouts, school coverage and weekday public holidays. |
+| School dates look incomplete | Confirm year, zone, territory and data mode. Refresh online data and check the pending dates in the regional snapshot. |
+| The site still shows an older version | Reconnect, close other Escale tabs and reopen the site. Back up your planner before clearing any site data. |
+| The ZIP will not install on an iPhone | Use the Safari home-screen installation above. The archive targets Apple Silicon simulators. |

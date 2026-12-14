@@ -145,10 +145,10 @@ function render() {
   $('#sidebar').innerHTML = recommendations(state,options,ui.expanded)+balances(state);
   $('#agenda').innerHTML = timeline(calendarState);
   if (!native) {
-    const release = 'https://github.com/alain-cloud/escale-vacances/releases/download/v1.0.0/';
+    const release = 'https://github.com/alain-cloud/escale-vacances/releases/download/v1.2.0/';
     const downloads = $('#downloads');
     downloads.hidden=false;
-    downloads.innerHTML = `<div class="section-head"><h2 id="downloads-title">${h('downloads')} · v1.0.0</h2></div>
+    downloads.innerHTML = `<div class="section-head"><h2 id="downloads-title">${h('downloads')} · v1.2.0</h2></div>
       <div class="download-grid">
         <article class="download-card"><h3>Android</h3><p>${h('downloadAndroidHelp')}</p><a class="primary" href="${release}Escale-Android.apk">${icon('download')}${h('downloadApk')}</a></article>
         <article class="download-card"><h3>iPhone / iPad</h3><p>${h('installIosHelp')}</p><a class="secondary" href="${release}Escale-iOS-Simulator-arm64.zip">${icon('download')}${h('downloadIosSimulator')}</a><small>${h('iosSimulatorHelp')}</small></article>

@@ -1,5 +1,5 @@
 import {territories} from '../modules/school.js';
-import {button,e,h,t} from '../ui.js?v=8';
+import {button,e,h,t} from '../ui.js?v=10';
 import {choices,field,input} from './eventForm.js';
 /** Display the school zone or DROM territory name. */
 export const zoneName = (zone,territory) => ['A','B','C'].includes(zone) ? t('zoneLabel',{zone}) : zone === 'DROM' ? territories[territory ?? 'guadeloupe'][0] : t('corse');

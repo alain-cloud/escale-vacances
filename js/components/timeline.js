@@ -1,15 +1,13 @@
-import {bounds,overlaps,today,add} from '../modules/dates.js';
+import {bounds,overlaps} from '../modules/dates.js';
 import {conflicts,occurrences} from '../modules/optimizer.js';
-import {button,e,h,icon,money,range} from '../ui.js?v=8';
+import {button,e,h,icon,money,range} from '../ui.js?v=10';
 /** Render the annual family agenda, budgets and conflict messages. */
 export function timeline(state) {
   const year = bounds(state.year);
   const rows = [...['vacations','exclusions'].flatMap(section=>state[section].filter(item=>overlaps(item,year)).map(item=>({section,item}))),
     ...occurrences(state.events,year).map(item=>({section:'events',item}))].sort((a,b)=>a.item.start.localeCompare(b.item.start));
-  const now = today();
-  const reminded = occurrences(state.events,{start:now,end:add(now,365)}).filter(item=>item.reminder>0 && item.start>=now && add(item.start,-item.reminder)<=now);
   return `<div class="section-head"><div><h2>${icon('list')}${h('agenda')}</h2><p>${h('agendaHelp')}</p></div><div class="source-actions">${button('create-exclusion','newExclusion',null,'secondary')}${button('create-event','newEvent','plus','secondary')}</div></div>
-  ${reminded.length ? '<ul class="reminders">'+reminded.map(item=>'<li>'+h('reminderNotice',{title:item.title,dates:range(item,state)})+'</li>').join('')+'</ul>' : ''}
+  <div id="reminders" aria-label="${h('alerts')}"></div>
   ${rows.length ? rows.map(({item,section})=>{
     const warnings = section === 'vacations' && item.status!=='rejected' ? conflicts(item,state) : null;
     const total = section === 'vacations' ? Object.values(item.budget ?? {}).reduce((a,b)=>a+b,0) : item.budget;
@@ -21,6 +19,6 @@ export function timeline(state) {
       (warnings.missed.length ? '<p>'+h('missed',{count:warnings.missed.length})+'</p>' : '')+
       (warnings.uncertain.length ? '<p>'+h('schoolPendingConflict')+'</p>' : '')+
       warnings.events.map(event=>'<p>'+h('conflictEvent',{title:event.title})+'</p>').join('')+'</div>' : ''}
-    </div></div><button class="secondary" type="button" data-edit="${section}" data-id="${e(item.id)}">${h('edit')}</button></article>`;
+    </div></div><div class="entry-actions">${item.status==='rejected'?'':`<button class="secondary" type="button" data-calendar="${section}" data-id="${e(item.id)}" data-start="${item.start}" data-end="${item.end}">${icon('calendar')}${h('addCalendar')}</button>`}<button class="secondary" type="button" data-edit="${section}" data-id="${e(item.id)}">${h('edit')}</button></div></article>`;
   }).join('') : '<p class="agenda-empty">'+h('emptyAgenda')+'</p>'}`;
 }

@@ -5,17 +5,18 @@ import {fetchHolidays,holidays} from './modules/holidays.js';
 import {fetchSchool} from './modules/school.js';
 import {optimize} from './modules/optimizer.js';
 import {download,load,readCache,save,toCSV,toICS,validate,writeCache} from './modules/storage.js';
-import {calendar, dayIndex,layers} from './components/calendar.js?v=8';
-import {balances,recommendations} from './components/recommendations.js?v=8';
-import {timeline} from './components/timeline.js?v=8';
-import {collections,eventForm,preview,readEvent} from './components/eventForm.js?v=8';
-import {memberForm,readSettings,settings,zoneName} from './components/settings.js?v=8';
-import {button,e,format,h,icon,locale,officialName,range,t,uid} from './ui.js?v=8';
+import {calendar, dayIndex,layers} from './components/calendar.js?v=10';
+import {balances,recommendations} from './components/recommendations.js?v=10';
+import {timeline} from './components/timeline.js?v=10';
+import {collections,eventForm,preview,readEvent} from './components/eventForm.js?v=10';
+import {memberForm,readSettings,settings,zoneName} from './components/settings.js?v=10';
+import {button,e,format,h,icon,locale,officialName,range,t,uid} from './ui.js?v=10';
 
 import {scenarios} from './modules/annual.js';
-import {dashboard,comparisons} from './components/dashboard.js?v=8';
+import {dashboard,comparisons} from './components/dashboard.js?v=10';
 let plans, planState;
-import {travelBoard,travelRow} from './components/travel.js?v=8';
+import {travelBoard,travelRow} from './components/travel.js?v=10';
+import {calendarDialog,reminderCenter} from './components/integrations.js?v=10';
 const $ = selector => document.querySelector(selector);
 const dialog = $('#dialog');
 const bus = new EventTarget();
@@ -35,6 +36,11 @@ function preference(key, value) {
     localStorage.setItem('escale-pref:'+key,value);
   } catch { /* Preferences still apply in the current session. */ }
 }
+
+const reminders=reminderCenter(()=>state,preference,notice);
+navigator.serviceWorker?.addEventListener('message',event=>{
+  if(event.data==='escale-agenda') $('#agenda').scrollIntoView();
+});
 
 async function changeLanguage(next) {
   const request = ++languageRequest;
@@ -114,7 +120,7 @@ function render() {
   options = optimize(calendarState);
   index = dayIndex(calendarState);
   const zone = zoneName(state.zone,state.territory);
-  $('#header').innerHTML = `<div class="topbar"><a class="brand" href="#main"><img class="brand-icon" src="./assets/escale.svg" width="43" height="43" alt=""><span>Escale<small>${h('brandSubtitle')} · v1.4</small></span></a>
+  $('#header').innerHTML = `<div class="topbar"><a class="brand" href="#main"><img class="brand-icon" src="./assets/escale.svg" width="43" height="43" alt=""><span>Escale<small>${h('brandSubtitle')} · v1.5</small></span></a>
   <nav aria-label="${h('navigation')}"><a href="#planning" class="nav-current">${icon('calendar')}${h('calendar')}</a><a href="#overview" id="overview-link">${icon('compass')}${h('dashboard')}</a><a href="#ponts">${icon('sparkle')}${h('navBridges')}</a><a href="#travel">${h('travel')}</a><a href="#agenda">${icon('list')}${h('agenda')}</a>${native?'':`<a href="#downloads">${icon('download')}${h('downloads')}</a>`}</nav>
   <div class="header-actions"><div class="language-switch" role="group" aria-label="${h('language')}">${['fr','en'].map(code=>`<button type="button" lang="${code}" data-action="language-${code}" aria-pressed="${code===language}">${code.toUpperCase()}</button>`).join('')}</div>${button('export','export','download','secondary')}${button('settings','settings','settings','icon-button',true)}</div></div>`;
   const intro = $('#intro');
@@ -145,6 +151,7 @@ function render() {
   }
   $('#sidebar').innerHTML = recommendations(state,options,ui.expanded)+balances(state);
   $('#agenda').innerHTML = timeline(calendarState);
+  reminders.update();
   $('#travel').innerHTML=travelBoard(state,false);
   if (!native) {
     const release = 'https://github.com/alain-cloud/escale-vacances/releases/download/v1.4.0/';
@@ -350,6 +357,13 @@ const actions = {
     if (['holidays','schoolHolidays'].includes(section)) manage(); else dialog.close();
     notice(t('deleted'));
   },
+  'alert-settings':()=>open(t('alertSettings'),reminders.settings()),
+  'single-ics':()=>{
+    const {entry,section}=active;
+    const plan={year:state.year,holidays:[],schoolHolidays:[],events:[],vacations:[],exclusions:[],
+      [section]:[{...entry,notes:undefined,reminder:section==='vacations'?Number(preference('lead')??3):entry.reminder}]};
+    exportFile('escale-'+entry.start+'.ics',toICS(plan),'text/calendar;charset=utf-8');
+  },
   import:importDialog,export:exportDialog,
   json:()=>exportFile('escale-'+state.year+'.json',JSON.stringify(state,null,2),'application/json'),
   ics:()=>exportFile('escale-'+state.year+'.ics',toICS(state),'text/calendar;charset=utf-8'),
@@ -368,6 +382,12 @@ document.addEventListener('click',event=>{
   const target=event.target.closest('button');
   if (!target||!state) return;
   const {action,edit:section,id,idea,month,view,layer,date,new:fresh}=target.dataset;
+  if(target.dataset.calendar){
+    const section=target.dataset.calendar;
+    const entry=state[section].find(item=>item.id===id);
+    if(entry&&entry.status!=='rejected')open(t('addCalendar'),calendarDialog({...entry,start:target.dataset.start,end:target.dataset.end},state),{entry,section});
+    return;
+  }
   if(target.hasAttribute('data-add-row')){
     const group=target.dataset.addRow;
     target.insertAdjacentHTML('beforebegin',travelRow(group,{when:$('#item-form').elements.start.value}));

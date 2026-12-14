@@ -312,5 +312,21 @@
   "description": "Description",
   "reference": "Booking reference",
   "map": "View map",
-  "travelDates": "Itinerary and booking dates must be within the trip."
+  "travelDates": "Itinerary and booking dates must be within the trip.",
+  "addCalendar": "Add to calendar",
+  "calendarPrivacy": "Choose a provider to open a draft for this occurrence. Only the title and dates are sent. Review the dates and save there. Changes do not sync.",
+  "icsHelp": "For a recurring series or reminder, import the ICS file into your calendar and check its alert settings. Notes are excluded.",
+  "singleICS": "Download event (.ics)",
+  "alerts": "Reminders",
+  "alertSettings": "Reminder settings",
+  "inApp": "Reminders appear here. Set an alert in your calendar for notifications when Escale is closed.",
+  "alertsOn": "Browser alerts work while Escale is open and running. Only the number of reminders appears in the notification.",
+  "alertLead": "Days before leave, trips and payments",
+  "alertOff": "Off",
+  "alertHelp": "Family events use the reminder set in each event. Reminders cover all years and use Paris dates.",
+  "browserAlerts": "Enable browser notifications on this device",
+  "alertDenied": "Notifications are blocked. Allow them in site settings or use the reminders here.",
+  "alertUnavailable": "Browser notifications are unavailable here. You can still use in-app reminders.",
+  "alertFailure": "Browser notification unavailable. Check your family agenda.",
+  "alertBody": "New reminders in your family agenda · {n}"
 }

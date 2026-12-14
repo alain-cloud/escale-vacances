@@ -6,11 +6,11 @@ Escale helps families in France plan a year of time off. Compare public holidays
 
 **[Open Escale](https://escale.alaeddinenajjar.com/)** · [Downloads](https://escale.alaeddinenajjar.com/#downloads) · [Native builds 1.4.0](https://github.com/alain-cloud/escale-vacances/releases/tag/v1.4.0) · [Browser tests](https://escale.alaeddinenajjar.com/tests.html)
 
-**Escale 1.4.0** adds [travel planning](#travel-planning). The website and mobile packages store plans locally. There are no accounts or automatic sync. Both native packages are version 1.4.0 (build 3). Export a JSON backup before upgrading.
+**Escale web 1.5.0** adds [Google Calendar and Outlook](#google-calendar-and-outlook) and [browser reminders](#browser-reminders). The website and mobile packages store plans locally. There are no accounts or automatic sync. Both native packages are version 1.4.0 (build 3). Export a JSON backup before upgrading.
 
 The interface opens in French by default. Choose **EN** to follow the English instructions below. Escale saves your plans on the device you use. Export a JSON backup before changing devices or clearing browser data.
 
-[Installation](#installation) · [Planning](#plan-your-year) · [Travel](#travel-planning) · [Sharing](#share-a-plan-with-family) · [Dashboard](#dashboard) · [Annual planner](#annual-planner) · [Leave calculations](#how-leave-is-counted) · [Calendar data](#calendar-data) · [Backups](#backups-and-exports) · [Development](#local-development) · [Mobile builds](#mobile-builds) · [Deployment](#github-pages-deployment) · [Troubleshooting](#troubleshooting)
+[Installation](#installation) · [Planning](#plan-your-year) · [Calendars](#google-calendar-and-outlook) · [Notifications](#browser-reminders) · [Travel](#travel-planning) · [Sharing](#share-a-plan-with-family) · [Dashboard](#dashboard) · [Annual planner](#annual-planner) · [Leave calculations](#how-leave-is-counted) · [Calendar data](#calendar-data) · [Backups](#backups-and-exports) · [Development](#local-development) · [Mobile builds](#mobile-builds) · [Deployment](#github-pages-deployment) · [Troubleshooting](#troubleshooting)
 
 ## Installation
 
@@ -45,6 +45,33 @@ Escale flags overlapping blackouts, events during trips and potential school abs
 | Shift + Enter | Open the selected range for planning |
 
 Use **Ctrl + Z** (macOS **Command + Z**) to undo and add **Shift** to redo. These shortcuts apply outside form fields and dialogs. Escale keeps up to 40 changes in the current session.
+
+## Google Calendar and Outlook
+
+Open [Family agenda](https://escale.alaeddinenajjar.com/#agenda) in the web app. Choose **Add to calendar** beside a trip, leave entry, event or blackout. Rejected requests stay out of calendar exports.
+
+1. Choose **Google Calendar**, **Outlook.com** for personal accounts or **Microsoft 365** for work and school accounts.
+2. Sign in with the provider if prompted. The draft contains the title and all-day dates for the selected occurrence. Review the destination calendar, dates and alerts before saving.
+3. Edit or delete the saved copy in the destination calendar. Changes do not sync in either direction. Saving again can create a duplicate.
+
+Opening a provider link puts the title and dates in the URL, which may remain in browser history. The link excludes notes, participants, costs, itinerary details and booking references. Avoid putting private information in titles. Escale stores no provider passwords or tokens.
+
+### Calendar files
+
+Use **Download event (.ics)** in the same dialog to transfer a complete recurring series or a reminder. This file excludes notes. Use **Export → ICS** for the selected year's calendar, including notes, holidays and blackouts. A recurring series can continue beyond that year. Review the file before sharing.
+
+Import the file through the calendar provider's import controls. If a browser or organization blocks event links, ICS also works as a fallback. Check the imported notification settings because providers can handle alarms differently.
+
+## Browser reminders
+
+In **Family agenda → Reminder settings**, choose how many days in advance to show leave, trips and payment deadlines. The default is three days. **Off** disables these categories. Family events use their individual reminder field, where zero disables the reminder.
+
+- Reminders appear from the lead date through the due date across all planning years, using Paris time. The app checks at startup, after edits, every minute and when the page becomes visible.
+- Enable browser notifications and allow the permission request to receive a count without trip names or payment details. Select the notification to return to the agenda. Each due item is counted at most once per Paris day in the same browser storage.
+- The planner stays fully static. There is no scheduled push service. Browser alerts require an open, running page, HTTPS or localhost, and browser support. Sleeping devices and suspended tabs can delay delivery. In-app reminders still work without permission.
+- For alerts when the planner is closed, add the event to your calendar and confirm a reminder there. To stop browser alerts, clear the checkbox. To restore blocked permissions, change the browser's site settings.
+
+These features are in the web release. The v1.4.0 mobile archives remain available for travel planning.
 
 ## Share a plan with family
 

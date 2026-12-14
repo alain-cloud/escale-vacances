@@ -272,5 +272,21 @@
   "description": "Description",
   "reference": "Référence de réservation",
   "map": "Voir la carte",
-  "travelDates": "Les étapes et réservations doivent se situer pendant le voyage."
+  "travelDates": "Les étapes et réservations doivent se situer pendant le voyage.",
+  "addCalendar": "Ajouter au calendrier",
+  "calendarPrivacy": "Choisissez un service pour ouvrir un brouillon de cette occurrence. Seuls le titre et les dates sont transmis. Vérifiez les dates et enregistrez. Les modifications ne sont pas synchronisées.",
+  "icsHelp": "Pour importer une série ou un rappel, ouvrez le fichier ICS dans votre calendrier et vérifiez ses alertes. Les notes sont exclues.",
+  "singleICS": "Télécharger l’événement (.ics)",
+  "alerts": "Rappels",
+  "alertSettings": "Régler les rappels",
+  "inApp": "Les rappels apparaissent ici. Pour être averti quand Escale est fermé, créez une alerte dans votre calendrier.",
+  "alertsOn": "Les alertes fonctionnent lorsque la page est ouverte et active. Seul le nombre de rappels apparaît dans la notification.",
+  "alertLead": "Jours avant un congé, un voyage ou une échéance",
+  "alertOff": "Désactivé",
+  "alertHelp": "Chaque événement familial utilise son propre délai de rappel. Les rappels couvrent toutes les années selon la date à Paris.",
+  "browserAlerts": "Activer les notifications du navigateur sur cet appareil",
+  "alertDenied": "Notifications bloquées. Autorisez-les dans les paramètres du site ou consultez les rappels ici.",
+  "alertUnavailable": "Notifications du navigateur indisponibles ici. Les rappels dans l’application restent accessibles.",
+  "alertFailure": "Notification indisponible. Consultez votre agenda familial.",
+  "alertBody": "Nouveaux rappels dans votre agenda familial · {n}"
 }

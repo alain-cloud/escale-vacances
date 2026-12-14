@@ -1,3 +1,4 @@
+import {calendarLinks,dueReminders} from './modules/integrations.js';
 import {summary,scenarios} from './modules/annual.js';
 import {religiousDates} from './modules/religious.js';
 import {add,bounds,days,valid} from './modules/dates.js';
@@ -24,6 +25,29 @@ const rejects = (candidate,section) => {
 export async function tests() {
   const targets={cap:3000,daily:85,priority:true,reserve:3,care:false,summer:true};
   const cases = [
+    ['Calendar providers preserve all-day boundaries and private fields',()=>{
+      const title='Été & hiver #1';
+      const links=calendarLinks({...trip,title,start:'2027-12-30',end:'2027-12-31',notes:'private'});
+      equal(Object.keys(links).length,3);
+      for(const [name,url] of Object.entries(links)){
+        const params=new URL(url).searchParams;
+        check(!url.includes('private'));
+        if(name==='Google Calendar'){
+          equal(params.get('text'),title);equal(params.get('dates'),'20271230/20280101');
+        }else{
+          equal(params.get('subject'),title);equal(params.get('allday'),'true');
+          equal(params.get('startdt'),'2027-12-30T00:00:00');equal(params.get('enddt'),'2028-01-01T00:00:00');
+        }
+      }
+    }],
+    ['Reminders respect recurrence, zero lead, rejection and deadlines',()=>{
+      const event={id:'a',title:'Train',start:'2027-04-29',end:'2027-04-29',repeat:'weekly',reminder:2};
+      const plan={...state,events:[event,{...event,id:'b',reminder:0}],
+        vacations:[{...trip,due:'2027-05-04'},{...trip,id:'no',status:'rejected',due:'2027-05-04'}]};
+      equal(dueReminders(plan,'2027-05-04',3).map(r=>r.kind),['due','events','vacations']);
+      equal(dueReminders(plan,'2027-05-04',0).map(r=>r.kind),['events']);
+      equal(dueReminders(plan,'2027-05-07',3),[]);
+    }],
     ['Travel backup and date validation',()=>{
       const travel={destination:'Nice',stops:[],bookings:[{when:trip.start,hour:'11:00',description:'Train',reference:'ABC'}],packing:[{description:'Hat',done:true}]};
       const snapshot={...state,vacations:[{...trip,travel}]};

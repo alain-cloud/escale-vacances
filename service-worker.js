@@ -1,14 +1,14 @@
-const CACHE = 'escale-shell-v9';
+const CACHE = 'escale-shell-v10';
 const scope = self.registration.scope;
 const index = new URL('index.html',scope).href;
 const shell = [
-  'index.html','manifest.webmanifest','css/styles.css?v=8',
+  'index.html','manifest.webmanifest','css/styles.css?v=10',
   'assets/escale.svg','assets/corsican-coast.webp',
   ...[180,192,512].map(size=>'assets/escale-icon-'+size+'.png'),
-  'js/app.js?v=9','js/ui.js?v=8','js/components/eventForm.js',
-  ...['travel','dashboard','calendar','eventForm','recommendations','settings','timeline'].map(name=>'js/components/'+name+'.js?v=8'),
-  ...['annual','dates','holidays','mobile','optimizer','religious','school','storage'].map(name=>'js/modules/'+name+'.js'),
-  ...['fr','en'].map(lang=>'js/i18n/'+lang+'.json?v=8'),
+  'js/app.js?v=10','js/ui.js?v=10','js/components/eventForm.js',
+  ...['integrations','travel','dashboard','calendar','eventForm','recommendations','settings','timeline'].map(name=>'js/components/'+name+'.js?v=10'),
+  ...['integrations','annual','dates','holidays','mobile','optimizer','religious','school','storage'].map(name=>'js/modules/'+name+'.js'),
+  ...['fr','en'].map(lang=>'js/i18n/'+lang+'.json?v=10'),
   ...['evenements','exclusions','ferie-france','vacances-regionales','vacations-zone-c'].map(name=>'data/'+name+'.json')
 ].map(path=>new URL(path,scope).href);
 const assets = new Set(shell);
@@ -30,4 +30,17 @@ self.addEventListener('fetch',event=>{
   } else if (assets.has(request.url)) {
     event.respondWith(caches.open(CACHE).then(async cache=> (await cache.match(request)) ?? fetch(request)));
   }
+});
+
+self.addEventListener('notificationclick',event=>{
+  if(event.notification.tag!=='escale-reminders')return;
+  event.notification.close();
+  event.waitUntil((async()=>{
+    const tabs=await self.clients.matchAll({type:'window'});
+    const target=new URL('#agenda',scope);
+    const tab=tabs.find(client=>[target.pathname,new URL(index).pathname].includes(new URL(client.url).pathname));
+    if(!tab)return self.clients.openWindow(target.href);
+    await tab.focus();
+    tab.postMessage('escale-agenda');
+  })());
 });

@@ -4,9 +4,9 @@
 
 Escale helps families in France plan a year of time off. Compare public holidays with school breaks, find long weekends that fit each parent’s leave balance, and keep trips, budgets and family events on one calendar.
 
-**[Open Escale](https://escale.alaeddinenajjar.com/)** · [Downloads](https://escale.alaeddinenajjar.com/#downloads) · [Native builds 1.5.0](https://github.com/alain-cloud/escale-vacances/releases/tag/v1.5.0) · [Browser tests](https://escale.alaeddinenajjar.com/tests.html)
+**[Open Escale](https://escale.alaeddinenajjar.com/)** · [Downloads](https://escale.alaeddinenajjar.com/#downloads) · [Native builds 1.6.0](https://github.com/alain-cloud/escale-vacances/releases/tag/v1.6.0) · [Browser tests](https://escale.alaeddinenajjar.com/tests.html)
 
-**Escale web 1.6.0** adds [mobile navigation](#mobile-navigation), [global search and filters](#global-search-and-filters) and [drag-and-drop rescheduling](#move-leave-and-trips). The website and mobile packages store plans locally. There are no accounts or automatic sync. Both native packages are version 1.5.0 (build 4). Export a JSON backup before upgrading.
+**Escale 1.6.0** adds [mobile navigation](#mobile-navigation), [global search and filters](#global-search-and-filters) and [drag-and-drop rescheduling](#move-leave-and-trips). The website and mobile packages store plans locally. There are no accounts or automatic sync. Both native packages are version 1.6.0 (build 5) and include the new sailboat icon, launch artwork and Riviera banner. Export a JSON backup before upgrading.
 
 The interface opens in French by default. Choose **EN** to follow the English instructions below. Escale saves your plans on the device you use. Export a JSON backup before changing devices or clearing browser data.
 
@@ -17,9 +17,9 @@ The interface opens in French by default. Choose **EN** to follow the English in
 | Platform | How to get started |
 | --- | --- |
 | Desktop or mobile browser | Open [Escale](https://escale.alaeddinenajjar.com/) and let the first online load finish so the browser can cache the app for offline use. |
-| Android 7 or later | Download the [Android test APK](https://github.com/alain-cloud/escale-vacances/releases/download/v1.5.0/Escale-Android.apk), open it and follow the Android installation prompts. This build uses a debug signature. If you grant temporary installation permission to your browser or file manager, revoke it afterward. |
+| Android 7 or later | Download the [Android test APK](https://github.com/alain-cloud/escale-vacances/releases/download/v1.6.0/Escale-Android.apk), open it and follow the Android installation prompts. This build uses a debug signature. If you grant temporary installation permission to your browser or file manager, revoke it afterward. |
 | iPhone or iPad | Open [Escale in Safari](https://escale.alaeddinenajjar.com/), tap **Share → Add to Home Screen**, enable **Open as Web App** if offered, then tap **Add**. Launch the home-screen app once while online. |
-| iOS Simulator on an Apple Silicon Mac | Download the [arm64 simulator ZIP](https://github.com/alain-cloud/escale-vacances/releases/download/v1.5.0/Escale-iOS-Simulator-arm64.zip), unzip it, start an iPhone simulator in Xcode 26 or later and drag `App.app` onto the simulator. |
+| iOS Simulator on an Apple Silicon Mac | Download the [arm64 simulator ZIP](https://github.com/alain-cloud/escale-vacances/releases/download/v1.6.0/Escale-iOS-Simulator-arm64.zip), unzip it, start an iPhone simulator in Xcode 26 or later and drag `App.app` onto the simulator. |
 
 **Physical iPhones and iPads** can use the home-screen web app. The ZIP runs only in the simulator. A native device release requires Apple signing and a distribution channel such as TestFlight or the App Store.
 
@@ -65,7 +65,7 @@ On desktop, drag a highlighted leave day to its new date. On a touchscreen, enab
 
 Review the new dates and conflict warnings, then **Save** or **Cancel**. Itinerary stops and booking dates move by the same number of days. Payment deadlines stay fixed. Escale only updates your planner. Confirm any real booking changes with the provider and update calendar copies separately.
 
-Use **Undo** to reverse the saved move. To create a new range on desktop starting on an occupied date, hold **Shift** while dragging with move mode off. To change dates without dragging, edit the entry in **Family agenda** and review the dates of each travel item. The v1.6 controls are available on the static website, including the home-screen web app.
+Use **Undo** to reverse the saved move. To create a new range on desktop starting on an occupied date, hold **Shift** while dragging with move mode off. To change dates without dragging, edit the entry in **Family agenda** and review the dates of each travel item. The v1.6 controls are available on the static website, in the home-screen web app and in both native builds.
 
 ## Google Calendar and Outlook
 

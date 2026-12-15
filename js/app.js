@@ -5,18 +5,21 @@ import {fetchHolidays,holidays} from './modules/holidays.js';
 import {fetchSchool} from './modules/school.js';
 import {optimize} from './modules/optimizer.js';
 import {download,load,readCache,save,toCSV,toICS,validate,writeCache} from './modules/storage.js';
-import {calendar, dayIndex,layers} from './components/calendar.js?v=12';
-import {balances,recommendations} from './components/recommendations.js?v=12';
-import {timeline} from './components/timeline.js?v=12';
-import {collections,eventForm,preview,readEvent} from './components/eventForm.js?v=12';
-import {memberForm,readSettings,settings,zoneName} from './components/settings.js?v=12';
-import {button,e,format,h,icon,locale,officialName,range,t,uid} from './ui.js?v=12';
+import {calendar, dayIndex,layers} from './components/calendar.js?v=13';
+import {balances,recommendations} from './components/recommendations.js?v=13';
+import {timeline} from './components/timeline.js?v=13';
+import {collections,eventForm,preview,readEvent} from './components/eventForm.js?v=13';
+import {memberForm,readSettings,settings,zoneName} from './components/settings.js?v=13';
+import {button,e,format,h,icon,locale,officialName,range,t,uid} from './ui.js?v=13';
 
 import {scenarios} from './modules/annual.js';
-import {dashboard,comparisons} from './components/dashboard.js?v=12';
+import {dashboard,comparisons} from './components/dashboard.js?v=13';
 let plans, planState;
-import {travelBoard,travelRow} from './components/travel.js?v=12';
-import {calendarDialog,reminderCenter} from './components/integrations.js?v=12';
+import {travelBoard,travelRow} from './components/travel.js?v=13';
+import {calendarDialog,reminderCenter} from './components/integrations.js?v=13';
+import {mobileNav,searchDialog} from './components/explore.js?v=13';
+import {reschedule} from './modules/explore.js';
+let searchable;
 const $ = selector => document.querySelector(selector);
 const dialog = $('#dialog');
 const bus = new EventTarget();
@@ -117,12 +120,19 @@ function render() {
   if (state.mode==='internet') {
     for (const section of ['holidays','schoolHolidays']) calendarState[section]=state[section].map(item=>({...item,name:officialName(item.name)}));
   }
+  searchable=calendarState;
   options = optimize(calendarState);
   index = dayIndex(calendarState);
   const zone = zoneName(state.zone,state.territory);
-  $('#header').innerHTML = `<div class="topbar"><a class="brand" href="#main"><img class="brand-icon" src="./assets/escale.svg" width="43" height="43" alt=""><span>Escale<small>${h('brandSubtitle')} · v1.5</small></span></a>
+  $('#header').innerHTML = `<div class="topbar"><a class="brand" href="#main"><img class="brand-icon" src="./assets/escale.svg" width="43" height="43" alt=""><span>Escale<small>${h('brandSubtitle')} · v1.6</small></span></a>
   <nav aria-label="${h('navigation')}"><a href="#planning" class="nav-current">${icon('calendar')}${h('calendar')}</a><a href="#overview" id="overview-link">${icon('compass')}${h('dashboard')}</a><a href="#ponts">${icon('sparkle')}${h('navBridges')}</a><a href="#travel">${h('travel')}</a><a href="#agenda">${icon('list')}${h('agenda')}</a>${native?'':`<a href="#downloads">${icon('download')}${h('downloads')}</a>`}</nav>
-  <div class="header-actions"><div class="language-switch" role="group" aria-label="${h('language')}">${['fr','en'].map(code=>`<button type="button" lang="${code}" data-action="language-${code}" aria-pressed="${code===language}">${code.toUpperCase()}</button>`).join('')}</div>${button('export','export','download','secondary')}${button('settings','settings','settings','icon-button',true)}</div></div>`;
+  <div class="header-actions">${button('search','search','search','icon-button desktop-search',true)}<div class="language-switch" role="group" aria-label="${h('language')}">${['fr','en'].map(code=>`<button type="button" lang="${code}" data-action="language-${code}" aria-pressed="${code===language}">${code.toUpperCase()}</button>`).join('')}</div><button type="button" data-action="export" class="secondary" aria-label="${h('export')}" title="${h('export')}">${icon('download')}${h('export')}</button>${button('settings','settings','settings','icon-button',true)}</div></div>`;
+  const mobile=$('#mobile-nav');
+  mobile.innerHTML=mobileNav();
+  mobile.setAttribute('aria-label',t('navigation'));
+
+  mobile.querySelector('[href="#overview"]').onclick=()=>$('#overview>details').open=true;
+  updateNav();
   const intro = $('#intro');
   const introKey = state.year+'|'+zone+'|'+language;
   if (intro.dataset.context !== introKey) {
@@ -144,6 +154,10 @@ function render() {
   } else delete overview.dataset.dirty;
   if (planState===state && plans) $('#comparisons').innerHTML=comparisons(plans,state);
   $('#planning').innerHTML = calendar(calendarState,ui,index);
+  $('#planning').classList.toggle('moving',!!ui.moving);
+  $('#planning .section-head').insertAdjacentHTML('afterend',`<div class="move-controls">
+    <button class="secondary" type="button" data-action="move" aria-pressed="${!!ui.moving}">${icon('move')}${h('moveLeave')}</button>
+    <small>${h(ui.moving?'moveHelp':'moveHint')}</small></div>`);
   if (regional) {
     const links = regional.sources.map((url,i)=>`<a href="${e(url)}" target="_blank" rel="noopener">${h('officialSource',{number:i+1})}</a>`).join('');
     const message = regional.pending ? h('schoolPendingNotice',{year:state.year}) : h('schoolVerified');
@@ -318,7 +332,19 @@ function advanceMonth(step) {
     shiftYear(step>0?1:-1);
   } else render();
 }
+function updateNav(){
+  const current=location.hash||'#planning';
+  document.querySelectorAll('nav a').forEach(link=>{
+    const selected=link.hash===current;
+    link.classList.toggle('nav-current',selected);
+    if(selected)link.setAttribute('aria-current','location');
+    else link.removeAttribute('aria-current');
+  });
+}
+window.addEventListener('hashchange',updateNav);
 const actions = {
+  search:()=>searchDialog(searchable,open,edit,details),
+  move:()=>{ui.moving=!ui.moving;drag=null;render();},
   close:()=>dialog.close(),
   settings:()=>open(t('settings'),settings(state)),
   'previous-year':()=>shiftYear(-1),'next-year':()=>shiftYear(1),
@@ -507,25 +533,50 @@ function highlight(start,end) {
   const lower=start<end?start:end,upper=start<end?end:start;
   document.querySelectorAll('[data-date]').forEach(cell=>cell.classList.toggle('selecting',!!start&&cell.dataset.date>=lower&&cell.dataset.date<=upper));
 }
+function reviewMove(item,source,target){
+  const next=reschedule(item,source,target);
+  ui.moving=false;
+  ui.focus=target;
+  render();
+  edit('vacations',next,item.id);
+  $('#item-form').insertAdjacentHTML('afterbegin',`<p class="move-review">${h('reviewMove',{before:range(item,state),after:range(next,state)})}</p>`);
+}
 $('#planning').addEventListener('pointerdown',event=>{
   const cell=event.target.closest('[data-date]');
-  if (cell && event.button===0 && event.pointerType!=='touch') drag={start:cell.dataset.date,end:cell.dataset.date};
+  if(!cell||event.button!==0||!event.isPrimary)return;
+  const start=cell.dataset.date;
+  const moving=cell.classList.contains('movable')&&!event.shiftKey;
+  if(event.pointerType==='touch'&&(!ui.moving||!moving))return;
+  if(ui.moving&&!moving)return;
+  drag={start,end:start,id:event.pointerId,moving};
 });
 window.addEventListener('pointermove',event=>{
-  if (!drag) return;
+  if(!drag||drag.id!==event.pointerId)return;
   const cell=document.elementFromPoint(event.clientX,event.clientY)?.closest('[data-date]');
-  if (cell&&cell.dataset.date!==drag.end) {
-    drag.end=cell.dataset.date;
-    highlight(drag.start,drag.end);
-  }
+  if(!cell||cell.dataset.date===drag.end)return;
+  drag.end=cell.dataset.date;
+  if(!drag.moving)return highlight(drag.start,drag.end);
+  const items=index.get(drag.start).vacations;
+  if(items.length===1){
+    const shifted=reschedule(items[0],drag.start,drag.end);
+    highlight(shifted.start,shifted.end);
+  }else highlight(drag.end,drag.end);
 });
-window.addEventListener('pointercancel',()=>{drag=null;highlight('','');});
-window.addEventListener('pointerup',()=>{
-  if (!drag) return;
-  const {start,end}=drag;
-  drag=null;
-  highlight('','');
-  if (start!==end) edit('vacations',{start:start<end?start:end,end:start<end?end:start});
+function cancelDrag(){drag=null;highlight('','');}
+window.addEventListener('pointercancel',cancelDrag);
+window.addEventListener('blur',cancelDrag);
+window.addEventListener('pointerup',event=>{
+  if(!drag||drag.id!==event.pointerId)return;
+  const {start,moving}=drag;
+  const end=document.elementFromPoint(event.clientX,event.clientY)?.closest('[data-date]')?.dataset.date;
+  cancelDrag();
+  if(!end||start===end)return;
+  if(!moving)return edit('vacations',{start:start<end?start:end,end:start<end?end:start});
+  const items=index.get(start)?.vacations;
+  if(!items?.length)return;
+  if(items.length===1)return reviewMove(items[0],start,end);
+  open(t('moveLeave'),items.map((item,i)=>`<button class="secondary" data-pick="${i}">${e(item.title)} · ${e(range(item,state))}</button>`).join(''));
+  dialog.querySelectorAll('[data-pick]').forEach(btn=>btn.onclick=()=>reviewMove(items[Number(btn.dataset.pick)],start,end));
 });
 $('#planning').addEventListener('focusin',event=>{
   const cell=event.target.closest('[data-date]');
@@ -533,6 +584,10 @@ $('#planning').addEventListener('focusin',event=>{
   cell.closest('[role=grid]').querySelectorAll('[data-date]').forEach(node=>node.tabIndex=node===cell?0:-1);
 });
 document.addEventListener('keydown',event=>{
+  if(!dialog.open&&state&&((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==='k'||event.key==='/'&&!event.target.closest('input,textarea,select'))){
+    event.preventDefault();actions.search();return;
+  }
+  if(event.key==='Escape'&&!dialog.open){drag=null;highlight('','');if(ui.moving)actions.move();}
   if ((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==='z'&&!event.target.closest('input,textarea,select')&&!dialog.open) {
     event.preventDefault();
     event.shiftKey?actions.redo():actions.undo();

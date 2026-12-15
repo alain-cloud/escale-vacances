@@ -6,11 +6,11 @@ Escale helps families in France plan a year of time off. Compare public holidays
 
 **[Open Escale](https://escale.alaeddinenajjar.com/)** · [Downloads](https://escale.alaeddinenajjar.com/#downloads) · [Native builds 1.5.0](https://github.com/alain-cloud/escale-vacances/releases/tag/v1.5.0) · [Browser tests](https://escale.alaeddinenajjar.com/tests.html)
 
-**Escale web 1.5.0** adds [Google Calendar and Outlook](#google-calendar-and-outlook) and [browser reminders](#browser-reminders). The website and mobile packages store plans locally. There are no accounts or automatic sync. Both native packages are version 1.5.0 (build 4). Export a JSON backup before upgrading.
+**Escale web 1.6.0** adds [mobile navigation](#mobile-navigation), [global search and filters](#global-search-and-filters) and [drag-and-drop rescheduling](#move-leave-and-trips). The website and mobile packages store plans locally. There are no accounts or automatic sync. Both native packages are version 1.5.0 (build 4). Export a JSON backup before upgrading.
 
 The interface opens in French by default. Choose **EN** to follow the English instructions below. Escale saves your plans on the device you use. Export a JSON backup before changing devices or clearing browser data.
 
-[Installation](#installation) · [Planning](#plan-your-year) · [Calendars](#google-calendar-and-outlook) · [Notifications](#browser-reminders) · [Travel](#travel-planning) · [Sharing](#share-a-plan-with-family) · [Dashboard](#dashboard) · [Annual planner](#annual-planner) · [Leave calculations](#how-leave-is-counted) · [Calendar data](#calendar-data) · [Backups](#backups-and-exports) · [Development](#local-development) · [Mobile builds](#mobile-builds) · [Deployment](#github-pages-deployment) · [Troubleshooting](#troubleshooting)
+[Installation](#installation) · [Planning](#plan-your-year) · [Search](#global-search-and-filters) · [Rescheduling](#move-leave-and-trips) · [Calendars](#google-calendar-and-outlook) · [Notifications](#browser-reminders) · [Travel](#travel-planning) · [Sharing](#share-a-plan-with-family) · [Dashboard](#dashboard) · [Annual planner](#annual-planner) · [Leave calculations](#how-leave-is-counted) · [Calendar data](#calendar-data) · [Backups](#backups-and-exports) · [Development](#local-development) · [Mobile builds](#mobile-builds) · [Deployment](#github-pages-deployment) · [Troubleshooting](#troubleshooting)
 
 ## Installation
 
@@ -45,6 +45,27 @@ Escale flags overlapping blackouts, events during trips and potential school abs
 | Shift + Enter | Open the selected range for planning |
 
 Use **Ctrl + Z** (macOS **Command + Z**) to undo and add **Shift** to redo. These shortcuts apply outside form fields and dialogs. Escale keeps up to 40 changes in the current session.
+
+## Mobile navigation
+
+On screens up to 900 pixels wide, use the fixed bottom bar to reach **Calendar**, **Overview**, **Search**, **Travel** or **Agenda**. Overview opens the dashboard. Long weekends and downloads remain in the header alongside language, export and settings. The bottom bar respects the device’s safe area.
+
+## Global search and filters
+
+Open **Search** using the magnifying glass or the bottom bar. Keyboard shortcuts are **Ctrl + K**, **Command + K** or **/** outside a text field. Search runs locally and works offline after the first successful load.
+
+- Combine words from titles, family member names, notes, dates, destinations, itinerary stops, booking references and packing items. Matching ignores case and accents. For example, entering `evian hotel` can find a trip to Évian with a Hôtel booking.
+- Select the active year or **All saved years**. Public and school holidays come from the loaded calendar. Religious observances appear when their layer is enabled. The year view lists recurring occurrences. All saved years lists each series once unless you specify a bounded range of up to 366 days.
+- Open **Advanced filters** to combine date range, participant, leave type, approval status and minimum or maximum cost. Dates match any overlap. Cost uses actual spending when entered, otherwise the planned amount. Sort by date or highest cost. **Reset** clears all filters and restores the active year.
+- Select a result to edit its original record or inspect an official date. Editing a recurring event updates the series. Search filters only affect the results list. They leave the calendar and balances unchanged.
+
+## Move leave and trips
+
+On desktop, drag a highlighted leave day to its new date. On a touchscreen, enable **Move leave** above the calendar first. Dragging from the middle of a trip moves that specific day to the drop target and keeps the original duration. If several plans share the same date, choose the one to move.
+
+Review the new dates and conflict warnings, then **Save** or **Cancel**. Itinerary stops and booking dates move by the same number of days. Payment deadlines stay fixed. Escale only updates your planner. Confirm any real booking changes with the provider and update calendar copies separately.
+
+Use **Undo** to reverse the saved move. To create a new range on desktop starting on an occupied date, hold **Shift** while dragging with move mode off. To change dates without dragging, edit the entry in **Family agenda** and review the dates of each travel item. The v1.6 controls are available on the static website, including the home-screen web app.
 
 ## Google Calendar and Outlook
 

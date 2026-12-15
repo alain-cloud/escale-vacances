@@ -1,6 +1,6 @@
 import {calendarLinks,dueReminders} from '../modules/integrations.js';
 import {today} from '../modules/dates.js';
-import {e,h,t,format,range,icon} from '../ui.js?v=12';
+import {e,h,t,format,range,icon} from '../ui.js?v=13';
 
 export function calendarDialog(item,state){
   const links=Object.entries(calendarLinks(item)).map(([label,url])=>

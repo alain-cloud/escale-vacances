@@ -1,3 +1,4 @@
+import {searchRows,reschedule} from './modules/explore.js';
 import {calendarLinks,dueReminders} from './modules/integrations.js';
 import {summary,scenarios} from './modules/annual.js';
 import {religiousDates} from './modules/religious.js';
@@ -25,6 +26,28 @@ const rejects = (candidate,section) => {
 export async function tests() {
   const targets={cap:3000,daily:85,priority:true,reserve:3,care:false,summer:true};
   const cases = [
+    ['Search combines text, people, amounts, dates and status',()=>{
+      const plan={...state,vacations:[{...trip,status:'requested',travel:{destination:'Évian',bookings:[{reference:'R-856'}]}}]};
+      const filters={query:'evian R-856',person:'p',min:'50',max:'50',from:trip.end,status:'requested',kind:'trip'};
+      equal(searchRows(plan,filters).length,1);
+      for(const change of [{from:add(trip.end,1)},{person:'missing'},{status:'approved'},{max:'49'},{kind:'cp'}])
+        equal(searchRows(plan,{...filters,...change}).length,0);
+    }],
+    ['Search across years and recurring events',()=>{
+      const plan={...state,events:[{start:'2026-03-01',end:'2026-03-01',repeat:'yearly',title:'Birthday'}],
+        vacations:[{...trip,start:'2026-01-01',end:'2026-01-02'}]};
+      equal(searchRows(plan,{section:'events'})[0].start,'2027-03-01');
+      equal(searchRows(plan,{section:'vacations'}).length,0);
+      equal(searchRows(plan,{section:'vacations',scope:'all'}).length,1);
+    }],
+    ['Moving trips preserves duration, reservations and payment deadline',()=>{
+      const original={...trip,due:'2027-04-01',travel:{bookings:[{when:trip.start}],stops:[{when:trip.end}]}};
+      const next=reschedule(original,'2027-05-07','2027-05-14');
+      equal([next.start,next.end,next.due],['2027-05-13','2027-05-17',original.due]);
+      equal(next.travel.bookings[0].when,next.start);
+      equal(next.travel.stops[0].when,next.end);
+      equal(original.travel.bookings[0].when,trip.start);
+    }],
     ['Calendar providers preserve all-day boundaries and private fields',()=>{
       const title='Été & hiver #1';
       const links=calendarLinks({...trip,title,start:'2027-12-30',end:'2027-12-31',notes:'private'});

@@ -1,7 +1,7 @@
 let messages = {};
 /** Load a UI locale. */
 export async function locale(language = 'fr',isCurrent=()=>true) {
-  const response = await fetch(new URL('./i18n/'+language+'.json?v=12',import.meta.url));
+  const response = await fetch(new URL('./i18n/'+language+'.json?v=13',import.meta.url));
   if (!response.ok) throw Error(response.status);
   const next = await response.json();
   if (!isCurrent()) return false;
@@ -16,6 +16,8 @@ export const e = value => String(value ?? '').replace(/[&<>"']/g,char => ({'&':'
 /** Render a translated message as escaped HTML. */
 export const h = (key,values) => e(t(key,values));
 const paths = {
+  search:'<circle cx="10" cy="10" r="6.8"/><path d="m15 15 6 6"/>',
+  move:'<path d="M12 2v20M2 12h20M9 5l3-3 3 3M5 9l-3 3 3 3m14-6 3 3-3 3M9 19l3 3 3-3"/>',
   calendar:'<rect x="3" y="5" width="18" height="16" rx="2"/><path d="M16 3v4M8 3v4M3 10h18m-13 5h2m4 0h2"/>',
   compass:'<circle cx="12" cy="12" r="9"/><path d="m16 8-2 6-6 2 2-6 6-2Z"/>',
   settings:'<circle cx="12" cy="12" r="3"/><path d="m10 3-.8 2.4-2 .9-2.3-.9-2 3.4 1.8 1.7v3l-1.8 1.7 2 3.4 2.3-.9 2 .9L10 21h4l.8-2.4 2-.9 2.3.9 2-3.4-1.8-1.7v-3l1.8-1.7-2-3.4-2.3.9-2-.9L14 3z"/>',

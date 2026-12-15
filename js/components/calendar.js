@@ -1,7 +1,7 @@
 import {add,bounds,days,includes,today,weekday,weekend} from '../modules/dates.js';
 import {traditions} from '../modules/religious.js';
 import {occurrences} from '../modules/optimizer.js';
-import {button,e,h,format,t} from '../ui.js?v=12';
+import {button,e,h,format,t} from '../ui.js?v=13';
 export const layers = ['holidays','schoolHolidays','vacations','events','weekends','exclusions'];
 /** Build the date index used by the calendar and day details. */
 export function dayIndex(state) {
@@ -41,7 +41,7 @@ function monthGrid(state, month, ui, index) {
     const shown = [...layers,...traditions,'schoolPending'].filter(layer => (ui.layers.has(layer) || layer==='schoolPending' && ui.layers.has('schoolHolidays')) && info[layer]?.length);
     const notes = Object.values(info).flat().map(item => item.name ?? item.title);
     const description = format(date,state,true)+(notes.length ? ' · '+notes.join(', ') : '');
-    return `<div role="gridcell"><button type="button" class="day ${shown.join(' ')}" data-date="${date}" tabindex="${date === (ui.focus?.slice(0,7) === start.slice(0,7) ? ui.focus : start) ? 0 : -1}" aria-label="${e(description)}" title="${e(description)}" ${date === ui.today ? 'aria-current="date"' : ''}><span>${Number(date.slice(-2))}</span>${shown.filter(layer => layer !== 'weekends' && layer !== 'schoolHolidays' && layer !== 'schoolPending').length ? '<i class="marks" aria-hidden="true">'+shown.filter(layer => layer !== 'weekends' && layer !== 'schoolHolidays' && layer !== 'schoolPending').map(layer=>'<i class="dot '+layer+'"></i>').join('')+'</i>' : ''}</button></div>`;
+    return `<div role="gridcell"><button type="button" class="day ${shown.includes('vacations')?'movable ':''}${shown.join(' ')}" data-date="${date}" tabindex="${date === (ui.focus?.slice(0,7) === start.slice(0,7) ? ui.focus : start) ? 0 : -1}" aria-label="${e(description)}" title="${e(description)}" ${date === ui.today ? 'aria-current="date"' : ''}><span>${Number(date.slice(-2))}</span>${shown.filter(layer => layer !== 'weekends' && layer !== 'schoolHolidays' && layer !== 'schoolPending').length ? '<i class="marks" aria-hidden="true">'+shown.filter(layer => layer !== 'weekends' && layer !== 'schoolHolidays' && layer !== 'schoolPending').map(layer=>'<i class="dot '+layer+'"></i>').join('')+'</i>' : ''}</button></div>`;
   }).join('')+'</div>').join('');
   return `<article class="month"><h3><button data-month="${month}" title="${h('openMonth')}" type="button">${e(monthName)}</button></h3><div role="grid" aria-describedby="calendar-keys" aria-label="${e(monthName+' '+state.year)}"><div class="week days-head" role="row">${names.map(name=>'<span role="columnheader" aria-label="'+e(name)+'">'+e(name.slice(0,2))+'</span>').join('')}</div>${rows}</div></article>`;
 }

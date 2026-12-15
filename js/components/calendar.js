@@ -1,8 +1,9 @@
 import {add,bounds,days,includes,today,weekday,weekend} from '../modules/dates.js';
 import {traditions} from '../modules/religious.js';
 import {occurrences} from '../modules/optimizer.js';
-import {button,e,h,format,t} from '../ui.js?v=17';
-export const layers = ['holidays','schoolHolidays','vacations','events','weekends','exclusions'];
+import {button,e,h,format,t} from '../ui.js?v=19';
+import {works,atHome} from '../modules/rhythm.js';
+export const layers = ['holidays','schoolHolidays','vacations','events','weekends','exclusions','custody','partTime'];
 /** Build the date index used by the calendar and day details. */
 export function dayIndex(state) {
   const year = bounds(state.year);
@@ -16,6 +17,8 @@ export function dayIndex(state) {
     }
   }
   return new Map([...days(year.start,year.end)].map(date => [date,{
+    custody:state.family.filter(p=>p.role==='child'&&p.custody&&atHome(p,date)).map(({name})=>({name})),
+    partTime:state.family.filter(p=>p.role==='parent'&&!weekend(date)&&!works(p,date)).map(({name})=>({name})),
     holidays:state.holidays.filter(item => item.date === date),
     schoolHolidays:state.schoolHolidays.filter(item => includes(item,date)),
     vacations:state.vacations.filter(item => item.status!=='rejected' && includes(item,date)),

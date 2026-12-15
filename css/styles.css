@@ -515,3 +515,33 @@ fieldset legend {font-weight:700}
 .privacy-note svg {color:var(--accent);width:16px;height:16px}
 @media(max-width:650px){.privacy-note {align-items:flex-start;font-size:12px}.privacy-note svg {margin-top:1px}}
 @media print {.privacy-note {display:none}}
+
+:root[data-palette=plum] {--accent:#7342b2;--accent-hover:#542b88;--focus:#9961cf}
+:root[data-palette=coral] {--accent:#b33d36;--accent-hover:#8d2924;--focus:#d85542}
+:root[data-size=large] {font-size:17px}
+:root[data-size=compact] {font-size:14px}
+:root[data-size=large] :is(.day,main p,label,.secondary,.primary) {font-size:1rem}
+:root[data-size=compact] :is(.panel,.month) {padding:10px}
+[hidden] {display:none!important}
+.dashboard:has(#sidebar[hidden]) {grid-template-columns:1fr}
+#intro h1 {overflow-wrap:anywhere}
+.rhythm {margin-top:12px}
+.family-fields:has([name=role] option[value=parent]:checked) .custody-pattern,
+.family-fields:has([name=role] option[value=child]:checked) .work-pattern {display:none}
+.weekday-options,.trip-tools {display:flex;flex-wrap:wrap;gap:6px 12px}
+.weekday-options {margin:8px 0}
+.dot.partTime {background:#d66d27}
+.dot.custody {background:#00849a}
+#atlas select,#atlas iframe {width:100%;max-width:100%}
+#atlas iframe {border:0;border-radius:12px;height:clamp(170px,32vh,310px);margin-top:12px}
+.weather-day,.backup-row {display:flex;gap:6px;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding:10px 0;font-size:14px}
+.weather-day b {width:34%}
+#atlas small,.trip-tools+small {display:block;margin:10px 0}
+@media screen {#journal {display:none}}
+@media print {
+  body:has(#journal)>:not(#journal),.trip-tools,.trip-tools+small {display:none!important}
+  #journal {display:block;overflow-wrap:anywhere}
+  #journal header {background:#e8f3ff;color:#14375f;padding:22px;border-radius:12px}
+  #journal p {white-space:pre-wrap;break-inside:avoid}
+  #journal h2 {margin-top:26px;color:#1756b5;border-bottom:1px solid #aac6e9;break-after:avoid}
+}

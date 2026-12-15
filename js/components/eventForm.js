@@ -1,6 +1,6 @@
-import {travelForm,readTravel} from './travel.js?v=17';
+import {travelForm,readTravel} from './travel.js?v=19';
 import {leaveTypes,conflicts} from '../modules/optimizer.js';
-import {e,h,money,button,uid} from '../ui.js?v=17';
+import {e,h,money,button,uid} from '../ui.js?v=19';
 export const collections = ['vacations','events','exclusions','holidays','schoolHolidays'];
 /** Render options with escaped values and labels. */
 export const choices = (values,selected) => values.map(([value,label])=>`<option value="${e(value)}" ${value===selected?'selected':''}>${e(label)}</option>`).join('');
@@ -53,7 +53,8 @@ export function preview(form,state) {
   }
   const warnings = conflicts(item,state);
   form.querySelector('#form-conflicts').innerHTML = warnings.exclusion.map(row=>'<p>'+h('conflictExclusion',{title:row.title})+'</p>').join('')+
-    (warnings.missed.length ? '<p>'+h('missed',{count:warnings.missed.length})+'</p>' : '')+
+    (warnings.away.length?'<p>'+h('awayWarning',{names:warnings.away.join(', ')})+'</p>':'')+
+      (warnings.missed.length ? '<p>'+h('missed',{count:warnings.missed.length})+'</p>' : '')+
       (warnings.uncertain.length ? '<p>'+h('schoolPendingConflict')+'</p>' : '')+
     warnings.events.map(row=>'<p>'+h('conflictEvent',{title:row.title})+'</p>').join('');
 }

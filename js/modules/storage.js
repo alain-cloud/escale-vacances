@@ -26,8 +26,16 @@ export function validate(state) {
   if (state.annual !== undefined && (!isObject(state.annual) || !Object.values(state.annual).every(c=>isObject(c)
     && (c.cap===null||amount(c.cap)) && amount(c.daily) && Number.isInteger(c.reserve) && c.reserve>=0
     && ['priority','care','summer'].every(k=>typeof c[k]==='boolean')))) throw Error('settings');
+  if(!optional(state.customArea,v=>string(v)&&v.length<=60&&(!v||['manual','file'].includes(state.mode))) ||
+    !optional(state.currency,oneOf(['EUR','USD','CAD','GBP','CHF','MAD','TND','JPY','AUD'])) ||
+    !optional(state.palette,oneOf(['ocean','plum','coral'])) ||
+    !optional(state.headline,v=>string(v)&&v.length<=80) ||
+    !optional(state.textSize,oneOf(['normal','large','compact'])) ||
+    !optional(state.hiddenSections,v=>Array.isArray(v)&&v.every(oneOf(['compare','travel','downloads','agenda','sidebar']))))throw Error('settings');
   const checks = {
-    family: item => id(item) && label(item.name) && ['parent','child'].includes(item.role) && color(item.color) && optional(item.cp,amount) && optional(item.rtt,amount) && optional(item.schooled,x => typeof x === 'boolean'),
+    family: item => id(item) && label(item.name) && ['parent','child'].includes(item.role) && color(item.color) && optional(item.cp,amount) && optional(item.rtt,amount) && optional(item.custody,valid)
+      && optional(item.workdays,v=>Array.isArray(v)&&new Set(v).size===v.length&&v.every(oneOf([1,2,3,4,5])))
+      && optional(item.schooled,x => typeof x === 'boolean'),
     holidays: item => isObject(item) && valid(item.date) && label(item.name),
     schoolHolidays: item => dateRange(item) && label(item.name),
     vacations: item => id(item) && dateRange(item) && label(item.title) && leaveTypes.includes(item.type) && optional(item.travel,t=>travel(t,item)) && optional(item.status,oneOf(['requested','approved','rejected'])) && optional(item.actual,amount)
@@ -116,3 +124,15 @@ export function toCSV(state, headings, names) {
     ['cp','rtt'].flatMap(type => leaveDates(state,member.id,type).map(date => [date,member.name,names[type]])));
   return '\uFEFF'+[headings,...rows].map(row => row.map(quote).join(';')).join('\r\n');
 }
+
+// Keep snapshots separate from the active plan and never nest them in exports.
+const archiveKey='escale-snapshots-v1';
+export function snapshots(){
+  const rows=JSON.parse(localStorage.getItem(archiveKey)??'[]');
+  return rows.map(({date,plan})=>({date,plan:validate(plan)}));
+}
+export function archive(plan){
+  const rows=[{date:Date.now(),plan:validate(plan)},...snapshots()].slice(0,5);
+  localStorage.setItem(archiveKey,JSON.stringify(rows));
+}
+export function clearArchive(){localStorage.removeItem(archiveKey);}

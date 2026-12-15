@@ -1,4 +1,5 @@
 import {add, bounds, days, includes, overlaps, weekend} from './dates.js';
+import {works,atHome} from './rhythm.js';
 export const leaveTypes = ['cp','rtt','remote','trip','activity'];
 /** Return working days, excluding weekends and public holidays. */
 export function workingDays(range, holidays) {
@@ -9,7 +10,8 @@ export function workingDays(range, holidays) {
 export function leaveDates(state, id, type) {
   const year = bounds(state.year);
   const selected = state.vacations.filter(item => item.status!=='rejected' && item.members.includes(id) && overlaps(item,year));
-  const charged = item => workingDays({start:item.start > year.start ? item.start : year.start,end:item.end < year.end ? item.end : year.end},state.holidays);
+  const member=state.family.find(p=>p.id===id);
+  const charged = item => workingDays({start:item.start > year.start ? item.start : year.start,end:item.end < year.end ? item.end : year.end},state.holidays).filter(d=>works(member,d));
   const rtt = new Set(selected.filter(item => item.type === 'rtt').flatMap(charged));
   if (type === 'rtt') return [...rtt].sort();
   return [...new Set(selected.filter(item => ['cp','trip'].includes(item.type)).flatMap(charged))].filter(date => !rtt.has(date)).sort();
@@ -22,7 +24,7 @@ export function optimize(state) {
   if (!parents.length) return [];
   const existing = parents.map(parent => {
     const cp = leaveDates(state,parent.id,'cp'), rtt = leaveDates(state,parent.id,'rtt');
-    return {days:new Set([...cp,...rtt]), available:{cp:Math.max(0,(parent.cp ?? 25)-cp.length),rtt:Math.max(0,(parent.rtt ?? 10)-rtt.length)}};
+    return {member:parent,days:new Set([...cp,...rtt]), available:{cp:Math.max(0,(parent.cp ?? 25)-cp.length),rtt:Math.max(0,(parent.rtt ?? 10)-rtt.length)}};
   });
   const blocked = new Set([...days(year.start,year.end)].filter(date => state.exclusions.some(item => includes(item,date))));
   const options = [];
@@ -33,7 +35,7 @@ export function optimize(state) {
       if (end > year.end || blocked.has(end)) break;
       if (duration < 4 || (end !== year.end && !work.has(add(end,1)) && !blocked.has(add(end,1)))) continue;
       const requested = [...days(start,end)].filter(date => work.has(date));
-      const costs = existing.map(parent => requested.filter(date => !parent.days.has(date)).length);
+      const costs = existing.map(parent => requested.filter(date => works(parent.member,date) && !parent.days.has(date)).length);
       const cost = Math.max(...costs);
       const type = ['cp','rtt'].find(bucket => costs.every((count,index) => count <= existing[index].available[bucket]));
       if (!cost || cost > 5 || !type) continue;
@@ -77,5 +79,7 @@ export function conflicts(item,state) {
     ? workingDays(item,state.holidays).filter(date => !state.schoolHolidays.some(period => includes(period,date))) : [];
   const uncertain = schoolDays.filter(date=>state.schoolPending && includes(state.schoolPending,date));
   const missed = schoolDays.filter(date=>!uncertain.includes(date));
-  return {exclusion,missed,uncertain,events:item.type === 'trip' ? occurrences(state.events,item) : []};
+  const away=state.family.filter(p=>p.role==='child'&&p.custody&&item.members.includes(p.id)&&
+    [...days(item.start,item.end)].some(date=>!atHome(p,date))).map(p=>p.name);
+  return {away,exclusion,missed,uncertain,events:item.type === 'trip' ? occurrences(state.events,item) : []};
 }

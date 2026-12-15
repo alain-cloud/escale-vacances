@@ -1,6 +1,6 @@
 import {bounds,overlaps} from '../modules/dates.js';
 import {conflicts,occurrences} from '../modules/optimizer.js';
-import {button,e,h,icon,money,range} from '../ui.js?v=17';
+import {button,e,h,icon,money,range} from '../ui.js?v=19';
 /** Render the annual family agenda, budgets and conflict messages. */
 export function timeline(state) {
   const year = bounds(state.year);
@@ -16,6 +16,7 @@ export function timeline(state) {
     ${item.members ? '<p>'+e(item.members.map(id=>state.family.find(member=>member.id===id)?.name).filter(Boolean).join(', '))+'</p>' : ''}${item.notes?'<p>'+e(item.notes)+'</p>':''}
     ${total ? '<p>'+h(section==='vacations'?'budgetLine':'eventBudgetLine',{total:money(total),person:money(total/(item.members?.length || 1))})+'</p>' : ''}
     ${warnings ? '<div class="warning">'+warnings.exclusion.map(conflict=>'<p>'+h('conflictExclusion',{title:conflict.title})+'</p>').join('')+
+      (warnings.away.length?'<p>'+h('awayWarning',{names:warnings.away.join(', ')})+'</p>':'')+
       (warnings.missed.length ? '<p>'+h('missed',{count:warnings.missed.length})+'</p>' : '')+
       (warnings.uncertain.length ? '<p>'+h('schoolPendingConflict')+'</p>' : '')+
       warnings.events.map(event=>'<p>'+h('conflictEvent',{title:event.title})+'</p>').join('')+'</div>' : ''}

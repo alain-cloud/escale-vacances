@@ -1,7 +1,7 @@
 let messages = {};
 /** Load a UI locale. */
 export async function locale(language = 'fr',isCurrent=()=>true) {
-  const response = await fetch(new URL('./i18n/'+language+'.json?v=17',import.meta.url));
+  const response = await fetch(new URL('./i18n/'+language+'.json?v=19',import.meta.url));
   if (!response.ok) throw Error(response.status);
   const next = await response.json();
   if (!isCurrent()) return false;
@@ -10,7 +10,7 @@ export async function locale(language = 'fr',isCurrent=()=>true) {
   return true;
 }
 /** Look up a translated message and substitute named parameters. */
-export const t = (key, values = {}) => (messages[key] ?? key).replace(/\{(\w+)\}/g,(_,name) => values[name] ?? '');
+export const t = (key, values = {}) => (messages[key] ?? key).replaceAll('€',document.documentElement.dataset.currency==='EUR'?'€':(document.documentElement.dataset.currency??'€')).replace(/\{(\w+)\}/g,(_,name) => values[name] ?? '');
 /** Escape text before interpolation in HTML. */
 export const e = value => String(value ?? '').replace(/[&<>"']/g,char => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'})[char]);
 /** Render a translated message as escaped HTML. */
@@ -47,8 +47,8 @@ export function format(date,state,full = false) {
 }
 /** Format a date interval. */
 export const range = (item,state) => format(item.start,state)+(item.end !== item.start ? ' – '+format(item.end,state) : '');
-/** Format a euro amount. */
-export const money = value => new Intl.NumberFormat(document.documentElement.lang,{style:'currency',currency:'EUR'}).format(value);
+/** Format a planner amount. */
+export const money = value => new Intl.NumberFormat(document.documentElement.lang,{style:'currency',currency:document.documentElement.dataset.currency??'EUR'}).format(value);
 /** Create a random identifier on secure or plain HTTP static servers. */
 export const uid = () => [...crypto.getRandomValues(new Uint8Array(16))].map(byte=>byte.toString(16).padStart(2,'0')).join('');
 /** Translate known official calendar labels while preserving local and custom titles. */

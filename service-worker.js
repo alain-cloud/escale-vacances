@@ -1,15 +1,15 @@
-const VERSION = 18;
+const VERSION = 19;
 const CACHE = 'escale-shell-v'+VERSION;
 const scope = self.registration.scope;
 const index = new URL('index.html',scope).href;
 const shell = [
-  'index.html','manifest.webmanifest','css/styles.css?v=17',
+  'index.html','manifest.webmanifest','css/styles.css?v=19',
   'assets/escale.svg?v=14','assets/riviera.webp',
   ...[180,192,512].map(size=>'assets/escale-icon-'+size+'.png'),
-  'js/app.js?v='+VERSION,'js/ui.js?v=17','js/components/eventForm.js',
-  ...['insights','explore','integrations','travel','dashboard','calendar','eventForm','recommendations','settings','timeline'].map(name=>'js/components/'+name+'.js?v=17'),
-  ...['insights','explore','integrations','annual','dates','holidays','mobile','optimizer','religious','school','storage'].map(name=>'js/modules/'+name+'.js'),
-  ...['fr','en'].map(lang=>'js/i18n/'+lang+'.json?v=17'),
+  'js/app.js?v='+VERSION,'js/ui.js?v=19','js/components/eventForm.js',
+  ...['insights','explore','integrations','travel','dashboard','calendar','eventForm','recommendations','settings','timeline'].map(name=>'js/components/'+name+'.js?v=19'),
+  ...['rhythm','insights','explore','integrations','annual','dates','holidays','mobile','optimizer','religious','school','storage'].map(name=>'js/modules/'+name+'.js'),
+  ...['fr','en','es'].map(lang=>'js/i18n/'+lang+'.json?v=19'),
   ...['evenements','exclusions','ferie-france','vacances-regionales','vacations-zone-c'].map(name=>'data/'+name+'.json')
 ].map(path=>new URL(path,scope).href);
 const assets = new Set(shell);

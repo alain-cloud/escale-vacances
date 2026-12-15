@@ -1,6 +1,7 @@
 import {bounds,days,includes,weekend} from './dates.js';
 import {summary} from './annual.js';
 
+import {works} from './rhythm.js';
 export function analyze(plan) {
   const {year,family,exclusions,schoolPending}=plan;
   const stats=summary(plan);
@@ -18,14 +19,14 @@ export function analyze(plan) {
   const dates=[...days(year+'-01-01',year+'-12-31')].map(date=>{
     const work=stats.work.has(date);
     const blocked=exclusions.some(item=>includes(item,date));
-    const need=work?parents.filter(p=>!p.off.has(date)):[];
+    const need=work?parents.filter(p=>works(p,date)&&!p.off.has(date)):[];
     const free=!blocked&&(!work||parents.length>0&&!need.length);
     const possible=!blocked&&need.length>0&&need.every(p=>p.cp>=1||p.rtt>=1);
     const uncertain=!known||(schoolPending&&includes(schoolPending,date))||
       (checkHalves&&((!firstHalf&&date<year+'-09-01')||(!secondHalf&&date>=year+'-07-01')));
     const school=halves.some(item=>includes(item,date))?true:uncertain?null:false;
     const month=monthly[Number(date.slice(5,7))-1];
-    month.charged+=work?parents.length-need.length:0;
+    month.charged+=parents.filter(p=>p.off.has(date)).length;
     month.free+=Number(free);
     return {date,work,blocked,free,possible,school,need:need.map(p=>p.name),score:0};
   });

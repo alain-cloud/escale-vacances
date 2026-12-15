@@ -46,3 +46,34 @@ for (const url of cached) {
   assert((await readFile(new URL(relative,root))).length>0,'Fichier du cache vide : '+relative);
 }
 console.log('✓ Ressources et modules du calendrier hors connexion');
+
+const dictionary=async code=>JSON.parse(await readFile(new URL('js/i18n/'+code+'.json',root),'utf8'));
+const english=await dictionary('en');
+const placeholders=text=>text.match(/\{\w+\}/g)?.sort()??[];
+for(const lang of ['fr','es']){
+  const messages=await dictionary(lang);
+  for(const [key,value] of Object.entries(english)){
+    if(typeof value!=='string')continue;
+    assert(messages[key],lang+' missing '+key);
+    assert.deepEqual(placeholders(messages[key]),placeholders(value),lang+' '+key);
+  }
+}
+console.log('✓ Traductions et paramètres FR, EN et ES');
+
+const {archive,clearArchive,load,save,snapshots}=await import('../js/modules/storage.js');
+const memory=new Map();
+globalThis.localStorage={
+  getItem:key=>memory.get(key)??null,
+  setItem:(key,value)=>memory.set(key,value),
+  removeItem:key=>memory.delete(key)
+};
+const base={version:'1.0',year:2027,zone:'C',family:[],vacations:[],holidays:[],schoolHolidays:[],events:[],exclusions:[]};
+save(base);
+for(let year=2020;year<=2026;year++)archive({...base,year});
+assert.deepEqual(snapshots().map(row=>row.plan.year),[2026,2025,2024,2023,2022]);
+assert.throws(()=>archive({...base,year:0}));
+assert.equal(snapshots().length,5);
+clearArchive();
+assert.deepEqual(snapshots(),[]);
+assert.deepEqual(load(),base);
+console.log('✓ Rotation et suppression des copies sans perte du planning actif');

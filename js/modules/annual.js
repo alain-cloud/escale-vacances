@@ -1,6 +1,7 @@
 import {add,bounds,days,includes,overlaps,today} from './dates.js';
 import {workingDays,leaveDates} from './optimizer.js';
 
+import {works,atHome} from './rhythm.js';
 export const activeLeave = v => v.status !== 'rejected' && ['cp','rtt','trip'].includes(v.type);
 export const planned = v => Object.values(v.budget ?? {}).reduce((a,b)=>a+b,0);
 const sum = values => values.reduce((a,b)=>a+b,0);
@@ -21,8 +22,9 @@ export function summary(state) {
     return {...p,cp:(p.cp??25)-cp.length,rtt:(p.rtt??10)-rtt.length,off:new Set([...cp,...rtt])};
   });
   const work=new Set(workingDays(year,state.holidays));
-  const school=[...work].filter(d=>has(state.schoolHolidays,d));
-  const gaps=school.filter(d=>!parents.some(p=>p.off.has(d)));
+  const children=state.family.filter(p=>p.role==='child' && p.schooled!==false);
+  const school=[...work].filter(d=>has(state.schoolHolidays,d) && (!children.length||children.some(c=>atHome(c,d))));
+  const gaps=school.filter(d=>!parents.some(p=>!works(p,d)||p.off.has(d)));
   const leave=entries.filter(activeLeave).filter(v=>parents.some(p=>v.members.includes(p.id)));
   const duration=[...days(year.start,year.end)].filter(d=>has(leave,d)).length;
   const charged=new Set(parents.flatMap(p=>[...p.off])).size;
@@ -56,7 +58,7 @@ export function scenarios(state,config,now=today()) {
     }
   }
   const existingSummer=[...days(state.year+'-07-01',state.year+'-08-18')].some(start=>
-    [...days(start,add(start,13))].every(d=>!work.has(d)||parents.every(p=>p.off.has(d))));
+    [...days(start,add(start,13))].every(d=>!work.has(d)||parents.every(p=>!works(p,d)||p.off.has(d))));
   function build(strategy,i,ranking=i) {
     const people=parents.map(p=>({...p,used:0}));
     const available=p=>Math.floor(p.cp)+Math.floor(p.rtt)-config.reserve;
@@ -81,16 +83,20 @@ export function scenarios(state,config,now=today()) {
       else rows.push({care:true,start:d,end:d,type,members:[p.id],status:'requested'});
     }
     function take(w,required=false) {
-      const count=w.dates.length;
+      const schedules=people.map(p=>w.dates.filter(d=>works(p,d)));
+      const counts=schedules.map(d=>d.length);
+      if(!counts.some(Boolean))return false;
       const price=Math.round(w.n*config.daily*100)/100;
-      if (Math.round((cost+price)*100)>Math.round(spending*100) || people.some(p=>available(p)<count || (!required && p.used+count>limit)) ||
+      if (Math.round((cost+price)*100)>Math.round(spending*100) || people.some((p,j)=>available(p)<counts[j] || (!required && p.used+counts[j]>limit)) ||
           (config.cap!=null && Math.round((stats.forecast+cost+price)*100)>Math.round(config.cap*100)) ||
           breaks.some(b=>overlaps(b,w))) return false;
-      if (config.care && sum(people.map(available))-count*people.length<missing.size-w.covered) return false;
+      if (config.care && sum(people.map(available))-sum(counts)<missing.size-w.covered) return false;
       const offset=rows.length;
-      for (const p of people) {
+      for (const [j,p] of people.entries()) {
+        const count=counts[j];
+        if(!count)continue;
         const cp=Math.min(count,Math.floor(p.cp));
-        const split=cp && cp<count?w.dates[cp]:null;
+        const split=cp && cp<count?schedules[j][cp]:null;
         if (cp) rows.push({start:w.start,end:split?add(split,-1):w.end,type:'cp',members:[p.id],status:'requested'});
         if (cp<count) rows.push({start:split??w.start,end:w.end,type:'rtt',members:[p.id],status:'requested'});
         p.cp-=cp; p.rtt-=count-cp; p.used+=count;

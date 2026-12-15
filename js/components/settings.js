@@ -1,5 +1,5 @@
 import {territories} from '../modules/school.js';
-import {button,e,h,t} from '../ui.js?v=17';
+import {button,e,h,t} from '../ui.js?v=19';
 import {choices,field,input} from './eventForm.js';
 /** Display the school zone or DROM territory name. */
 export const zoneName = (zone,territory) => ['A','B','C'].includes(zone) ? t('zoneLabel',{zone}) : zone === 'DROM' ? territories[territory ?? 'guadeloupe'][0] : t('corse');
@@ -14,6 +14,11 @@ export function memberForm(member) {
     ${field('cp',input('cp',member.cp ?? 25,'number','min="0" max="366" required'))}
     ${field('rtt',input('rtt',member.rtt ?? 10,'number','min="0" max="366" required'))}
     <label class="inline"><input name="schooled" type="checkbox" ${(member.schooled ?? member.role==='child')?'checked':''}>${h('schooled')}</label></div>
+    <div class="rhythm">
+      <div class="work-pattern"><strong>${h('workPattern')}</strong><div class="weekday-options">${[1,2,3,4,5].map(day=>
+        `<label class="inline"><input name="workday" type="checkbox" value="${day}" ${(member.workdays??[1,2,3,4,5]).includes(day)?'checked':''}>${new Intl.DateTimeFormat(document.documentElement.lang,{weekday:'short',timeZone:'UTC'}).format(new Date(Date.UTC(2024,0,day)))}</label>`).join('')}</div></div>
+      <div class="custody-pattern">${field('custodyStart',input('custody',member.custody,'date'))}<small>${h('custodyHelp')}</small></div>
+    </div>
     ${button('remove-member','remove',null,'danger')}
   </fieldset>`;
 }
@@ -21,6 +26,8 @@ export function memberForm(member) {
 export function settings(state) {
   return `<form id="settings-form"><div class="form-grid">
     ${field('year',input('year',state.year,'number','min="1900" max="2199" required'))}
+    ${field('customArea',input('customArea',state.customArea,'text','maxlength="60"'))}
+    <small>${h('customHelp')}</small>
     ${field('zone',select('zone',['A','B','C','Corse','DROM'].map(zone=>[zone,zone==='DROM'?'DROM':zoneName(zone)]),state.zone))}
     <div id="territory-field" ${state.zone==='DROM'?'':'hidden'}>${field('territory',select('territory',Object.entries(territories).map(([key,[name]])=>[key,name]),state.territory ?? 'guadeloupe'))}</div>
     ${field('region',select('region',[['metropole',t('metropole')],['alsace-moselle','Alsace-Moselle']],state.region ?? 'metropole'))}
@@ -28,7 +35,15 @@ export function settings(state) {
     ${field('weekStart',select('weekStart',[['1',t('monday')],['0',t('sunday')]],String(state.weekStart ?? 1)))}
     ${field('dateFormat',select('dateFormat',translated(['short','long','iso']),state.dateFormat ?? 'short'))}
     ${field('theme',select('theme',translated(['system','light','dark']),state.theme ?? 'light'))}
-    </div><h3>${h('family')}</h3><div id="family-fields">${state.family.map(memberForm).join('')}</div>
+    </div><h3>${h('personalize')}</h3>
+    <div class="form-grid">
+      ${field('headline',input('headline',state.headline,'text','maxlength="80"'))}
+      ${field('currency',select('currency',['EUR','USD','CAD','GBP','CHF','MAD','TND','JPY','AUD'].map(c=>[c,c]),state.currency??'EUR'))}
+      ${field('palette',select('palette',translated(['ocean','plum','coral']),state.palette??'ocean'))}
+      ${field('textSize',select('textSize',translated(['normal','compact','large']),state.textSize??'normal'))}
+    </div><small>${h('currencyHelp')}</small>
+    <fieldset><legend>${h('sections')}</legend><div class="weekday-options">${Object.entries({compare:'compareTitle',travel:'travel',agenda:'agenda',sidebar:'sidePanel',downloads:'downloads'}).map(([id,key])=>`<label class="inline"><input type="checkbox" name="visible" value="${id}" ${state.hiddenSections?.includes(id)?'':'checked'}>${h(key)}</label>`).join('')}</div></fieldset>
+    <h3>${h('family')}</h3><div id="family-fields">${state.family.map(memberForm).join('')}</div>
     ${button('add-member','addMember','plus','secondary')}
     <p class="form-error" role="alert"></p>
     <div class="form-actions">${button('close','cancel',null,'secondary')}<button class="primary" type="submit">${h('save')}</button></div>
@@ -37,10 +52,14 @@ export function settings(state) {
 /** Read settings, preserving member IDs for existing plans. */
 export function readSettings(form) {
   const data = new FormData(form);
-  return {...Object.fromEntries(['zone','territory','region','mode','dateFormat','theme'].map(key=>[key,data.get(key)])),
+  return {...Object.fromEntries(['zone','territory','region','mode','dateFormat','theme','headline','palette','currency','textSize'].map(key=>[key,data.get(key)])),
+    customArea:data.get('customArea').trim(),
+    ...(data.get('customArea').trim()?{mode:'manual'}:{}),
+    hiddenSections:['compare','travel','agenda','sidebar','downloads'].filter(id=>!data.getAll('visible').includes(id)),
     year:Number(data.get('year')),weekStart:Number(data.get('weekStart')),
     family:[...form.querySelectorAll('[data-member]')].map(row=>{
       const read = key => row.querySelector('[name="'+key+'"]');
-      return {id:row.dataset.member,name:read('memberName').value.trim(),role:read('role').value,color:read('color').value,cp:Number(read('cp').value),rtt:Number(read('rtt').value),schooled:read('schooled').checked};
+      return {id:row.dataset.member,name:read('memberName').value.trim(),role:read('role').value,color:read('color').value,cp:Number(read('cp').value),rtt:Number(read('rtt').value),workdays:[...row.querySelectorAll('[name=workday]:checked')].map(el=>Number(el.value)),
+        custody:read('custody').value||undefined,schooled:read('schooled').checked};
     })};
 }

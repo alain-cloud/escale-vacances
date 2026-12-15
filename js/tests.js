@@ -27,6 +27,39 @@ const rejects = (candidate,section) => {
 export async function tests() {
   const targets={cap:3000,daily:85,priority:true,reserve:3,care:false,summer:true};
   const cases = [
+    ['Garde alternée, semaines avant et après la date de référence',()=>{
+      const plan={...state,family:[parent,{...child,custody:'2027-05-10'}],
+        schoolHolidays:[{name:'Mai',start:'2027-05-03',end:'2027-05-21'}]};
+      equal(summary(plan).school,['2027-05-10','2027-05-11','2027-05-12','2027-05-13','2027-05-14']);
+      equal(conflicts(trip,plan).away,[child.name]);
+      equal(conflicts({...trip,start:'2027-05-10'},plan).away,[]);
+    }],
+    ['Temps partiel, couverture et calendrier thermique',()=>{
+      const plan={...state,family:[{...parent,workdays:[1,2,3,4]},child]};
+      equal(summary(plan).gaps,[]);
+      const report=analyze({...plan,vacations:[trip]});
+      equal(report.values.charged,1);
+      equal(report.dates.find(d=>d.date==='2027-05-07').free,true);
+      equal(leaveDates({...plan,vacations:[trip]},parent.id,'cp'),['2027-05-10']);
+    }],
+    ['Scénarios annuels avec rythmes différents',()=>{
+      const plan={...state,family:[{...parent,workdays:[1,2,4,5]},{...parent,id:'q',workdays:[1,3]},child]};
+      for(const proposal of scenarios(plan,targets,'2027-03-01')){
+        check(!proposal.error);
+        for(const p of proposal.people){
+          const applied={...plan,vacations:proposal.rows};
+          equal(leaveDates(applied,p.id,'cp').length,p.usedCP);
+          equal(leaveDates(applied,p.id,'rtt').length,p.usedRTT);
+        }
+      }
+    }],
+    ['Validation des rythmes et préférences internationales',()=>{
+      rejects({...state,family:[{...child,custody:'2027-02-29'}]},'family');
+      rejects({...state,family:[{...parent,workdays:[2,2]}]},'family');
+      rejects({...state,currency:'INVALID'},'settings');
+      rejects({...state,mode:'internet',customArea:'Lima'},'settings');
+      validate({...state,mode:'manual',customArea:'Lima',currency:'CAD',palette:'coral'});
+    }],
     ['Thermal calendar includes leap dates and respects year boundaries',()=>{
       const plan={...state,year:2028,holidays:holidays(2028),schoolHolidays:[]};
       const r=analyze(plan);

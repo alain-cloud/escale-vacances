@@ -4,22 +4,42 @@
 
 Escale helps families in France plan a year of time off. Compare public holidays with school breaks, find long weekends that fit each parent’s leave balance, and keep trips, budgets and family events on one calendar.
 
-**[Open Escale](https://escale.alaeddinenajjar.com/)** · [Downloads](https://escale.alaeddinenajjar.com/#downloads) · [Native builds 1.6.0](https://github.com/alain-cloud/escale-vacances/releases/tag/v1.6.0) · [Browser tests](https://escale.alaeddinenajjar.com/tests.html)
+**[Open Escale](https://escale.alaeddinenajjar.com/)** · [Downloads](https://escale.alaeddinenajjar.com/#downloads) · [Native builds 2.0.0](https://github.com/alain-cloud/escale-vacances/releases/tag/v2.0.0) · [Browser tests](https://escale.alaeddinenajjar.com/tests.html)
 
-**Escale web 1.7.0** adds [year comparison and advanced statistics](#compare-two-years) and an interactive [leave heatmap](#leave-heatmap). The website and mobile packages store plans locally. There are no accounts or automatic sync. Both native packages are version 1.6.0 (build 5) and include the new sailboat icon, launch artwork and Riviera banner. Export a JSON backup before upgrading.
+**Escale 2.0.0** includes destination maps, forecasts, printable journals, flexible family schedules, local backups and international settings. The website and mobile packages store plans locally. There are no accounts or automatic sync. Both native packages use version 2.0.0 (build 6). The Android APK is a debug build and the iOS archive targets the arm64 simulator. Export a JSON backup before upgrading.
 
-The interface opens in French by default. Choose **EN** to follow the English instructions below. Escale saves your plans on the device you use. Export a JSON backup before changing devices or clearing browser data.
+Escale uses French, English or Spanish based on your browser language, with French as the fallback. Your selection is saved on this device. Choose **EN** to follow the English instructions below. Escale saves your plans on the device you use. Export a JSON backup before changing devices or clearing browser data.
 
 [Compare years](#compare-two-years) · [Heatmap](#leave-heatmap) · [Installation](#installation) · [Planning](#plan-your-year) · [Search](#global-search-and-filters) · [Rescheduling](#move-leave-and-trips) · [Calendars](#google-calendar-and-outlook) · [Notifications](#browser-reminders) · [Travel](#travel-planning) · [Sharing](#share-a-plan-with-family) · [Dashboard](#dashboard) · [Annual planner](#annual-planner) · [Leave calculations](#how-leave-is-counted) · [Calendar data](#calendar-data) · [Backups](#backups-and-exports) · [Development](#local-development) · [Mobile builds](#mobile-builds) · [Deployment](#github-pages-deployment) · [Troubleshooting](#troubleshooting)
+
+## New in Escale 2.0.0
+
+### 1.8 · Destination map, weather and travel journal
+
+In **Travel**, save a trip with a city as its destination. Select **Map and weather** to choose among matching locations. The [Open-Meteo location search](https://open-meteo.com/en/docs/geocoding-api) receives the destination. [Open-Meteo forecasts](https://open-meteo.com/en/docs) and the [OpenStreetMap](https://www.openstreetmap.org/copyright) map use the selected coordinates. These services require a connection. Daily lows, highs and precipitation probabilities cover the next seven days in local time, regardless of the trip dates.
+
+On the website, choose **Travel journal PDF** on a trip card, then **Save as PDF** in the print dialog. Review the participants, itinerary, booking references, packing list and notes before sharing. Printing also works offline.
+
+### 1.9 · Family schedules, backups and sharing
+
+In **Settings → Family**, select each parent’s working weekdays and enter the first day of a week at home for each child with alternating custody. The cycle repeats seven days at home and seven away, including across year boundaries. Leave the date blank for full-time care. The calendar marks both patterns. Trip and leave forms warn about dates outside a participating child’s home weeks. A school break day needs coverage when a schoolchild is at home and every parent works without leave.
+
+Open **Export → Backups and sharing**. Create a snapshot immediately or enable backups before changes, at most once per 24 hours. Five snapshots fit in the rotating history, subject to browser storage limits. Restore a snapshot to replace the current planner. Undo is available in the same session. Clearing site data deletes these copies too. **Share full planner** uses the device share sheet when supported and otherwise downloads JSON. The recipient imports a separate copy. The file includes private details, including custody dates and booking references. It excludes the backup history.
+
+### 2.0 · International settings and customization
+
+Switch languages with **FR**, **EN** or **ES**. In Settings, enter a country or region outside France to start a separate manual calendar. Use **Manage dates** to enter public holidays and school breaks for each year. Clear the place name to return to the French calendar and choose Internet mode for automatic French updates. Reminders still use Paris dates.
+
+Choose a banner title, accent, display size, visible sections, theme, first weekday and date format. Calendar layer visibility is remembered locally. Choose EUR, USD, CAD, GBP, CHF, MAD, TND, JPY or AUD for the whole plan. Changing currency relabels existing amounts without exchange-rate conversion.
 
 ## Installation
 
 | Platform | How to get started |
 | --- | --- |
 | Desktop or mobile browser | Open [Escale](https://escale.alaeddinenajjar.com/) and let the first online load finish so the browser can cache the app for offline use. |
-| Android 7 or later | Download the [Android test APK](https://github.com/alain-cloud/escale-vacances/releases/download/v1.6.0/Escale-Android.apk), open it and follow the Android installation prompts. This build uses a debug signature. If you grant temporary installation permission to your browser or file manager, revoke it afterward. |
+| Android 7 or later | Download the [Android test APK](https://github.com/alain-cloud/escale-vacances/releases/download/v2.0.0/Escale-Android.apk), open it and follow the Android installation prompts. This build uses a debug signature. If you grant temporary installation permission to your browser or file manager, revoke it afterward. |
 | iPhone or iPad | Open [Escale in Safari](https://escale.alaeddinenajjar.com/), tap **Share → Add to Home Screen**, enable **Open as Web App** if offered, then tap **Add**. Launch the home-screen app once while online. |
-| iOS Simulator on an Apple Silicon Mac | Download the [arm64 simulator ZIP](https://github.com/alain-cloud/escale-vacances/releases/download/v1.6.0/Escale-iOS-Simulator-arm64.zip), unzip it, start an iPhone simulator in Xcode 26 or later and drag `App.app` onto the simulator. |
+| iOS Simulator on an Apple Silicon Mac | Download the [arm64 simulator ZIP](https://github.com/alain-cloud/escale-vacances/releases/download/v2.0.0/Escale-iOS-Simulator-arm64.zip), unzip it, start an iPhone simulator in Xcode 26 or later and drag `App.app` onto the simulator. |
 
 **Physical iPhones and iPads** can use the home-screen web app. The ZIP runs only in the simulator. A native device release requires Apple signing and a distribution channel such as TestFlight or the App Store.
 
@@ -65,7 +85,7 @@ On desktop, drag a highlighted leave day to its new date. On a touchscreen, enab
 
 Review the new dates and conflict warnings, then **Save** or **Cancel**. Itinerary stops and booking dates move by the same number of days. Payment deadlines stay fixed. Escale only updates your planner. Confirm any real booking changes with the provider and update calendar copies separately.
 
-Use **Undo** to reverse the saved move. To create a new range on desktop starting on an occupied date, hold **Shift** while dragging with move mode off. To change dates without dragging, edit the entry in **Family agenda** and review the dates of each travel item. The v1.6 controls are available on the static website, in the home-screen web app and in both native builds.
+Use **Undo** to reverse the saved move. To create a new range on desktop starting on an occupied date, hold **Shift** while dragging with move mode off. To change dates without dragging, edit the entry in **Family agenda** and review the dates of each travel item. These controls are available on the static website, in the home-screen web app and in both native builds.
 
 ## Google Calendar and Outlook
 
@@ -139,7 +159,7 @@ The heatmap asks how much shared time off one additional leave date would create
 - Grey marks dates already free. Pink marks blackouts. Stripes indicate insufficient allowance or no parent.
 - Each date is evaluated independently, including past dates for comparison. The map does not book leave or apply the annual planner’s optional budget and reserve targets.
 
-The comparison runs in the browser and works with cached or bundled data offline. The downloadable v1.6.0 apps retain their existing feature set.
+The comparison runs in the browser and works with cached or bundled data offline. Both v2.0.0 apps include year comparison and the heatmap.
 
 ## Dashboard
 
@@ -182,7 +202,7 @@ The comparison shows additional break days, cost, leave used and remaining balan
 
 ## How leave is counted
 
-Escale counts Monday through Friday, excluding public holidays in the selected region. School breaks alone do not reduce the number of working days. Each person’s balance counts distinct dates within the active calendar year.
+Escale counts each parent’s selected working weekdays (Monday through Friday by default), excluding public holidays in the selected region. School breaks alone do not reduce the number of working days. Each person’s balance counts distinct dates within the active calendar year.
 
 | Entry | Effect on a participating parent’s balance |
 | --- | --- |
@@ -261,7 +281,7 @@ Start with an exported file to preserve optional settings. The [validator](js/mo
 | `version` | String `"1.0"` |
 | `year` | Integer from 1900 through 2199. Coverage varies by year. |
 | `zone` | `A`, `B`, `C`, `Corse` or `DROM`. The optional `territory` identifies the overseas area. |
-| `family` | Members with an ID, name, role (`parent` or `child`) and hex color such as `#347268`. Optional fields include `cp`, `rtt` and `schooled`. |
+| `family` | Members with an ID, name, role (`parent` or `child`) and hex color such as `#347268`. Optional fields include `cp`, `rtt`, `schooled`, `workdays` (1–5) and `custody` (anchor date). |
 | `holidays` | Public holidays with a name and date |
 | `schoolHolidays` | Named periods with start and end dates |
 | `vacations` | Entries with an ID, title, start, end, type and a nonempty `members` list of distinct family IDs |
@@ -304,7 +324,7 @@ The test command runs planner regression tests and checks that the service worke
 | [index.html](index.html), [CSS](css/styles.css), [assets](assets/) | Layout, themes, print styles, logo and icons |
 | [App](js/app.js), [UI helpers](js/ui.js), [components](js/components/) | State, history, navigation, forms and calendar rendering |
 | [Modules](js/modules/) | Dates, calendar providers, optimization, validation, exports and native integration |
-| [Translations](js/i18n/) | French and English dictionaries. Update both when adding interface text. |
+| [Translations](js/i18n/) | French, English and Spanish dictionaries. Update all three when adding interface text. |
 | [Data](data/) | Bundled calendars and fallback data |
 | [Manifest](manifest.webmanifest), [service worker](service-worker.js) | Installation and offline cache |
 | [Tests](js/tests.js), [scripts](scripts/) | Regression checks, offline checks and mobile preparation |

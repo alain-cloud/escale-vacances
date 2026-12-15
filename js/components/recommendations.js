@@ -1,5 +1,5 @@
 import {leaveDates} from '../modules/optimizer.js';
-import {button,e,h,icon,range} from '../ui.js?v=17';
+import {button,e,h,icon,range} from '../ui.js?v=19';
 /** Render ranked bridge windows. */
 export function recommendations(state, options, expanded) {
   return `<section class="panel bridge" id="ponts"><div class="panel-heading"><span class="panel-icon mint">${icon('sparkle')}</span><div><h2>${h('bridges')}</h2><p>${h('bridgesHelp')}</p></div></div>

@@ -268,7 +268,7 @@
   "planned": "Planned",
   "actual": "Actual total (€)",
   "due": "Payment due",
-  "selectMonth": "Select a month · Green for planned, orange for actual",
+  "selectMonth": "Select a month · Blue for planned, orange for actual",
   "forecastHelp": "Uses actual totals where entered, otherwise planned costs. Costs count in the start month.",
   "upcoming": "Bookings and payments",
   "coverageHelp": "Known school break weekdays without a parent on leave. Requested leave counts. Check dates before arranging care.",

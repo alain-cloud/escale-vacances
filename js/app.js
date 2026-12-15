@@ -5,18 +5,18 @@ import {fetchHolidays,holidays} from './modules/holidays.js';
 import {fetchSchool} from './modules/school.js';
 import {optimize} from './modules/optimizer.js';
 import {download,load,readCache,save,toCSV,toICS,validate,writeCache} from './modules/storage.js';
-import {calendar, dayIndex,layers} from './components/calendar.js?v=10';
-import {balances,recommendations} from './components/recommendations.js?v=10';
-import {timeline} from './components/timeline.js?v=10';
-import {collections,eventForm,preview,readEvent} from './components/eventForm.js?v=10';
-import {memberForm,readSettings,settings,zoneName} from './components/settings.js?v=10';
-import {button,e,format,h,icon,locale,officialName,range,t,uid} from './ui.js?v=10';
+import {calendar, dayIndex,layers} from './components/calendar.js?v=12';
+import {balances,recommendations} from './components/recommendations.js?v=12';
+import {timeline} from './components/timeline.js?v=12';
+import {collections,eventForm,preview,readEvent} from './components/eventForm.js?v=12';
+import {memberForm,readSettings,settings,zoneName} from './components/settings.js?v=12';
+import {button,e,format,h,icon,locale,officialName,range,t,uid} from './ui.js?v=12';
 
 import {scenarios} from './modules/annual.js';
-import {dashboard,comparisons} from './components/dashboard.js?v=10';
+import {dashboard,comparisons} from './components/dashboard.js?v=12';
 let plans, planState;
-import {travelBoard,travelRow} from './components/travel.js?v=10';
-import {calendarDialog,reminderCenter} from './components/integrations.js?v=10';
+import {travelBoard,travelRow} from './components/travel.js?v=12';
+import {calendarDialog,reminderCenter} from './components/integrations.js?v=12';
 const $ = selector => document.querySelector(selector);
 const dialog = $('#dialog');
 const bus = new EventTarget();
@@ -582,7 +582,7 @@ async function boot() {
   if (!state) {
     state={version:'1.0',year:2027,zone:'C',mode:'internet',theme:'light',region:'metropole',territory:'guadeloupe',weekStart:1,dateFormat:'short',
       family:[
-        {id:'p1',name:t('parent1'),role:'parent',color:'#188067',cp:25,rtt:10},{id:'p2',name:t('parent2'),role:'parent',color:'#7457ae',cp:25,rtt:10},
+        {id:'p1',name:t('parent1'),role:'parent',color:'#205fc6',cp:25,rtt:10},{id:'p2',name:t('parent2'),role:'parent',color:'#7457ae',cp:25,rtt:10},
         {id:'c1',name:t('child1'),role:'child',color:'#ca7049',schooled:true},{id:'c2',name:t('child2'),role:'child',color:'#347eac',schooled:true}
       ],vacations:[],events:localData.events??[],exclusions:localData.exclusions??[]};
     Object.assign(state,baseline(state));

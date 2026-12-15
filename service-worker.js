@@ -1,14 +1,14 @@
-const CACHE = 'escale-shell-v11';
+const CACHE = 'escale-shell-v12';
 const scope = self.registration.scope;
 const index = new URL('index.html',scope).href;
 const shell = [
-  'index.html','manifest.webmanifest','css/styles.css?v=10',
+  'index.html','manifest.webmanifest','css/styles.css?v=12',
   'assets/escale.svg','assets/corsican-coast.webp',
   ...[180,192,512].map(size=>'assets/escale-icon-'+size+'.png'),
-  'js/app.js?v=11','js/ui.js?v=10','js/components/eventForm.js',
-  ...['integrations','travel','dashboard','calendar','eventForm','recommendations','settings','timeline'].map(name=>'js/components/'+name+'.js?v=10'),
+  'js/app.js?v=12','js/ui.js?v=12','js/components/eventForm.js',
+  ...['integrations','travel','dashboard','calendar','eventForm','recommendations','settings','timeline'].map(name=>'js/components/'+name+'.js?v=12'),
   ...['integrations','annual','dates','holidays','mobile','optimizer','religious','school','storage'].map(name=>'js/modules/'+name+'.js'),
-  ...['fr','en'].map(lang=>'js/i18n/'+lang+'.json?v=10'),
+  ...['fr','en'].map(lang=>'js/i18n/'+lang+'.json?v=12'),
   ...['evenements','exclusions','ferie-france','vacances-regionales','vacations-zone-c'].map(name=>'data/'+name+'.json')
 ].map(path=>new URL(path,scope).href);
 const assets = new Set(shell);

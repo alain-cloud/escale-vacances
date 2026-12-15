@@ -96,7 +96,7 @@ Open **Dashboard** above the calendar. The dashboard follows the year selected i
 | --- | --- |
 | Next break | Days until the next annual leave, RTT or trip in this year. A break already underway appears as in progress. |
 | Leave balances | Annual leave and RTT left for each parent after existing requests and approved leave. |
-| Monthly spending | Green bars show planned costs and orange bars show actual totals. Compare this year with the previous year using entries saved on this device. |
+| Monthly spending | Blue bars show planned costs and orange bars show actual totals. Compare this year with the previous year using entries saved on this device. |
 | Forecast | Each entry uses the actual total if supplied, including zero. Otherwise it uses the sum of transport, lodging and activities. Costs belong to the start month, even across New Year. Event budgets are separate. |
 | Bookings and payments | Select an upcoming entry or payment deadline to edit it. These dates are entered manually and stay in the app. |
 | School break coverage | Share of known school break working days with at least one parent on leave. Expand the uncovered count for exact date ranges. Weekends, public holidays and remote work do not count as leave. |

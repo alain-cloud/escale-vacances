@@ -228,7 +228,7 @@
   "planned": "Prévu",
   "actual": "Total réel (€)",
   "due": "Échéance de paiement",
-  "selectMonth": "Choisissez un mois · Prévu en vert, réel en orange",
+  "selectMonth": "Choisissez un mois · Prévu en bleu, réel en orange",
   "forecastHelp": "Le total réel remplace le prévisionnel lorsqu’il est renseigné. Les coûts sont imputés au mois de départ.",
   "upcoming": "Réservations et paiements",
   "coverageHelp": "Jours ouvrés de vacances scolaires sans parent en congé. Les demandes en attente comptent. Vérifiez les dates avant d’organiser la garde.",

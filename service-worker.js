@@ -1,14 +1,14 @@
-const CACHE = 'escale-shell-v15';
+const CACHE = 'escale-shell-v16';
 const scope = self.registration.scope;
 const index = new URL('index.html',scope).href;
 const shell = [
-  'index.html','manifest.webmanifest','css/styles.css?v=14',
+  'index.html','manifest.webmanifest','css/styles.css?v=16',
   'assets/escale.svg?v=14','assets/riviera.webp',
   ...[180,192,512].map(size=>'assets/escale-icon-'+size+'.png'),
-  'js/app.js?v=15','js/ui.js?v=13','js/components/eventForm.js',
-  ...['explore','integrations','travel','dashboard','calendar','eventForm','recommendations','settings','timeline'].map(name=>'js/components/'+name+'.js?v=13'),
-  ...['explore','integrations','annual','dates','holidays','mobile','optimizer','religious','school','storage'].map(name=>'js/modules/'+name+'.js'),
-  ...['fr','en'].map(lang=>'js/i18n/'+lang+'.json?v=13'),
+  'js/app.js?v=16','js/ui.js?v=16','js/components/eventForm.js',
+  ...['insights','explore','integrations','travel','dashboard','calendar','eventForm','recommendations','settings','timeline'].map(name=>'js/components/'+name+'.js?v=16'),
+  ...['insights','explore','integrations','annual','dates','holidays','mobile','optimizer','religious','school','storage'].map(name=>'js/modules/'+name+'.js'),
+  ...['fr','en'].map(lang=>'js/i18n/'+lang+'.json?v=16'),
   ...['evenements','exclusions','ferie-france','vacances-regionales','vacations-zone-c'].map(name=>'data/'+name+'.json')
 ].map(path=>new URL(path,scope).href);
 const assets = new Set(shell);

@@ -1,3 +1,4 @@
+import {comparison} from './components/insights.js?v=16';
 import {native,shareFile} from './modules/mobile.js';
 import {religiousDates,fetchJewishDates,traditions} from './modules/religious.js';
 import {add,bounds,overlaps,today,valid,weekday} from './modules/dates.js';
@@ -5,23 +6,24 @@ import {fetchHolidays,holidays} from './modules/holidays.js';
 import {fetchSchool} from './modules/school.js';
 import {optimize} from './modules/optimizer.js';
 import {download,load,readCache,save,toCSV,toICS,validate,writeCache} from './modules/storage.js';
-import {calendar, dayIndex,layers} from './components/calendar.js?v=13';
-import {balances,recommendations} from './components/recommendations.js?v=13';
-import {timeline} from './components/timeline.js?v=13';
-import {collections,eventForm,preview,readEvent} from './components/eventForm.js?v=13';
-import {memberForm,readSettings,settings,zoneName} from './components/settings.js?v=13';
-import {button,e,format,h,icon,locale,officialName,range,t,uid} from './ui.js?v=13';
+import {calendar, dayIndex,layers} from './components/calendar.js?v=16';
+import {balances,recommendations} from './components/recommendations.js?v=16';
+import {timeline} from './components/timeline.js?v=16';
+import {collections,eventForm,preview,readEvent} from './components/eventForm.js?v=16';
+import {memberForm,readSettings,settings,zoneName} from './components/settings.js?v=16';
+import {button,e,format,h,icon,locale,officialName,range,t,uid} from './ui.js?v=16';
 
 import {scenarios} from './modules/annual.js';
-import {dashboard,comparisons} from './components/dashboard.js?v=13';
+import {dashboard,comparisons} from './components/dashboard.js?v=16';
 let plans, planState;
-import {travelBoard,travelRow} from './components/travel.js?v=13';
-import {calendarDialog,reminderCenter} from './components/integrations.js?v=13';
-import {mobileNav,searchDialog} from './components/explore.js?v=13';
+import {travelBoard,travelRow} from './components/travel.js?v=16';
+import {calendarDialog,reminderCenter} from './components/integrations.js?v=16';
+import {mobileNav,searchDialog} from './components/explore.js?v=16';
 import {reschedule} from './modules/explore.js';
 let searchable;
 const $ = selector => document.querySelector(selector);
 const dialog = $('#dialog');
+const renderComparison=comparison($('#compare'),comparisonYear);
 const bus = new EventTarget();
 const ui = {religious:new Map(),view:'year',month:0,layers:new Set(layers),expanded:false,loading:false};
 const past = [], future = [];
@@ -124,7 +126,7 @@ function render() {
   options = optimize(calendarState);
   index = dayIndex(calendarState);
   const zone = zoneName(state.zone,state.territory);
-  $('#header').innerHTML = `<div class="topbar"><a class="brand" href="#main"><img class="brand-icon" src="./assets/escale.svg?v=14" width="43" height="43" alt=""><span>Escale<small>${h('brandSubtitle')} · v1.6</small></span></a>
+  $('#header').innerHTML = `<div class="topbar"><a class="brand" href="#main"><img class="brand-icon" src="./assets/escale.svg?v=14" width="43" height="43" alt=""><span>Escale<small>${h('brandSubtitle')} · v1.7</small></span></a>
   <nav aria-label="${h('navigation')}"><a href="#planning" class="nav-current">${icon('calendar')}${h('calendar')}</a><a href="#overview" id="overview-link">${icon('compass')}${h('dashboard')}</a><a href="#ponts">${icon('sparkle')}${h('navBridges')}</a><a href="#travel">${h('travel')}</a><a href="#agenda">${icon('list')}${h('agenda')}</a>${native?'':`<a href="#downloads">${icon('download')}${h('downloads')}</a>`}</nav>
   <div class="header-actions">${button('search','search','search','icon-button desktop-search',true)}<div class="language-switch" role="group" aria-label="${h('language')}">${['fr','en'].map(code=>`<button type="button" lang="${code}" data-action="language-${code}" aria-pressed="${code===language}">${code.toUpperCase()}</button>`).join('')}</div><button type="button" data-action="export" class="secondary" aria-label="${h('export')}" title="${h('export')}">${icon('download')}${h('export')}</button>${button('settings','settings','settings','icon-button',true)}</div></div>`;
   const mobile=$('#mobile-nav');
@@ -153,6 +155,7 @@ function render() {
     }
   } else delete overview.dataset.dirty;
   if (planState===state && plans) $('#comparisons').innerHTML=comparisons(plans,state);
+  renderComparison(calendarState);
   $('#planning').innerHTML = calendar(calendarState,ui,index);
   $('#planning').classList.toggle('moving',!!ui.moving);
   $('#planning .section-head').insertAdjacentHTML('afterend',`<div class="move-controls">
@@ -208,23 +211,15 @@ function history(from,to) {
   ui.focus=null;
   bus.dispatchEvent(new Event('change'));
 }
-async function refresh(force=false,track=false) {
-  sync?.abort();
-  if (state.mode!=='internet') {ui.loading=false;return;}
-  const controller = new AbortController();
-  sync=controller;
+async function calendarData(state,signal,force=false){
   const {year,zone,territory,region} = state;
   const holidayRegion = zone==='DROM' ? territory ?? 'guadeloupe' : region ?? 'metropole';
   const fallback = baseline(state);
-  ui.loading=true;
-  render();
-  const timeout = setTimeout(()=>controller.abort('timeout'),6500);
   const requests = [
-    ['holidays','holidays:'+year+':'+holidayRegion,()=>fetchHolidays(year,holidayRegion,controller.signal)],
-    ['schoolHolidays','school-civil-v2:'+year+':'+zone+':'+(territory ?? ''),()=>fetchSchool(year,zone,territory ?? 'guadeloupe',controller.signal)]
+    ['holidays','holidays:'+year+':'+holidayRegion,()=>fetchHolidays(year,holidayRegion,signal)],
+    ['schoolHolidays','school-civil-v2:'+year+':'+zone+':'+(territory ?? ''),()=>fetchSchool(year,zone,territory ?? 'guadeloupe',signal)]
   ];
-  try {
-    const results = await Promise.all(requests.map(async ([section,key,fetcher])=>{
+  return Promise.all(requests.map(async ([section,key,fetcher])=>{
       if (section==='schoolHolidays' && regionalSchool({year,zone,territory})) return [section,fallback[section],'local',0];
       const cache = readCache(key);
       if (!force && cache?.rows && Date.now()-cache.timestamp < 86400000) return [section,cache.rows,'cache',cache.timestamp];
@@ -236,7 +231,47 @@ async function refresh(force=false,track=false) {
       } catch {
         return cache?.rows ? [section,cache.rows,'cache',cache.timestamp] : [section,fallback[section],fallback.sources[section],0];
       }
-    }));
+  }));
+}
+
+async function comparisonYear(current,year,signal){
+  if(current.year===year)return {...current,sources:current.sources??{holidays:current.mode??'file',schoolHolidays:current.mode??'file'}};
+  const plan={...current,year};
+  Object.assign(plan,baseline(plan));
+  plan.schoolPending=regionalSchool(plan)?.pending;
+  if(plan.mode==='internet'){
+    const controller=new AbortController();
+    signal.addEventListener('abort',()=>controller.abort(),{once:true});
+    const timer=setTimeout(()=>controller.abort(),6500);
+    try{
+      for(const [section,rows,origin] of await calendarData(plan,controller.signal)){
+        plan[section]=rows;
+        plan.sources[section]=origin;
+      }
+    }finally{clearTimeout(timer);}
+  }else{
+    for(const section of ['holidays','schoolHolidays']){
+      const saved=plan.calendars?.[section]?.[calendarKey(plan,section)];
+      if(saved){
+        plan[section]=saved;
+        plan.sources[section]=plan.mode??'file';
+        if(section==='schoolHolidays'&&plan.mode==='file')plan.schoolPending=null;
+      }
+    }
+  }
+  return plan;
+}
+
+async function refresh(force=false,track=false) {
+  sync?.abort();
+  if (state.mode!=='internet') {ui.loading=false;return;}
+  const controller = new AbortController();
+  sync=controller;
+  ui.loading=true;
+  render();
+  const timeout = setTimeout(()=>controller.abort('timeout'),6500);
+  try {
+    const results = await calendarData(state,controller.signal,force);
     if (sync!==controller || (controller.signal.aborted && controller.signal.reason!=='timeout') || state.mode!=='internet') return;
     const next = {...state,sources:{},synced:0};
     for (const [section,rows,origin,time] of results) {

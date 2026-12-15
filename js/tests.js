@@ -1,3 +1,4 @@
+import {analyze} from './modules/insights.js';
 import {searchRows,reschedule} from './modules/explore.js';
 import {calendarLinks,dueReminders} from './modules/integrations.js';
 import {summary,scenarios} from './modules/annual.js';
@@ -26,6 +27,36 @@ const rejects = (candidate,section) => {
 export async function tests() {
   const targets={cap:3000,daily:85,priority:true,reserve:3,care:false,summer:true};
   const cases = [
+    ['Thermal calendar includes leap dates and respects year boundaries',()=>{
+      const plan={...state,year:2028,holidays:holidays(2028),schoolHolidays:[]};
+      const r=analyze(plan);
+      equal(r.dates.length,366);equal(r.dates[59].date,'2028-02-29');
+      equal(r.values.coverage,null);
+      check(r.dates.every(d=>!d.possible||d.start>='2028-01-01'&&d.end<='2028-12-31'));
+      equal(r.values.working+r.values.free,366);
+    }],
+    ['One extra date joins Ascension and the weekend unless blocked',()=>{
+      const day=plan=>analyze(plan).dates.find(d=>d.date==='2027-05-07');
+      equal(day(state).score,4);
+      equal(day({...state,exclusions:[{start:'2027-05-08',end:'2027-05-08'}]}).score,2);
+      equal(day({...state,exclusions:[trip]}).blocked,true);
+      equal(day({...state,family:[{...parent,cp:0,rtt:0}]}).possible,false);
+    }],
+    ['Family totals, separate balances and overlapping plans',()=>{
+      const other={...parent,id:'other'};
+      const plan={...state,family:[parent,other],vacations:[trip,{...trip,id:'second',type:'rtt',members:['p'],budget:{}},{...trip,id:'no',status:'rejected',members:['other']}]};
+      const r=analyze(plan);
+      equal(r.parents[0].usedRTT,2);equal(r.parents[0].usedCP,0);
+      equal(r.values.charged,2);equal(r.monthly[4].charged,2);
+      equal(r.values.forecast,50);equal(r.values.coverage,100);
+      equal(r.dates.find(d=>d.date==='2027-05-07').need.length,1);
+      equal(r.monthly.reduce((n,m)=>n+m.opportunities,0),r.values.opportunities);
+    }],
+    ['Incomplete calendars omit annual coverage and mark unknown dates',()=>{
+      const report=analyze({...state,sources:{schoolHolidays:'online'}});
+      equal(report.values.uncovered,null);equal(report.dates.at(-1).school,null);
+      equal(analyze({...state,schoolPending:yearRange}).values.coverage,null);
+    }],
     ['Search combines text, people, amounts, dates and status',()=>{
       const plan={...state,vacations:[{...trip,status:'requested',travel:{destination:'Évian',bookings:[{reference:'R-856'}]}}]};
       const filters={query:'evian R-856',person:'p',min:'50',max:'50',from:trip.end,status:'requested',kind:'trip'};

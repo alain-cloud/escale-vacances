@@ -6,11 +6,11 @@ Escale helps families in France plan a year of time off. Compare public holidays
 
 **[Open Escale](https://escale.alaeddinenajjar.com/)** · [Downloads](https://escale.alaeddinenajjar.com/#downloads) · [Native builds 1.6.0](https://github.com/alain-cloud/escale-vacances/releases/tag/v1.6.0) · [Browser tests](https://escale.alaeddinenajjar.com/tests.html)
 
-**Escale 1.6.0** adds [mobile navigation](#mobile-navigation), [global search and filters](#global-search-and-filters) and [drag-and-drop rescheduling](#move-leave-and-trips). The website and mobile packages store plans locally. There are no accounts or automatic sync. Both native packages are version 1.6.0 (build 5) and include the new sailboat icon, launch artwork and Riviera banner. Export a JSON backup before upgrading.
+**Escale web 1.7.0** adds [year comparison and advanced statistics](#compare-two-years) and an interactive [leave heatmap](#leave-heatmap). The website and mobile packages store plans locally. There are no accounts or automatic sync. Both native packages are version 1.6.0 (build 5) and include the new sailboat icon, launch artwork and Riviera banner. Export a JSON backup before upgrading.
 
 The interface opens in French by default. Choose **EN** to follow the English instructions below. Escale saves your plans on the device you use. Export a JSON backup before changing devices or clearing browser data.
 
-[Installation](#installation) · [Planning](#plan-your-year) · [Search](#global-search-and-filters) · [Rescheduling](#move-leave-and-trips) · [Calendars](#google-calendar-and-outlook) · [Notifications](#browser-reminders) · [Travel](#travel-planning) · [Sharing](#share-a-plan-with-family) · [Dashboard](#dashboard) · [Annual planner](#annual-planner) · [Leave calculations](#how-leave-is-counted) · [Calendar data](#calendar-data) · [Backups](#backups-and-exports) · [Development](#local-development) · [Mobile builds](#mobile-builds) · [Deployment](#github-pages-deployment) · [Troubleshooting](#troubleshooting)
+[Compare years](#compare-two-years) · [Heatmap](#leave-heatmap) · [Installation](#installation) · [Planning](#plan-your-year) · [Search](#global-search-and-filters) · [Rescheduling](#move-leave-and-trips) · [Calendars](#google-calendar-and-outlook) · [Notifications](#browser-reminders) · [Travel](#travel-planning) · [Sharing](#share-a-plan-with-family) · [Dashboard](#dashboard) · [Annual planner](#annual-planner) · [Leave calculations](#how-leave-is-counted) · [Calendar data](#calendar-data) · [Backups](#backups-and-exports) · [Development](#local-development) · [Mobile builds](#mobile-builds) · [Deployment](#github-pages-deployment) · [Troubleshooting](#troubleshooting)
 
 ## Installation
 
@@ -108,6 +108,38 @@ Select **Travel → New trip**. Set the title, dates and participants. Trip entr
 - **Packing checklist** lets you add items and check them off directly on the travel card. Completion counts update with each change. Undo and redo apply to checklist edits.
 
 The travel board shows active trips in the selected year. Rejected entries remain in Family agenda. Travel data is included in JSON backups. ICS and CSV retain their existing calendar and leave formats.
+
+## Compare two years
+
+Open [Compare two years](https://escale.alaeddinenajjar.com/#compare) just below the dashboard on the website. Select two different calendar years from 1900 to 2199 and press **Compare**. The first column defaults to the preceding year and the second to the active year, except at the lower boundary. Comparing dates does not change the active year, leave records or allowances.
+
+The table reports **B − A**. Positive values mean the second year has more of the indicated quantity. Coverage changes use percentage points. A dash indicates missing data, an unset budget or an undefined ratio.
+
+| Measure | Calculation |
+| --- | --- |
+| Working days and weekday public holidays | Monday through Friday, with each public holiday date counted once in its own year |
+| Leave days across parents | Sum of distinct charged working days per parent. Two parents on leave on the same day contribute two days. The final rows separate annual leave and RTT for each parent. |
+| Shared days off and longest shared break | Count and longest consecutive run of weekends, public holidays and dates when all parents are on leave. Blackouts interrupt the run. |
+| Dates giving 3+ days off | Number of individual leave dates that would yield at least three consecutive days off. These alternatives can overlap. |
+| School break coverage | Share of school break working days covered by at least one parent. Missing or pending calendars suppress the annual totals and percentage. |
+| Leave efficiency | Parent break calendar dates divided by distinct charged household dates, using the dashboard calculation |
+| Trips and costs | Trips beginning in the year, planned and recorded actual amounts, forecast and remaining annual budget. Costs are assigned to the start month. |
+
+Select the monthly chart metric to compare the two series for leave usage, forecast spending, shared days off or dates giving at least three days off. Both years use the current family, region and school zone. Requested and approved leave count. Rejected requests do not. Past years reflect the records saved on this device and current settings, including any later changes to allowances.
+
+Each year displays its calendar sources. Internet mode uses the same official sources, local cache and offline fallbacks as the planner. Manual and file modes use the saved calendar for the matching year and area when available, then bundled or computed dates. A missing school calendar does not stop public holiday calculations. Check manually entered calendars for completeness.
+
+## Leave heatmap
+
+Use the year buttons above the twelve months to switch between the two reports. Select a date or move with the arrow keys to see the continuous break, participants who still need leave and school break status. The shortcut buttons jump to up to four of the longest options, with earlier dates first for ties.
+
+The heatmap asks how much shared time off one additional leave date would create. Each parent who still works that day needs one available annual leave or RTT day. The calculation joins adjacent shared days off, stops at blackouts and stays inside the selected year. For example, with Thursday 6 May 2027 off for Ascension, taking Friday 7 May connects the holiday and weekend into a four-day break.
+
+- Blue shades represent 1–2, 3, 4 or 5+ consecutive days, from light to dark.
+- Grey marks dates already free. Pink marks blackouts. Stripes indicate insufficient allowance or no parent.
+- Each date is evaluated independently, including past dates for comparison. The map does not book leave or apply the annual planner’s optional budget and reserve targets.
+
+The comparison runs in the browser and works with cached or bundled data offline. The downloadable v1.6.0 apps retain their existing feature set.
 
 ## Dashboard
 

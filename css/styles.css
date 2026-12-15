@@ -445,3 +445,68 @@ fieldset legend {font-weight:700}
   .brand small {display:none}
   #mobile-nav :is(a,button) {font-size:9px}
 }
+
+/* Annual comparison and one-day leave opportunities */
+#compare {margin:0 0 18px;padding:0 20px;scroll-margin-top:12px;font-variant-numeric:tabular-nums}
+#compare summary,.heat-title,.chart-key,.heat-key,.year-pair {display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+#compare summary {cursor:pointer;color:var(--soft-ink);font-weight:700;font-size:14px;padding:14px 0;justify-content:space-between}
+#compare summary svg {margin-right:5px}
+.year-pair {align-items:end;border-top:1px solid var(--line);padding-top:14px}
+.year-pair input {max-width:124px}
+.year-pair [role=alert] {color:var(--blocked-ink);font-size:13px}
+.analysis-body {padding:10px 0 20px}
+.analysis-body p,#heat-note {font-size:13px;color:var(--muted);line-height:1.55}
+.source-pair,.compare-panels {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:16px;margin-bottom:14px}
+.source-pair p {padding:10px 14px;background:var(--soft);border-radius:10px;color:var(--soft-ink)}
+.compare-panels {grid-template-columns:minmax(0,1.35fr) minmax(0,1fr)}
+.compare-panels section {border:1px solid var(--line);border-radius:14px;padding:16px;min-width:0}
+.compare-scroll {overflow:auto}
+#compare table {width:100%;font-size:13px;border-collapse:collapse;text-align:right}
+#compare th,#compare td {border-bottom:1px solid var(--line);padding:6px;white-space:nowrap}
+#compare th:first-child {text-align:left;white-space:normal;overflow-wrap:anywhere}
+#compare tbody th {font-weight:500}
+#compare td:last-child {color:var(--soft-ink);font-weight:700}
+#compare thead {color:var(--muted)}
+#compare h3 {font-size:19px;margin:0 0 10px}
+.chart-key {margin:14px 0}
+.series-0 {--series:#df883b}
+.series-1 {--series:#3886ec}
+.chart-key span {font-weight:700;font-size:13px}
+.chart-key span:before {display:inline-block;content:'';background:var(--series);width:10px;height:10px;border-radius:3px;margin-right:6px}
+.pair-month {display:grid;grid-template-columns:44px 1fr;align-items:center;font-size:12px;gap:6px;padding:4px 0}
+.pair-month>div {display:grid;gap:3px}
+.pair-month>div>div {display:grid;grid-template-columns:1fr minmax(72px,auto);align-items:center;gap:6px;line-height:1.2;text-align:right}
+.pair-month i {height:8px;border-radius:3px;background:var(--series)}
+.heat-title {justify-content:space-between;margin-top:22px;border-top:1px solid var(--line);padding:18px 0 8px}
+.heat-key {margin:14px 0;font-size:12px}
+.heat-key i {display:inline-block;vertical-align:middle;width:14px;height:14px;margin-right:5px;border-radius:4px;border:1px solid var(--line)}
+#heat-note {background:var(--soft);color:var(--soft-ink);padding:12px;border-radius:10px;position:sticky;top:6px;z-index:2;box-shadow:var(--shadow);overflow-wrap:anywhere}
+.heat-months {display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,235px),1fr));gap:14px;margin-top:14px}
+.heat-months article {border:1px solid var(--line);padding:10px;border-radius:12px}
+.heat-months h4 {text-transform:capitalize;margin:0 0 8px;text-align:center}
+.heat-grid {display:grid;grid-template-columns:repeat(7,1fr);gap:3px;text-align:center}
+.heat-grid small {font-size:11px;color:var(--muted)}
+.heat-grid button {height:28px;border-radius:5px;font-size:12px;font-weight:650;padding:0}
+.heat-grid button[aria-pressed=true] {outline:2px solid var(--ink);outline-offset:1px}
+.lowGain {background:#e2f1ff;color:#113e6b}
+.goodGain {background:#8ac8ff;color:#092c59}
+.greatGain {background:#246ac4;color:white}
+.topGain {background:#0b3683;color:white}
+.alreadyFree {background:var(--weekend);color:var(--muted)}
+.closedDay {background:var(--blocked);color:var(--blocked-ink);text-decoration:line-through}
+.noLeave {background:repeating-linear-gradient(45deg,var(--bg) 0 3px,var(--line) 3px 5px);color:var(--ink)}
+@media(max-width:940px){.compare-panels {grid-template-columns:minmax(0,1fr)}}
+@media(max-width:620px){
+  #compare {padding:0 12px}
+  #compare summary {gap:4px;font-size:13px}
+  .source-pair {grid-template-columns:1fr;gap:6px}
+  .year-pair {gap:8px}
+  .year-pair label {min-width:0;flex:1}
+  .year-pair input {padding:6px;width:100%}
+  .compare-panels section {padding:10px}
+  #compare th,#compare td {font-size:11px;padding:6px 3px}
+  .heat-grid button {height:34px}
+}
+@media print {#compare {display:none}}
+.top-dates {display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0;font-size:13px}
+.top-dates button {color:var(--soft-ink);background:var(--soft);font-size:12px}

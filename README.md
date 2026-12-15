@@ -358,7 +358,9 @@ The live site publishes static files from the root of `main`. In **Settings → 
 
 The production [CNAME](CNAME) is `escale.alaeddinenajjar.com`. In Cloudflare, the `escale` CNAME points to `alain-cloud.github.io` in DNS-only mode. Enable **Enforce HTTPS** after GitHub validates DNS and issues the certificate. For a fork, replace or remove the production CNAME before enabling Pages.
 
-When changing cached assets, update versioned URLs in the site and [service worker](service-worker.js), then increment the cache version. Run the tests, push the changes and check the Pages deployment in Actions. Verify HTTPS, calendar rendering, language switching, offline reload and downloads on the public domain.
+The browser checks for updates on registration, when returning to the tab, on reconnection and every five minutes while visible. The [service worker](service-worker.js) activates after caching the complete release and checking its HTML entry point. Open tabs reload automatically once edits are finished. A failed download leaves the previous offline release usable.
+
+For every site release, increment `VERSION` in the worker and set the matching `js/app.js?v=` number in `index.html`. Keep other versioned asset URLs in sync with their imports. Run the tests, push the changes and check the Pages deployment in Actions. Verify HTTPS, calendar rendering, language switching, offline reload and downloads on the public domain.
 
 ## Troubleshooting
 
@@ -368,5 +370,5 @@ When changing cached assets, update versioned URLs in the site and [service work
 | A plan appears empty after a move | Open the original browser, address or app. Export its JSON and import it at the destination. |
 | No long weekends appear | Check that at least one parent exists. Review remaining allowances, blackouts, school coverage and weekday public holidays. |
 | School dates look incomplete | Confirm year, zone, territory and data mode. Refresh online data and check the pending dates in the regional snapshot. |
-| The site still shows an older version | Reconnect, close other Escale tabs and reopen the site. Back up your planner before clearing any site data. |
+| The site still shows an older version | Reconnect, finish any edits and return to the tab. Tabs opened before automatic updates were introduced may need to be reopened once. Keep site data to preserve your planner. |
 | The ZIP will not install on an iPhone | Use the Safari home-screen installation above. The archive targets Apple Silicon simulators. |

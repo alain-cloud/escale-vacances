@@ -119,6 +119,7 @@ export function comparison(root,loadYear){
       const next=[Number(form.year0.value),Number(form.year1.value)];
       form.querySelector('span').textContent=next[0]===next[1]?t('differentYears'):'';
       if(next[0]===next[1])return;
+      for(const input of form.querySelectorAll("input"))input.defaultValue=input.value;
       years=next;selected=null;show(state);
     };
     const details=root.querySelector('details');

@@ -28,6 +28,7 @@ const bus = new EventTarget();
 const ui = {religious:new Map(),view:'year',month:0,layers:new Set(layers),expanded:false,loading:false};
 const past = [], future = [];
 let language='fr', languageRequest=0;
+let saveFailed=false;
 let state, localData, options, index, active, sync, toastTimer, drag;
 const notice = message => {
   $('#toast').textContent = message;
@@ -190,7 +191,7 @@ function render() {
   if (focusKey && !dialog.open && !focus.isConnected) $(focusKey)?.focus({preventScroll:true});
 }
 bus.addEventListener('change',()=>{
-  try { save(state); } catch {notice(t('saveFailed'));}
+  try { save(state); saveFailed=false; } catch {saveFailed=true;notice(t('saveFailed'));}
   render();
 });
 function commit(next) {
@@ -652,9 +653,42 @@ document.addEventListener('keydown',event=>{
 });
 dialog.addEventListener('close',()=>{active=null;});
 
+async function watchUpdates() {
+  const workers=navigator.serviceWorker;
+  const version=Number(new URL(import.meta.url).searchParams.get('v'));
+  let pending=false;
+  function reloadWhenReady(){
+    const editingYear=Array.from(document.querySelectorAll('#compare input')).some(input=>input.value!==input.defaultValue);
+    if(dialog.open || drag || ui.anchor || saveFailed || $('#overview').dataset.dirty || editingYear){
+      setTimeout(reloadWhenReady,1500);
+      return;
+    }
+    location.reload();
+  }
+  function askVersion(){workers.controller?.postMessage('escale-version');}
+  workers.addEventListener('message',event=>{
+    if(!pending && event.source===workers.controller && event.data?.type==='escale-version' && event.data.version>version){
+      pending=true;
+      reloadWhenReady();
+    }
+  });
+  workers.addEventListener('controllerchange',askVersion);
+  const registration=await workers.register('./service-worker.js',{updateViaCache:'none'});
+  askVersion();
+  function check(){
+    if(document.hidden)return;
+    askVersion();
+    if(navigator.onLine && !registration.installing) registration.update().catch(()=>{});
+  }
+  window.addEventListener('online',check);
+  window.addEventListener('pageshow',event=>{if(event.persisted)check();});
+  document.addEventListener('visibilitychange',check);
+  setInterval(check,5*60*1000);
+}
+
 async function boot() {
   document.documentElement.classList.toggle('native-app',native);
-  if (!native && 'serviceWorker' in navigator) navigator.serviceWorker.register('./service-worker.js').catch(()=>{});
+  if (!native && 'serviceWorker' in navigator) watchUpdates().catch(()=>{});
   try {await changeLanguage(preference('language')==='en'?'en':'fr');}
   catch {await changeLanguage('fr');}
   const religious=preference('religious')?.split(',') ?? [];

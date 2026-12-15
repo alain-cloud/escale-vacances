@@ -1,6 +1,6 @@
 import {bounds,overlaps} from '../modules/dates.js';
 import {conflicts,occurrences} from '../modules/optimizer.js';
-import {button,e,h,icon,money,range} from '../ui.js?v=16';
+import {button,e,h,icon,money,range} from '../ui.js?v=17';
 /** Render the annual family agenda, budgets and conflict messages. */
 export function timeline(state) {
   const year = bounds(state.year);

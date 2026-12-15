@@ -510,3 +510,8 @@ fieldset legend {font-weight:700}
 @media print {#compare {display:none}}
 .top-dates {display:flex;flex-wrap:wrap;gap:8px;align-items:center;margin:14px 0;font-size:13px}
 .top-dates button {color:var(--soft-ink);background:var(--soft);font-size:12px}
+
+.privacy-note {display:flex;align-items:center;justify-content:center;gap:8px;margin:-4px 0 16px;color:var(--muted);font-size:13px;line-height:1.5}
+.privacy-note svg {color:var(--accent);width:16px;height:16px}
+@media(max-width:650px){.privacy-note {align-items:flex-start;font-size:12px}.privacy-note svg {margin-top:1px}}
+@media print {.privacy-note {display:none}}

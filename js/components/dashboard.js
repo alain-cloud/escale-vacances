@@ -1,6 +1,6 @@
 import {summary,activeLeave} from '../modules/annual.js';
 import {today,add} from '../modules/dates.js';
-import {e,h,money,format,range,icon} from '../ui.js?v=16';
+import {e,h,money,format,range,icon} from '../ui.js?v=17';
 
 const number=(key,value,step='0.01')=>`<label><span>${h(key)}</span><input type="number" min="0" name="${key}" step="${step}" value="${e(value)}"></label>`;
 const dateList=(dates,state)=>{

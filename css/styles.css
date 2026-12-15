@@ -232,23 +232,27 @@ fieldset legend {font-weight:700}
   isolation:isolate;
   overflow:hidden;
   margin:clamp(16px,2.4vw,32px) 0 20px;
-  min-height:clamp(245px,23vw,320px);
-  padding:clamp(22px,4vw,50px);
+  min-height:clamp(294px,23vw,345px);
+  padding:clamp(24px,2.4vw,36px) clamp(24px,4vw,56px);
   border-radius:24px;
-  color:#fff9e9;
-  background:#0b2f62;
-  align-items:flex-end;
-  box-shadow:0 12px 30px #0b2f6220;
+  color:white;
+  background:#0757b9;
+  align-items:flex-start;
+  justify-content:center;
+  flex-direction:column;
+  flex-wrap:nowrap;
+  box-shadow:0 12px 30px #095fc51f;
 }
 #intro::before,#intro::after {position:absolute;inset:0;content:"";z-index:-1;pointer-events:none}
-#intro::before {background:url(../assets/corsican-coast.webp) right 53% / auto 155% no-repeat}
-#intro::after {background:linear-gradient(90deg,#092d60 0%,#092d60f5 20%,#092d60a8 50%,#092d6014 85%),linear-gradient(0deg,#092d60ab,transparent 55%)}
-#intro h1 {font-size:clamp(49px,7vw,98px);margin:7px 0 10px;letter-spacing:-.065em}
-#intro .intro-main p {color:#f5f2df;max-width:39ch;font-size:clamp(13px,1.3vw,16px)}
-#intro .zone-pill {background:#113e79;color:#fff4d4;border-color:#f6ead26b;padding:6px 12px}
-#intro .year-switch {background:#113e79;border-color:#ffffff69;color:#fff9e9}
+#intro::before {left:20%;background:url(../assets/riviera.webp) center / 100% 100% no-repeat}
+#intro::after {background:linear-gradient(90deg,#064bb0 0%,#0757b9 21%,#0552afa8 37%,transparent 57%)}
+#intro h1 {font-size:clamp(46px,6.1vw,89px);margin:7px 0 10px;letter-spacing:-.055em}
+#intro .intro-main p {color:white;max-width:38ch;font-size:clamp(13px,1.3vw,16px)}
+#intro .zone-pill {background:#093f96;color:white;border:1px solid #ffffff63;padding:6px 12px}
+#intro .zone-pill svg {color:#ffdc50}
+#intro .year-switch {background:#073c93;border-color:#ffffff69;color:white}
 #intro .year-switch .icon-button {background:transparent}
-#intro .primary {background:#ffe5a6;color:#142b4c;border-color:#ffedc5;box-shadow:0 4px 16px #0c254c40}
+#intro .primary {background:#ffda46;color:#102e58;border-color:#ffea8b;box-shadow:0 4px 16px #0c254c40}
 #intro .primary:hover {background:#fff1cd}
 #intro :focus-visible {outline-color:#fff1cd}
 #planning,.panel,#agenda {border-radius:19px}
@@ -264,10 +268,20 @@ fieldset legend {font-weight:700}
 .school-coverage a {text-decoration:underline;text-underline-offset:2px;display:inline-block;margin-inline-end:9px}
 .day.schoolPending:not(.selecting):not([aria-current=date]) {background-image:repeating-linear-gradient(135deg,transparent 0 4px,#ae85483b 4px 6px)}
 .dot.schoolPending {background:#a67b36}
-@media(max-width:649px) {
-  #intro {border-radius:18px}
-  #intro::before {background-size:auto 100%;background-position:72% center}
-  #intro::after {background:linear-gradient(90deg,#092d60f5,#092d6080),linear-gradient(0deg,#092d60a6,transparent 70%)}
+@media(min-width:761px) and (max-width:1090px) {
+  #intro::before {left:0;background-size:auto 100%;background-position:35% center}
+  #intro::after {background:linear-gradient(90deg,#064bb0 0%,#0757b9dd 31%,transparent 60%)}
+  #intro .intro-main p {max-width:32ch}
+}
+@media(max-width:760px) {
+  #intro {border-radius:18px;padding:clamp(157px,40vw,235px) 18px 18px;gap:14px}
+  #intro::before {left:0;bottom:auto;height:clamp(166px,42vw,246px);background-size:cover;background-position:68% center}
+  #intro::after {height:clamp(166px,42vw,246px);background:linear-gradient(0deg,#0757b9,transparent 30%)}
+  #intro .zone-pill {position:absolute;top:14px;left:14px;font-size:11px}
+  #intro h1 {margin:0 0 6px;font-size:clamp(36px,10vw,52px)}
+  #intro .intro-actions {gap:8px;width:100%}
+  #intro .primary {flex:1;padding-inline:7px}
+  #intro .year-switch {gap:1px}
 }
 @media (prefers-reduced-motion:no-preference) and (screen) {
   #intro::before {animation:coast-arrive 950ms cubic-bezier(.2,.8,.2,1) both}

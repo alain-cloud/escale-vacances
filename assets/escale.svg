@@ -1,9 +1,20 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64" role="img" aria-labelledby="title">
   <title id="title">Escale</title>
-  <rect x="1" y="1" width="62" height="62" rx="17" fill="#10366c"/>
-  <circle cx="45" cy="19" r="6" fill="#ffdb8d"/>
-  <path d="M31 11 17 36h14Z" fill="#fff5df"/>
-  <path d="M34 16v20h14Z" fill="#94d5ff"/>
-  <path d="M14 40h36l-7 8H23Z" fill="#fff5df"/>
-  <path d="M10 52c4-3 7-3 11 0s7 3 11 0 7-3 11 0 7 3 11 0" fill="none" stroke="#94d5ff" stroke-width="2.8" stroke-linecap="round"/>
+  <defs>
+    <linearGradient id="sky" x2="0" y2="1">
+      <stop stop-color="#168eff"/>
+      <stop offset="1" stop-color="#0643b5"/>
+    </linearGradient>
+    <clipPath id="tile"><rect width="64" height="64" rx="16"/></clipPath>
+  </defs>
+  <g clip-path="url(#tile)">
+    <path fill="url(#sky)" d="M0 0H64V64H0Z"/>
+    <circle cx="47" cy="16" r="9" fill="#ffda38"/>
+    <path fill="#fff9e6" d="M29 9Q14 19 10 39L29 37Z"/>
+    <path fill="#ff573b" d="M32 6Q49 21 51 35L32 37Z"/>
+    <path fill="#fff5da" d="M32 16Q38 18 44 21L47 26Q40 23 32 22Z"/>
+    <path fill="#fff9e6" d="M7 43L57 38Q52 51 22 53Q13 51 7 43Z"/>
+    <path fill="#0cd6dc" d="M0 49Q8 45 21 50T44 49T64 45V64H0Z"/>
+    <path fill="#075ccb" d="M0 55Q10 51 22 56T46 55T64 52V64H0Z"/>
+  </g>
 </svg>

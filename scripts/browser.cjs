@@ -60,6 +60,7 @@ s.listen(0, '127.0.0.1', async () => {
       await p.setViewportSize({ width, height: 845 });
       assert(await p.evaluate(() => document.body.scrollWidth <= innerWidth));
       assert.equal(await p.locator('.month').count(), 12);
+      assert(await p.isVisible('#main > #downloads:last-child'));
       await p.waitForSelector('#intro h1');
       if (process.env.SCREENSHOTS)
         await p.screenshot({ path: process.env.SCREENSHOTS + '/' + width + '.png' });

@@ -6,6 +6,8 @@ Escale helps families in France plan a year of time off. Compare public holidays
 
 **[Open Escale](https://escale.alaeddinenajjar.com/)** · [Downloads](https://escale.alaeddinenajjar.com/#downloads) · [Native builds 3.0.0](https://github.com/alain-cloud/escale-vacances/releases/tag/v3.0.0) · [Browser tests](https://escale.alaeddinenajjar.com/tests.html)
 
+French planning guides · [School holidays by zone and academy](https://escale.alaeddinenajjar.com/guides/vacances-scolaires-2026-2027.html) · [Public holidays and long weekends in 2027](https://escale.alaeddinenajjar.com/guides/ponts-jours-feries-2027.html)
+
 **Escale 3.0.0** adds a local planning assistant and an annual recap with a shareable PNG. The website and mobile packages store plans locally. There are no accounts or automatic sync. Both native packages use version 3.0.0 (build 10). The Android APK is a debug build and the iOS archive targets the arm64 simulator. Export an encrypted backup before upgrading.
 
 Escale uses French, English or Spanish based on your browser language, with French as the fallback. Your selection is saved on this device. Choose **EN** to follow the English instructions below. Escale saves your plans on the device you use. Export a JSON backup before changing devices or clearing browser data.

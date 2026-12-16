@@ -10,3 +10,4 @@ th,td{text-align:left;padding:.8em .55em;border-bottom:1px solid #dbe4f1}
 thead,footer a:first-child{background:#154da0;color:white}
 footer{margin-top:2rem}
 footer a:first-child{padding:.75rem 1rem;border-radius:.85rem;font-weight:600;text-decoration:none}
+tr:target{background:#dcecff;scroll-margin-top:5rem}

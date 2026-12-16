@@ -31,11 +31,18 @@ s.listen(0, '127.0.0.1', async () => {
     const reader = await b.newPage({ javaScriptEnabled: false, viewport: { width: 320, height: 720 } });
     await reader.goto(home);
     assert(await reader.isVisible('.public-guides a'));
+    assert(await reader.isVisible('h1'));
+    assert(await reader.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     const guides = await reader.locator('.public-guides a').evaluateAll(nodes => nodes.map(a => a.href));
     assert.equal(guides.length, 2);
     for (const url of guides) {
       assert.equal((await reader.goto(url)).status(), 200);
       assert(await reader.isVisible('h1'));
+      const canonical = 'https://escale.alaeddinenajjar.com' + new URL(url).pathname;
+      assert.equal(await reader.locator('link[rel=canonical]').getAttribute('href'), canonical);
+      const crumbs = JSON.parse(await reader.locator('script[type="application/ld+json"]').textContent());
+      assert.equal(crumbs.itemListElement.at(-1).item, canonical);
+      assert(await reader.evaluate(() => [...document.querySelectorAll('a[href^="#"]')].every(a => document.getElementById(a.hash.slice(1)))));
       assert(await reader.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     }
     await reader.close();

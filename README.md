@@ -4,9 +4,9 @@
 
 Escale helps families in France plan a year of time off. Compare public holidays with school breaks, find long weekends that fit each parent’s leave balance, and keep trips, budgets and family events on one calendar.
 
-**[Open Escale](https://escale.alaeddinenajjar.com/)** · [Downloads](https://escale.alaeddinenajjar.com/#downloads) · [Native builds 2.9.0](https://github.com/alain-cloud/escale-vacances/releases/tag/v2.9.0) · [Browser tests](https://escale.alaeddinenajjar.com/tests.html)
+**[Open Escale](https://escale.alaeddinenajjar.com/)** · [Downloads](https://escale.alaeddinenajjar.com/#downloads) · [Native builds 3.0.0](https://github.com/alain-cloud/escale-vacances/releases/tag/v3.0.0) · [Browser tests](https://escale.alaeddinenajjar.com/tests.html)
 
-**Escale web 3.0.0** adds a local planning assistant and an annual recap with a shareable PNG. The website and mobile packages store plans locally. There are no accounts or automatic sync. Both native packages use version 2.9.0 (build 9). The Android APK is a debug build and the iOS archive targets the arm64 simulator. Export an encrypted backup before upgrading.
+**Escale 3.0.0** adds a local planning assistant and an annual recap with a shareable PNG. The website and mobile packages store plans locally. There are no accounts or automatic sync. Both native packages use version 3.0.0 (build 10). The Android APK is a debug build and the iOS archive targets the arm64 simulator. Export an encrypted backup before upgrading.
 
 Escale uses French, English or Spanish based on your browser language, with French as the fallback. Your selection is saved on this device. Choose **EN** to follow the English instructions below. Escale saves your plans on the device you use. Export a JSON backup before changing devices or clearing browser data.
 
@@ -14,7 +14,7 @@ Escale uses French, English or Spanish based on your browser language, with Fren
 
 ## Web 3.0 · Escale AI and Escale Wrapped
 
-Open the [web planner](https://escale.alaeddinenajjar.com/) or its installed PWA for version 3.0. The published Android APK and iOS Simulator archive are still 2.9.0. The mobile source projects are prepared for a later build. No sign-in, API key or application server is required.
+Use the [web planner](https://escale.alaeddinenajjar.com/), the installed PWA or either [mobile build](https://github.com/alain-cloud/escale-vacances/releases/tag/v3.0.0). **Animate sky** is on by default. Escale respects a saved opt-out, low-power mode and reduced-motion preferences. The optional on-device AI model depends on browser or WebView support. The built-in assistant works offline. No sign-in, API key or application server is required.
 
 ### Escale AI
 
@@ -117,7 +117,7 @@ Third-party resources are served from the repository. The [OCR directory](assets
 
 ## Web releases 2.4 to 2.6
 
-These features run on GitHub Pages with no application server. Android and iOS Simulator 2.9.0 include the features through 2.6 below. Device credential support depends on the WebView and operating system. Keep your passphrase available. Keep the original encrypted backup if transferring a plan to an older client.
+These features run on GitHub Pages with no application server. Android and iOS Simulator 3.0.0 include the features through 2.6 below. Device credential support depends on the WebView and operating system. Keep your passphrase available. Keep the original encrypted backup if transferring a plan to an older client.
 
 ### 2.6 · Family schedules and care
 
@@ -158,7 +158,7 @@ The 2.0.0 banner-only issue was reproduced on an Android 36 emulator. Installing
 
 ## Releases 2.1 to 2.3
 
-The static website runs the new tools in your browser. Android and iOS Simulator 2.9.0 include the features through 2.3 described in this section. Keep a JSON backup before moving data between versions. Older editors can discard fields introduced by a newer version.
+The static website runs the new tools in your browser. Android and iOS Simulator 3.0.0 include the features through 2.3 described in this section. Keep a JSON backup before moving data between versions. Older editors can discard fields introduced by a newer version.
 
 ### 2.1 · Personal workspace
 
@@ -213,9 +213,9 @@ Choose a banner title, accent, display size, visible sections, theme, first week
 | Platform | How to get started |
 | --- | --- |
 | Desktop or mobile browser | Open [Escale](https://escale.alaeddinenajjar.com/) and let the first online load finish so the browser can cache the app for offline use. |
-| Android 7 or later | Download the [Android test APK](https://github.com/alain-cloud/escale-vacances/releases/download/v2.9.0/Escale-Android.apk), open it and follow the Android installation prompts. This build uses a debug signature. If you grant temporary installation permission to your browser or file manager, revoke it afterward. |
+| Android 7 or later | Download the [Android test APK](https://github.com/alain-cloud/escale-vacances/releases/download/v3.0.0/Escale-Android.apk), open it and follow the Android installation prompts. This build uses a debug signature. If you grant temporary installation permission to your browser or file manager, revoke it afterward. |
 | iPhone or iPad | Open [Escale in Safari](https://escale.alaeddinenajjar.com/), tap **Share → Add to Home Screen**, enable **Open as Web App** if offered, then tap **Add**. Launch the home-screen app once while online. |
-| iOS Simulator on an Apple Silicon Mac | Download the [arm64 simulator ZIP](https://github.com/alain-cloud/escale-vacances/releases/download/v2.9.0/Escale-iOS-Simulator-arm64.zip), unzip it, start an iPhone simulator in Xcode 26 or later and drag `App.app` onto the simulator. |
+| iOS Simulator on an Apple Silicon Mac | Download the [arm64 simulator ZIP](https://github.com/alain-cloud/escale-vacances/releases/download/v3.0.0/Escale-iOS-Simulator-arm64.zip), unzip it, start an iPhone simulator in Xcode 26 or later and drag `App.app` onto the simulator. |
 
 **Physical iPhones and iPads** can use the home-screen web app. The ZIP runs only in the simulator. A native device release requires Apple signing and a distribution channel such as TestFlight or the App Store.
 
@@ -335,7 +335,7 @@ The heatmap asks how much shared time off one additional leave date would create
 - Grey marks dates already free. Pink marks blackouts. Stripes indicate insufficient allowance or no parent.
 - Each date is evaluated independently, including past dates for comparison. The map does not book leave or apply the annual planner’s optional budget and reserve targets.
 
-The comparison runs in the browser and works with cached or bundled data offline. Both v2.9.0 apps include year comparison and the heatmap.
+The comparison runs in the browser and works with cached or bundled data offline. Both v3.0.0 apps include year comparison and the heatmap.
 
 ## Dashboard
 

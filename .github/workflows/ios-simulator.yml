@@ -54,6 +54,8 @@ jobs:
             xcrun simctl launch "$device" fr.escale.vacances
             sleep 15
             xcrun simctl io "$device" screenshot "$RUNNER_TEMP/launch-$attempt.png"
+            sleep 1
+            xcrun simctl io "$device" screenshot "$RUNNER_TEMP/launch-$attempt-motion.png"
             xcrun simctl terminate "$device" fr.escale.vacances
           done
       - uses: actions/upload-artifact@v6

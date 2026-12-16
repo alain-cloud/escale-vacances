@@ -1,5 +1,6 @@
 import {add,bounds,days,includes,overlaps,today} from './dates.js';
-import {workingDays,leaveDates} from './optimizer.js';
+import {account,canUse,spend,units,slot} from './allowance.js';
+import {workingDays} from './optimizer.js';
 
 import {works,atHome} from './rhythm.js';
 export const activeLeave = v => v.status !== 'rejected' && ['cp','rtt','trip'].includes(v.type);
@@ -18,16 +19,15 @@ export function summary(state) {
     m.forecast+=v.actual??planned(v);
   }
   const parents=state.family.filter(p=>p.role==='parent').map(p=>{
-    const cp=leaveDates(state,p.id,'cp'), rtt=leaveDates(state,p.id,'rtt');
-    return {...p,cp:(p.cp??25)-cp.length,rtt:(p.rtt??10)-rtt.length,off:new Set([...cp,...rtt])};
+    return {...p,...account(state,p)};
   });
   const work=new Set(workingDays(year,state.holidays));
   const children=state.family.filter(p=>p.role==='child' && p.schooled!==false);
   const school=[...work].filter(d=>has(state.schoolHolidays,d) && (!children.length||children.some(c=>atHome(c,d))));
-  const gaps=school.filter(d=>!parents.some(p=>!works(p,d)||p.off.has(d)));
+  const gaps=school.filter(d=>parents.reduce((mask,p)=>mask|(!works(p,d)?3:p.busy.get(d)??0),0)!==3);
   const leave=entries.filter(activeLeave).filter(v=>parents.some(p=>v.members.includes(p.id)));
-  const duration=[...days(year.start,year.end)].filter(d=>has(leave,d)).length;
-  const charged=new Set(parents.flatMap(p=>[...p.off])).size;
+  const duration=sum([...days(year.start,year.end)].map(d=>units(leave.reduce((m,v)=>includes(v,d)?m|slot(v):m,0))));
+  const charged=sum([...work].map(d=>units(parents.reduce((m,p)=>m|(p.busy.get(d)??0),0))));
   return {entries,monthly,parents,work,school,gaps,efficiency:charged?duration/charged:null,
     planned:sum(monthly.map(m=>m.planned)),actual:sum(monthly.map(m=>m.actual)),forecast:sum(monthly.map(m=>m.forecast))};
 }
@@ -40,13 +40,14 @@ export function scenarios(state,config,now=today()) {
   const gaps=stats.gaps.filter(d=>d>=first);
   const school=new Set(stats.school);
   const blocked=new Set([...days(first,year.end)].filter(d=>has(state.exclusions,d)||has(stats.entries,d)));
+  const away=new Set([...days(first,year.end)].filter(d=>state.family.some(p=>p.role==='child'&&!atHome(p,d))));
   const windows=[];
   for (const start of days(first,year.end)) {
     if (blocked.has(start)) continue;
     const dates=[];
     for (let n=1;n<=16;n++) {
       const end=add(start,n-1);
-      if (end>year.end || blocked.has(end)) break;
+      if (end>year.end || blocked.has(end)||away.has(end)) break;
       if (work.has(end)) dates.push(end);
       if (!dates.length || n<3) continue;
       const summer=n===14 && start>=state.year+'-07-01' && end<=state.year+'-08-31';
@@ -60,8 +61,8 @@ export function scenarios(state,config,now=today()) {
   const existingSummer=[...days(state.year+'-07-01',state.year+'-08-18')].some(start=>
     [...days(start,add(start,13))].every(d=>!work.has(d)||parents.every(p=>!works(p,d)||p.off.has(d))));
   function build(strategy,i,ranking=i) {
-    const people=parents.map(p=>({...p,used:0}));
-    const available=p=>Math.floor(p.cp)+Math.floor(p.rtt)-config.reserve;
+    const people=parents.map(p=>({...p,credit:[...p.credit],used:0}));
+    const available=p=>Math.min(Math.floor(p.cp)+Math.floor(p.rtt)-config.reserve,(config.maxDays??Infinity)-p.used);
     const fraction=[1,.8,.55][i];
     let limit=Infinity,spending=Infinity;
     const breaks=[],rows=[],missing=new Set(gaps);
@@ -69,15 +70,15 @@ export function scenarios(state,config,now=today()) {
     const result=error=>({strategy,error,rows,breaks,people:people.map((p,j)=>({...p,
       usedCP:parents[j].cp-p.cp,usedRTT:parents[j].rtt-p.rtt})),cost,duration,gaps:[...missing]});
     if (!people.length) return result('emptyParents');
-    if (people.some(p=>p.cp<0||p.rtt<0||available(p)<0)) return result('noReserve');
+    if (people.some(p=>p.late||p.credit.some(n=>n<0)||p.cp<0||p.rtt<0||available(p)<0)) return result('noReserve');
     if (config.cap!=null && Math.round(stats.forecast*100)>Math.round(config.cap*100)) return result('overCap');
     if (config.care && (!school.size || state.schoolPending)) return result('incomplete');
     const score=w=>[w.n+2*w.n/w.dates.length,w.n/w.dates.length+w.n/6,w.n/w.dates.length][ranking]
       +(config.priority?10*w.covered/w.dates.length:0);
     const sorted=windows.map(w=>({...w,score:score(w)})).sort((a,b)=>b.score-a.score||a.start.localeCompare(b.start));
     function charge(p,d) {
-      const type=p.cp>=1?'cp':'rtt';
-      p[type]--; p.used++;
+      const type=canUse(p,'cp',d)?'cp':'rtt';
+      spend(p,type,d);p.used++;
       const last=rows.at(-1);
       if (last && last.care && last.members[0]===p.id && last.type===type && add(last.end,1)===d) last.end=d;
       else rows.push({care:true,start:d,end:d,type,members:[p.id],status:'requested'});
@@ -92,15 +93,25 @@ export function scenarios(state,config,now=today()) {
           breaks.some(b=>overlaps(b,w))) return false;
       if (config.care && sum(people.map(available))-sum(counts)<missing.size-w.covered) return false;
       const offset=rows.length;
-      for (const [j,p] of people.entries()) {
-        const count=counts[j];
-        if(!count)continue;
-        const cp=Math.min(count,Math.floor(p.cp));
-        const split=cp && cp<count?schedules[j][cp]:null;
-        if (cp) rows.push({start:w.start,end:split?add(split,-1):w.end,type:'cp',members:[p.id],status:'requested'});
-        if (cp<count) rows.push({start:split??w.start,end:w.end,type:'rtt',members:[p.id],status:'requested'});
-        p.cp-=cp; p.rtt-=count-cp; p.used+=count;
+      const allocation=[];
+      for(const [j,p] of people.entries()){
+        const trial={...p,credit:[...p.credit]},dates=schedules[j];
+        const assigned=[];
+        for(const d of dates){
+          const type=canUse(trial,'cp',d)?'cp':'rtt';
+          if(!canUse(trial,type,d))return false;
+          spend(trial,type,d);
+          if(assigned.at(-1)?.type!==type){
+            if(assigned.length)assigned.at(-1).end=add(d,-1);
+            assigned.push({start:assigned.length?d:w.start,end:w.end,type,members:[p.id],status:'requested'});
+          }
+        }
+        allocation.push({trial,assigned});
       }
+      allocation.forEach(({trial,assigned},j)=>{
+        Object.assign(people[j],trial,{used:trial.used+counts[j]});
+        rows.push(...assigned);
+      });
       rows[offset].budget={activities:price};
       for (const d of w.dates) missing.delete(d);
       cost+=price; duration+=w.n; breaks.push(w);
@@ -112,8 +123,8 @@ export function scenarios(state,config,now=today()) {
     if (config.cap!=null) spending=cost+Math.max(0,config.cap-stats.forecast-cost)*fraction;
     for (const w of sorted) if (!w.summer && (i!==2 || w.n/w.dates.length>=2.5)) take(w);
     if (config.care) for (const d of missing) {
-      const p=[...people].sort((a,b)=>available(b)-available(a))[0];
-      if (blocked.has(d)||available(p)<1) return result('noCare');
+      const p=people.filter(p=>canUse(p,'cp',d)||canUse(p,'rtt',d)).sort((a,b)=>available(b)-available(a))[0];
+      if (!p||blocked.has(d)||available(p)<1) return result('noCare');
       charge(p,d); missing.delete(d);
     }
     return result(rows.length?null:'emptyIdeas');

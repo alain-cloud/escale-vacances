@@ -1,6 +1,6 @@
 import {bounds,overlaps} from '../modules/dates.js';
 import {conflicts,occurrences} from '../modules/optimizer.js';
-import {button,e,h,icon,money,range} from '../ui.js?v=19';
+import {button,e,h,icon,money,range} from '../ui.js?v=23';
 /** Render the annual family agenda, budgets and conflict messages. */
 export function timeline(state) {
   const year = bounds(state.year);
@@ -11,7 +11,7 @@ export function timeline(state) {
   ${rows.length ? rows.map(({item,section})=>{
     const warnings = section === 'vacations' && item.status!=='rejected' ? conflicts(item,state) : null;
     const total = section === 'vacations' ? Object.values(item.budget ?? {}).reduce((a,b)=>a+b,0) : item.budget;
-    return `<article class="agenda-row"><div class="agenda-main"><span class="dot ${section}" ${item.color ? 'style="background:'+e(item.color)+'"' : ''}></span><div><h3>${e([item.icon,item.title].filter(Boolean).join(' '))}</h3><p>${e(range(item,state))} · ${h(item.type ?? section)}${item.repeat && item.repeat !== 'none' ? ' · '+h(item.repeat) : ''}</p>
+    return `<article class="agenda-row"><div class="agenda-main"><span class="dot ${section}" ${item.color ? 'style="background:'+e(item.color)+'"' : ''}></span><div><h3>${e([item.icon,item.title].filter(Boolean).join(' '))}</h3><p>${e(range(item,state))}${item.slot&&item.slot!=='full'?' · '+h(item.slot):''} · ${h(item.type ?? section)}${item.repeat && item.repeat !== 'none' ? ' · '+h(item.repeat) : ''}</p>
     ${item.members ? '<p><strong>'+h(item.status??'approved')+'</strong>'+(item.actual!=null?' · '+h('actual')+' '+money(item.actual):'')+(item.due?' · '+h('due')+' '+e(item.due):'')+'</p>':''}
     ${item.members ? '<p>'+e(item.members.map(id=>state.family.find(member=>member.id===id)?.name).filter(Boolean).join(', '))+'</p>' : ''}${item.notes?'<p>'+e(item.notes)+'</p>':''}
     ${total ? '<p>'+h(section==='vacations'?'budgetLine':'eventBudgetLine',{total:money(total),person:money(total/(item.members?.length || 1))})+'</p>' : ''}

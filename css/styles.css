@@ -545,3 +545,94 @@ fieldset legend {font-weight:700}
   #journal p {white-space:pre-wrap;break-inside:avoid}
   #journal h2 {margin-top:26px;color:#1756b5;border-bottom:1px solid #aac6e9;break-after:avoid}
 }
+
+/* Web workspace */
+#rail {display:none}
+#tools,.countdown {display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+#tools {margin:14px 0 0;justify-content:flex-end}
+.countdown {margin-right:auto;max-width:100%;padding:8px 14px;border-radius:20px;background:var(--soft);color:var(--soft-ink);font-weight:700;overflow-wrap:anywhere}
+#intro[data-season=winter]::before {filter:saturate(.8) hue-rotate(14deg) brightness(1.09)}
+#intro[data-season=spring]::before {filter:hue-rotate(-16deg) saturate(1.22)}
+#intro[data-season=autumn]::before {filter:sepia(.44) saturate(1.25)}
+#intro[data-season=winter]::after {box-shadow:inset 0 -18px 40px #d2f3ff38}
+#intro[data-season=autumn]::after {box-shadow:inset 0 -25px 60px #ffae523d}
+.primary {color:var(--button-text,var(--paper))}
+#overview .metrics {grid-template-columns:repeat(auto-fit,minmax(min(180px,100%),1fr))}
+.metrics>div {position:relative;cursor:grab}
+.metrics small {display:block;padding-right:24px}
+.widget-handle {position:absolute;right:4px;top:5px;font-size:21px;color:inherit;width:32px;height:36px}
+.widget-handle:hover {background:var(--paper);border-radius:8px}
+#overview .widget-select summary {padding-top:0;font-size:12px}
+#overview .widget-select {margin-bottom:6px}
+.variants {margin-block:12px}
+.variants fieldset {min-width:0}
+.variants label,.finances label,.payer label {min-width:0}
+.wallet,.finances details {background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:14px;margin:12px 0;overflow-wrap:anywhere}
+.finances details details {background:var(--paper)}
+.wallet summary,.finances summary {font-weight:700;color:var(--soft-ink);cursor:pointer}
+.wallet p,.finances p,.work-pattern p {font-size:13px;line-height:1.55}
+.finances output {display:block;margin:10px 0;font-weight:650;color:var(--soft-ink)}
+.finances .bar-row {display:grid;grid-template-columns:1fr minmax(40px,1fr) 1fr;align-items:center;gap:12px;margin:12px 0;font-size:13px}
+.bar-row progress {height:10px}
+.payer,.quote {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;margin:12px 0}
+.payer {background:var(--paper);border-radius:10px;padding:12px}
+.payer .danger {justify-self:start}
+.wallet button {margin:4px}
+#planning .move-controls {flex-wrap:wrap}
+:root[data-size=comfort] :is(.panel,.month) {padding:20px}
+:root[data-size=comfort] .day {min-height:38px}
+:root[data-size=comfort] :is(.secondary,.primary) {min-height:44px}
+:root[data-size=compact] .day {min-height:24px}
+@media screen and (min-width:1100px){
+  body {--rail:60px;padding-left:var(--rail)}
+  body.side-open {--rail:216px}
+  #rail {display:flex;position:fixed;inset:0 auto 0 0;width:var(--rail);background:var(--paper);border-right:1px solid var(--line);padding:16px 8px;z-index:25;flex-direction:column;gap:8px}
+  #rail :is(button,a) {display:flex;align-items:center;justify-content:start;padding:11px;gap:13px;border:0;border-radius:12px;font-size:14px;color:var(--muted);white-space:normal;text-align:left}
+  #rail :is(button,a):hover,#rail .nav-current {background:var(--soft);color:var(--soft-ink)}
+  #rail svg {width:20px;height:20px;flex:none}
+  body:not(.side-open) #rail span {display:none}
+}
+@media screen {
+  body.calendar-focus {overflow:hidden}
+  .calendar-focus #planning {position:fixed;inset:0;z-index:60;overflow:auto;background:var(--paper);border-radius:0;padding:clamp(12px,3vw,40px)}
+  .calendar-focus #planning .move-controls {position:sticky;top:0;background:var(--paper);z-index:5;padding:6px}
+}
+@media (max-width:600px){
+  #overview .metrics {grid-template-columns:repeat(2,minmax(0,1fr))}
+  #tools {justify-content:start;gap:6px}
+  #tools button {font-size:12px;padding:7px 10px}
+  .countdown {flex-basis:100%}
+  .finances details {padding:10px}
+}
+@media (prefers-reduced-motion:no-preference){
+  #rail,body {transition:width .2s ease,padding-left .2s ease}
+  .metrics>div,.trip-grid article {transition:transform .16s ease,box-shadow .16s ease}
+  .metrics>div:hover {transform:translateY(-2px);box-shadow:var(--shadow)}
+  dialog[open],.finances details[open]>:not(summary) {animation:show-panel .18s ease-out}
+  @keyframes show-panel {from{opacity:0;transform:translateY(5px)}to{opacity:1;transform:none}}
+}
+@media print {#tools,#rail {display:none}}
+#tools {margin-bottom:16px}
+#rail .nav-current {font-weight:750}
+[data-action=copyBalance] {margin-top:5px;font-size:12px;padding:5px 8px}
+@media screen and (min-width:1100px){
+  .side-open #header nav a:not([href="#downloads"]) {display:none}
+  .side-open #header nav {margin-left:auto}
+}
+@media screen and (min-width:1100px) and (max-width:1399px){
+  .side-open .months:not(.single) {grid-template-columns:repeat(3,minmax(0,1fr))}
+}
+@media screen and (max-width:480px){
+  #tools button {flex:1 1 auto}
+  #tools .countdown {flex-basis:100%}
+  #tools .secondary,#tools .primary {min-height:40px}
+  .topbar .brand small {display:none}
+  .topbar .brand {font-size:19px;gap:6px}
+  .topbar .brand-icon {width:32px;height:32px}
+  .topbar .header-actions {gap:5px}
+  .topbar .header-actions .icon-button,#header [data-action=export] {width:34px}
+}
+.day.selecting,.day[aria-current=date] {color:var(--button-text,var(--paper))}
+#intro[data-season=winter] .zone-pill {background:#164581}
+#intro[data-season=spring] .zone-pill {background:#205672}
+#intro[data-season=autumn] .zone-pill {background:#884125}

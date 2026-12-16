@@ -1,6 +1,6 @@
 import {summary,activeLeave} from '../modules/annual.js';
 import {today,add} from '../modules/dates.js';
-import {e,h,money,format,range,icon} from '../ui.js?v=19';
+import {e,h,money,format,range,icon} from '../ui.js?v=23';
 
 const number=(key,value,step='0.01')=>`<label><span>${h(key)}</span><input type="number" min="0" name="${key}" step="${step}" value="${e(value)}"></label>`;
 const dateList=(dates,state)=>{
@@ -12,6 +12,12 @@ const dateList=(dates,state)=>{
   }
   return groups.map(g=>e(range(g,state))).join(' · ');
 };
+export function optimization(stats){
+  if(!stats.efficiency)return null;
+  const efficiency=Math.min(1,stats.efficiency/3);
+  const coverage=stats.school.length?1-stats.gaps.length/stats.school.length:null;
+  return Math.round(100*(coverage==null?efficiency:efficiency*.6+coverage*.4));
+}
 export function dashboard(state,expanded) {
   const now=today(), stats=summary(state), prior=summary({...state,year:state.year-1});
   const config=state.annual?.[state.year]??{daily:0,reserve:0,priority:true};
@@ -19,6 +25,7 @@ export function dashboard(state,expanded) {
   const due=stats.entries.filter(v=>v.due && v.due>=now).sort((a,b)=>a.due.localeCompare(b.due));
   const peak=Math.max(1,...stats.monthly.flatMap(m=>[m.actual,m.planned]));
   const coverage=stats.school.length?Math.round(100*(1-stats.gaps.length/stats.school.length))+'%':'—';
+  const score=optimization(stats);
   const metric=(label,value,note)=>`<div><small>${h(label)}</small><strong>${value}</strong><span>${note}</span></div>`;
   const monthName=new Intl.DateTimeFormat(document.documentElement.lang,{month:'short'});
   return `<details ${expanded?'open':''}>
@@ -28,6 +35,7 @@ export function dashboard(state,expanded) {
     ${metric('forecast',money(stats.forecast),config.cap==null?h('noCap'):h('remaining')+' '+money(config.cap-stats.forecast))}
     ${metric('coverage',coverage,h('gapCount',{n:stats.gaps.length}))}
     ${metric('efficiency',stats.efficiency?'× '+stats.efficiency.toFixed(2):'—',h('efficiencyHelp'))}
+    ${metric('score',score==null?'—':score+' / 100',h('scoreHelp'))}
     </div>
     <div class="insights">
     <article><h3>${h('spending')}</h3>
@@ -51,7 +59,11 @@ export function dashboard(state,expanded) {
     <p>${h('annualHelp')}</p><p>${h('strategyHelp')}</p>
     <div class="annual-grid">${number('cap',config.cap)}${number('daily',config.daily)}${number('reserve',config.reserve,'1')}</div>
     <div class="annual-grid">${['priority','summer','care'].map(k=>`<label class="inline"><input name="${k}" type="checkbox" ${config[k]?'checked':''}>${h(k)}</label>`).join('')}</div>
-    <button class="primary" type="submit">${h('compare')}</button></form>
+    <details class="variants"><summary>${h('customPlans')}</summary><p>${h('simHelp')}</p>
+    <div class="annual-grid">${['maximum','balanced','saveDays'].map((k,i)=>`<fieldset><legend>${h(k)}</legend>
+      ${['maxDays','cap','daily'].map(key=>number(key,config.variants?.[i]?.[key],key==='maxDays'?'1':'0.01').replace('name="'+key+'"','name="'+key+i+'"')).join('')}</fieldset>`).join('')}</div></details>
+    <button class="primary" type="submit" value="preview">${h('simulate')}</button>
+    <button class="secondary" type="submit" value="save">${h('compare')}</button></form>
     <div id="comparisons" aria-live="polite"></div></details>`;
 }
 

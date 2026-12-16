@@ -6,11 +6,43 @@ Escale helps families in France plan a year of time off. Compare public holidays
 
 **[Open Escale](https://escale.alaeddinenajjar.com/)** · [Downloads](https://escale.alaeddinenajjar.com/#downloads) · [Native builds 2.0.0](https://github.com/alain-cloud/escale-vacances/releases/tag/v2.0.0) · [Browser tests](https://escale.alaeddinenajjar.com/tests.html)
 
-**Escale 2.0.0** includes destination maps, forecasts, printable journals, flexible family schedules, local backups and international settings. The website and mobile packages store plans locally. There are no accounts or automatic sync. Both native packages use version 2.0.0 (build 6). The Android APK is a debug build and the iOS archive targets the arm64 simulator. Export a JSON backup before upgrading.
+**Escale web 2.3.0** adds a customizable dashboard, half-day leave and accrual planning, and shared trip budgets with Excel export. The website and mobile packages store plans locally. There are no accounts or automatic sync. Both native packages use version 2.0.0 (build 6). The Android APK is a debug build and the iOS archive targets the arm64 simulator. Export a JSON backup before upgrading.
 
 Escale uses French, English or Spanish based on your browser language, with French as the fallback. Your selection is saved on this device. Choose **EN** to follow the English instructions below. Escale saves your plans on the device you use. Export a JSON backup before changing devices or clearing browser data.
 
 [Compare years](#compare-two-years) · [Heatmap](#leave-heatmap) · [Installation](#installation) · [Planning](#plan-your-year) · [Search](#global-search-and-filters) · [Rescheduling](#move-leave-and-trips) · [Calendars](#google-calendar-and-outlook) · [Notifications](#browser-reminders) · [Travel](#travel-planning) · [Sharing](#share-a-plan-with-family) · [Dashboard](#dashboard) · [Annual planner](#annual-planner) · [Leave calculations](#how-leave-is-counted) · [Calendar data](#calendar-data) · [Backups](#backups-and-exports) · [Development](#local-development) · [Mobile builds](#mobile-builds) · [Deployment](#github-pages-deployment) · [Troubleshooting](#troubleshooting)
+
+## Web releases 2.1 to 2.3
+
+The static website runs the new tools in your browser. The downloadable Android and iOS Simulator packages remain at **2.0.0 (build 6)**. Use the web app for the new features. Keep a JSON backup before moving data between versions. Older editors can discard fields introduced by a newer version.
+
+### 2.1 · Personal workspace
+
+- On the first visit, choose **Set up Escale** to select a year, school zone, theme and currency. Finish the family profiles in Settings. Reopen the wizard from **Help and updates**, which also has guided shortcuts and a release history.
+- Expand or collapse the left navigation on desktop. Use **Full screen** inside Calendar to focus on the grid, then select **Exit full screen** or press Escape. The page stays in the same browser tab.
+- In **Dashboard**, drag the five indicators to change their order, or tap the dotted handle to move a card. **Customize widgets** shows or hides individual indicators. Widget layout and sidebar state belong to this browser.
+- In Settings, choose Compact, Comfort, Standard or Large text. Pick an accent and customize school break, holiday, leave and event backgrounds. The banner changes its label and tint by northern hemisphere season. The countdown uses Paris dates and the next active leave or trip, including one in a later year. Motion effects respect reduced-motion preferences.
+
+### 2.2 · Leave planning
+
+**Settings → Family** lets each parent enter a monthly accrual amount. A blank field credits the entire allowance in January. Otherwise Escale credits each month at its start, up to the annual allowance. Carryover is additional. Enter it for the displayed year or select **Use previous balance** to copy the positive balance calculated from the prior year's calendar and saved plans. Review it before saving. Changing a past year later does not rewrite an approved carryover. The RTT deadline is inclusive and defaults to December 31. These are configurable planning assumptions. Check them against your workplace rules.
+
+Choose **Morning**, **Afternoon** or **Full day** in the leave editor. This applies to every eligible day of the range. Duplicate slots count once. Complementary half days cover a school day even when different parents take them. Balance warnings flag leave taken too early or RTT used too late. CSV distinguishes AM and PM. Calendar links and ICS keep all-day dates with an AM or PM title suffix.
+
+**Schedule conflicts** lists overlapping commitments for the same participant, blackouts and custody conflicts. Edit an affected entry to preview the next conflict-free date range within the year. Review the shifted itinerary and booking dates before saving. Payment deadlines stay fixed.
+
+In **Dashboard → Annual planner**, expand **Customize all three strategies**. Set a maximum number of new days per parent, annual budget and daily cost independently for each strategy. Blank overrides inherit the shared values. **Preview without saving** calculates alternatives in memory. **Save and compare** stores targets. Only **Apply plan** adds leave. The heuristic tests full-day windows against workdays, available credit, expiry, custody, existing entries and the reserve. It may miss feasible alternatives.
+
+The annual score uses 60% leave efficiency and 40% school break coverage when school dates are available. Efficiency reaches full marks at three calendar days per charged date. Without school dates the score uses efficiency alone. Without charged leave it shows a dash. Partial school calendars yield provisional scores.
+
+### 2.3 · Budget and expenses
+
+1. Edit a trip or leave entry. Enter planned transport, lodging, activities, meals and other expenses. An optional actual total replaces the estimate in the forecast.
+2. Open **Budget, savings and payments**. Set a spending limit, available savings and a monthly savings goal. The editor shows the remaining cost, savings gap and whole months needed. A warning appears if the forecast or payments exceed the trip limit.
+3. Add participants or one row per family. Enter deposits and subsequent payments separately. The app divides money already paid by the number of shares, allocates residual cents and proposes reimbursements. For example, two equal participants who paid 200 and 100 each owe 150, so the second reimburses 50 to the first. Escale never transfers money.
+4. Open **Budget and expenses** below the banner. Compare the annual forecast against your cap, view planned spending by category and compare saved destinations by cost. Enter up to three additional quotes for an unsaved comparison. Estimate fuel cost as total kilometres × litres per 100 km × price per litre ÷ 100.
+5. The converter fetches [Frankfurter reference rates](https://frankfurter.dev/) when you change the currency pair or request a refresh. Only the currency codes are in the request. Entered amounts and the planner stay local. Check the displayed rate date. Offline, the converter can reuse a previously fetched pair. Conversion is a calculator and never rewrites the ledger.
+6. Select **Excel expenses (.xlsx)** here or in Export. The workbook includes non-rejected leave and trip entries starting in the selected year and their payment breakdown. Save it privately because it can contain names, costs and destinations.
 
 ## New in Escale 2.0.0
 
@@ -163,14 +195,14 @@ The comparison runs in the browser and works with cached or bundled data offline
 
 ## Dashboard
 
-Open **Dashboard** above the calendar. The dashboard follows the year selected in the header. Choose a month in the chart for exact euro amounts.
+Open **Dashboard** above the calendar. The dashboard follows the year selected in the header. Choose a month in the chart for amounts in the selected currency.
 
 | Indicator | How to read it |
 | --- | --- |
 | Next break | Days until the next annual leave, RTT or trip in this year. A break already underway appears as in progress. |
 | Leave balances | Annual leave and RTT left for each parent after existing requests and approved leave. |
 | Monthly spending | Blue bars show planned costs and orange bars show actual totals. Compare this year with the previous year using entries saved on this device. |
-| Forecast | Each entry uses the actual total if supplied, including zero. Otherwise it uses the sum of transport, lodging and activities. Costs belong to the start month, even across New Year. Event budgets are separate. |
+| Forecast | Each entry uses the actual total if supplied, including zero. Otherwise it uses the sum of transport, lodging, activities, meals and other expenses. Costs belong to the start month, even across New Year. Event budgets are separate. |
 | Bookings and payments | Select an upcoming entry or payment deadline to edit it. These dates are entered manually and stay in the app. |
 | School break coverage | Share of known school break working days with at least one parent on leave. Expand the uncovered count for exact date ranges. Weekends, public holidays and remote work do not count as leave. |
 | Leave efficiency | Distinct calendar dates in parent breaks divided by distinct charged dates across the household. Overlapping parents count once. A dash means no dates were charged. |
@@ -184,7 +216,7 @@ Enter a planned budget first. When the total is known, fill in **Actual total (�
 ## Annual planner
 
 1. Set each parent’s allowances and record blackouts. Review the school calendar for the selected year.
-2. Open **Dashboard → Annual planner**. Enter an optional annual euro limit, the household cost per calendar day away and the combined number of annual leave and RTT days to keep per parent. A blank limit allows unlimited spending. A zero limit permits only zero-cost plans.
+2. Open **Dashboard → Annual planner**. Enter an optional annual spending limit, the household cost per calendar day away and the combined number of annual leave and RTT days to keep per parent. A blank limit allows unlimited spending. A zero limit permits only zero-cost plans.
 3. Choose whether to prioritize school breaks, require two consecutive weeks in July–August or require a parent on leave every remaining school break working day.
 4. Choose **Save and compare** to store the targets for this year. Select **Review dates** to inspect the assignments for each parent before choosing **Apply plan**. Applying adds requested entries in one change. Undo removes the batch.
 
@@ -202,12 +234,12 @@ The comparison shows additional break days, cost, leave used and remaining balan
 
 ## How leave is counted
 
-Escale counts each parent’s selected working weekdays (Monday through Friday by default), excluding public holidays in the selected region. School breaks alone do not reduce the number of working days. Each person’s balance counts distinct dates within the active calendar year.
+Escale counts each parent’s selected working weekdays (Monday through Friday by default), excluding public holidays in the selected region. School breaks alone do not reduce the number of working days. Each person’s balance counts distinct half-day slots within the active calendar year.
 
 | Entry | Effect on a participating parent’s balance |
 | --- | --- |
 | Annual leave (`cp`) or trip (`trip`) | Deducts annual leave for working days |
-| RTT (`rtt`), time off earned through reduced working hours | Deducts RTT and takes precedence over annual leave on overlapping dates |
+| RTT (`rtt`), time off earned through reduced working hours | Deducts RTT and takes precedence over annual leave on overlapping half-day slots |
 | Remote work (`remote`) or activity (`activity`) | Leaves both balances unchanged |
 
 ### How long weekends are ranked
@@ -217,7 +249,7 @@ Suppose Thursday is a public holiday and both parents normally work Friday. Taki
 The [optimizer](js/modules/optimizer.js) applies these rules to the active year.
 
 - Consider breaks of 4–16 consecutive days that avoid blackouts. A break must include a weekday public holiday or have every working day fall within a school break.
-- Subtract each parent’s existing leave. Use the largest additional requirement among parents as the cost. Keep costs of 1–5 days.
+- Subtract each parent’s existing leave. Use the largest additional requirement among parents as the cost. Keep positive costs up to 5 days.
 - Check whether every parent can cover their own cost with annual leave. If that fails, try RTT for everyone. A single suggestion uses one allowance type.
 - Divide the length of the break by the cost. For equal scores, prefer school breaks, then longer breaks, then earlier dates. Show up to 12 non-overlapping suggestions.
 
@@ -268,6 +300,7 @@ Escale saves plans in local storage under `escale-planner-v1`. Each browser, sit
 | JSON | Back up or transfer the complete plan. Keep this file private because it may contain names, travel dates, costs and notes. |
 | ICS | Add events and reminders to a calendar app. All-day entries use an exclusive end date in ICS. |
 | CSV | Review the individual dates deducted from leave balances, with duplicate charges removed. |
+| XLSX | Download expense details and reimbursement shares for the active year. |
 | PDF | Use the web version’s print dialog and select **Save as PDF**. |
 
 To transfer a plan, select **Export** on the original device and save the JSON file. Back up any existing plan on the destination, then import the file there through **Export**. Check the year, family and balances. You can undo an import during the same session. Native builds use the system share sheet for JSON, ICS and CSV.
@@ -290,7 +323,7 @@ Start with an exported file to preserve optional settings. The [validator](js/mo
 
 The optional vacation object field `travel` contains `destination`, `stops`, `bookings` and `packing`. Stops and bookings have `when`, `hour` and `description`. Bookings also have `reference`. Packing rows have `description` and a boolean `done`.
 
-Optional vacation fields include `status` (requested, approved or rejected), `actual` (nonnegative euro total) and `due` (payment date). The optional `annual` object maps year strings to `cap` (euros or null), `daily`, `reserve` and three booleans named `priority`, `summer` and `care`. Existing version 1.0 files remain readable.
+Optional vacation fields include `status` (requested, approved or rejected), `actual` (nonnegative total in the selected currency) and `due` (payment date). The optional `annual` object maps year strings to `cap` (amount or null), `daily`, `reserve` and three booleans named `priority`, `summer` and `care`. Optional `variants` store the three strategy overrides. Vacation records can also hold `slot` and `finance`. Parent records can specify `accrual`, `carry` and `expiry`. Existing version 1.0 files remain readable.
 
 All six collections are arrays. IDs must be unique within each collection that uses them. Allowances and budget amounts must be nonnegative. The validator reports the first invalid section.
 

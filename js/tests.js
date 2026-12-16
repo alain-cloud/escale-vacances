@@ -1,3 +1,5 @@
+import {account,canUse,clashes,alternative} from './modules/allowance.js';
+import {fuel,totals,settle} from './modules/finance.js';
 import {analyze} from './modules/insights.js';
 import {searchRows,reschedule} from './modules/explore.js';
 import {calendarLinks,dueReminders} from './modules/integrations.js';
@@ -27,6 +29,62 @@ const rejects = (candidate,section) => {
 export async function tests() {
   const targets={cap:3000,daily:85,priority:true,reserve:3,care:false,summer:true};
   const cases = [
+    ['AM and PM are independent and overlapping RTT takes precedence per slot',()=>{
+      const morning={...trip,start:'2027-05-07',end:'2027-05-07',slot:'am'};
+      const afternoon={...morning,id:'pm',slot:'pm',type:'rtt'};
+      const plan={...state,vacations:[morning,{...morning,id:'again'},afternoon]};
+      const a=account(plan,parent);
+      equal([a.usedCP,a.usedRTT,a.off.size],[0.5,0.5,1]);
+      equal(summary(plan).gaps,[]);
+      equal(summary({...state,vacations:[morning]}).gaps,[morning.start]);
+      equal(analyze(plan).values.charged,1);
+      equal(account({...plan,vacations:[{...morning,slot:'full'},afternoon]},parent).usedCP,0.5);
+      check(toICS(plan).includes('(AM)'));
+      check(toCSV(plan,['a','b','c'],{cp:'CP',rtt:'RTT'}).includes('RTT (PM)'));
+    }],
+    ['Accrual, year-specific carryover, expiry and future reservations',()=>{
+      const p={...parent,accrual:1.5,carry:{2027:2},expiry:{2027:'2027-04-30'}};
+      const a=account({...state,vacations:[{...trip,start:'2027-02-01',end:'2027-02-04'}]},p);
+      equal([a.credit[0],a.credit[1],a.cp],[3.5,1,16]);
+      equal(canUse(a,'cp','2027-01-08',2),false);
+      equal(canUse(a,'rtt','2027-04-30'),true);
+      equal(canUse(a,'rtt','2027-05-01'),false);
+      equal(account({...state,year:2028},p).cp,18);
+      check(account({...state,vacations:[{...trip,type:'rtt'}]},p).late);
+    }],
+    ['Suggestions respect RTT expiry and individual day limits',()=>{
+      const plan={...state,family:[{...parent,cp:0,expiry:{2027:'2027-04-30'}},child]};
+      check(optimize(plan).every(w=>w.start<='2027-04-30'));
+      const before=JSON.stringify(plan);
+      for(const proposal of scenarios(plan,{...targets,reserve:0,maxDays:2,summer:false},'2027-01-01')){
+        check(proposal.people.every(p=>p.used<=2));
+        check(proposal.rows.every(row=>row.start<='2027-04-30'));
+      }
+      equal(JSON.stringify(plan),before);
+    }],
+    ['Conflict resolution ignores complementary slots and skips blocked periods',()=>{
+      const a={...trip,start:'2027-05-07',end:'2027-05-07',slot:'am'};
+      const plan={...state,vacations:[a],exclusions:[{start:'2027-05-08',end:'2027-05-10'}]};
+      equal(clashes(plan,{...a,id:'b',slot:'pm'}).length,0);
+      equal(alternative(plan,{...a,id:'b'}),'2027-05-11');
+    }],
+    ['Budget, deposits, reimbursements, savings and fuel',()=>{
+      const parties=[{name:'A',deposit:200,paid:0,shares:1},{name:'B',deposit:0,paid:100,shares:1}];
+      const v={...trip,budget:{transport:800},finance:{parties,limit:700,saved:50,monthly:100}};
+      const x=totals(v);
+      equal([x.paid,x.remaining,x.needed,x.months,x.excess],[300,500,450,5,100]);
+      equal(x.transfers,[{from:'B',to:'A',amount:50}]);
+      equal(fuel(500,6,2),60);
+      equal(totals({...v,actual:600}).remaining,300);
+      validate({...state,vacations:[v]});
+      rejects({...state,vacations:[{...v,slot:'evening'}]},'vacations');
+      rejects({...state,vacations:[{...v,finance:{...v.finance,monthly:-1}}]},'vacations');
+    }],
+    ['Weighted reimbursements conserve cents',()=>{
+      const r=settle([{name:'A',deposit:0,paid:100,shares:2},{name:'B',deposit:0,paid:0,shares:1}]);
+      equal(r.rows.map(x=>x.share),[66.67,33.33]);
+      equal(r.transfers,[{from:'B',to:'A',amount:33.33}]);
+    }],
     ['Garde alternée, semaines avant et après la date de référence',()=>{
       const plan={...state,family:[parent,{...child,custody:'2027-05-10'}],
         schoolHolidays:[{name:'Mai',start:'2027-05-03',end:'2027-05-21'}]};

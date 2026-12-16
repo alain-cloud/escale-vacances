@@ -1,9 +1,10 @@
+import {withSlot} from '../modules/allowance.js';
 import {calendarLinks,dueReminders} from '../modules/integrations.js';
 import {today} from '../modules/dates.js';
-import {e,h,t,format,range,icon} from '../ui.js?v=19';
+import {e,h,t,format,range,icon} from '../ui.js?v=23';
 
 export function calendarDialog(item,state){
-  const links=Object.entries(calendarLinks(item)).map(([label,url])=>
+  const links=Object.entries(calendarLinks({...item,title:withSlot(item)})).map(([label,url])=>
     `<a href="${e(url)}" rel="noopener noreferrer" target="_blank" class="secondary">${icon('calendar')}${label} ↗</a>`).join('');
   return `<p><strong>${e(item.title)}</strong> · ${e(range(item,state))}</p>
     <p class="integration-hint">${h('calendarPrivacy')}</p><div class="providers">${links}</div>

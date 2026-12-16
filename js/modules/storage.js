@@ -1,5 +1,7 @@
 import {add, bounds, overlaps, valid} from './dates.js';
-import {leaveDates, leaveTypes} from './optimizer.js';
+import {validFinance,currencies} from './finance.js';
+import {account,withSlot} from './allowance.js';
+import {leaveTypes} from './optimizer.js';
 import {territories} from './school.js';
 const key = 'escale-planner-v1';
 const isObject = item => item && typeof item === 'object' && !Array.isArray(item);
@@ -24,21 +26,27 @@ export function validate(state) {
   if (!['A','B','C','Corse','DROM'].includes(state.zone)) throw Error('zone');
   if (!optional(state.territory,oneOf(Object.keys(territories)))) throw Error('zone');
   if (state.annual !== undefined && (!isObject(state.annual) || !Object.values(state.annual).every(c=>isObject(c)
+    && optional(c.variants,v=>Array.isArray(v)&&v.length===3&&v.every(row=>isObject(row)&&Object.keys(row).every(k=>['cap','daily','maxDays'].includes(k)&&amount(row[k]))))
     && (c.cap===null||amount(c.cap)) && amount(c.daily) && Number.isInteger(c.reserve) && c.reserve>=0
     && ['priority','care','summer'].every(k=>typeof c[k]==='boolean')))) throw Error('settings');
-  if(!optional(state.customArea,v=>string(v)&&v.length<=60&&(!v||['manual','file'].includes(state.mode))) ||
-    !optional(state.currency,oneOf(['EUR','USD','CAD','GBP','CHF','MAD','TND','JPY','AUD'])) ||
+  if(!optional(state.colors,v=>isObject(v)&&['holidays','schoolHolidays','events','vacations'].every(k=>color(v[k]))) ||
+    !optional(state.accent,color)||!optional(state.customArea,v=>string(v)&&v.length<=60&&(!v||['manual','file'].includes(state.mode))) ||
+    !optional(state.currency,oneOf(currencies)) ||
     !optional(state.palette,oneOf(['ocean','plum','coral'])) ||
     !optional(state.headline,v=>string(v)&&v.length<=80) ||
-    !optional(state.textSize,oneOf(['normal','large','compact'])) ||
+    !optional(state.textSize,oneOf(['normal','large','compact','comfort'])) ||
     !optional(state.hiddenSections,v=>Array.isArray(v)&&v.every(oneOf(['compare','travel','downloads','agenda','sidebar']))))throw Error('settings');
   const checks = {
     family: item => id(item) && label(item.name) && ['parent','child'].includes(item.role) && color(item.color) && optional(item.cp,amount) && optional(item.rtt,amount) && optional(item.custody,valid)
+      && optional(item.accrual,amount)
+      && optional(item.carry,v=>isObject(v)&&Object.entries(v).every(([y,n])=>/^\d{4}$/.test(y)&&amount(n)))
+      && optional(item.expiry,v=>isObject(v)&&Object.entries(v).every(([y,d])=>valid(d)&&d.slice(0,4)===y))
       && optional(item.workdays,v=>Array.isArray(v)&&new Set(v).size===v.length&&v.every(oneOf([1,2,3,4,5])))
       && optional(item.schooled,x => typeof x === 'boolean'),
     holidays: item => isObject(item) && valid(item.date) && label(item.name),
     schoolHolidays: item => dateRange(item) && label(item.name),
-    vacations: item => id(item) && dateRange(item) && label(item.title) && leaveTypes.includes(item.type) && optional(item.travel,t=>travel(t,item)) && optional(item.status,oneOf(['requested','approved','rejected'])) && optional(item.actual,amount)
+    vacations: item => id(item) && dateRange(item) && label(item.title) && leaveTypes.includes(item.type) && optional(item.slot,oneOf(['am','pm','full'])) && optional(item.finance,validFinance)
+      && optional(item.travel,t=>travel(t,item)) && optional(item.status,oneOf(['requested','approved','rejected'])) && optional(item.actual,amount)
       && optional(item.due,d=>valid(d)) && optional(item.budget,budget) && optional(item.notes,string)
       && Array.isArray(item.members) && item.members.length && new Set(item.members).size === item.members.length && item.members.every(member => state.family.some(person => person.id === member)),
     events: item => id(item) && dateRange(item) && label(item.title) && optional(item.color,color) && optional(item.repeat,oneOf(['none','weekly','yearly']))
@@ -98,7 +106,7 @@ export function toICS(state) {
   const lines = ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Escale//Planner//FR','CALSCALE:GREGORIAN'];
   items.forEach((item,index) => {
     lines.push('BEGIN:VEVENT','UID:'+encodeURIComponent(item.id ?? item.start+'-'+index)+'@escale.local','DTSTAMP:'+stamp,
-      'DTSTART;VALUE=DATE:'+compact(item.start),'DTEND;VALUE=DATE:'+compact(add(item.end,1)),'SUMMARY:'+escape(item.title));
+      'DTSTART;VALUE=DATE:'+compact(item.start),'DTEND;VALUE=DATE:'+compact(add(item.end,1)),'SUMMARY:'+escape(withSlot(item)));
     if (item.notes) lines.push('DESCRIPTION:'+escape(item.notes));
     if (item.repeat && item.repeat !== 'none') lines.push('RRULE:FREQ='+item.repeat.toUpperCase());
     if (item.reminder > 0) lines.push('BEGIN:VALARM','TRIGGER:-P'+item.reminder+'D','ACTION:DISPLAY','DESCRIPTION:'+escape(item.title),'END:VALARM');
@@ -121,7 +129,7 @@ export function toICS(state) {
 export function toCSV(state, headings, names) {
   const quote = value => '"' + (/^[\s]*[=+@-]|^[\t\r\n]/.test(value) ? "'" : '') + value.replaceAll('"','""') + '"';
   const rows = state.family.filter(member => member.role === 'parent').flatMap(member =>
-    ['cp','rtt'].flatMap(type => leaveDates(state,member.id,type).map(date => [date,member.name,names[type]])));
+    ['cp','rtt'].flatMap(type => [...account(state,member).mask[type]].sort().map(([date,m])=>[date,member.name,names[type]+(m===3?'':m===1?' (AM)':' (PM)')])));
   return '\uFEFF'+[headings,...rows].map(row => row.map(quote).join(';')).join('\r\n');
 }
 

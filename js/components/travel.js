@@ -1,4 +1,4 @@
-import {e,h,range,icon} from '../ui.js?v=19';
+import {e,h,range,icon} from '../ui.js?v=23';
 import {bounds,overlaps} from '../modules/dates.js';
 
 const groups=['stops','bookings','packing'];

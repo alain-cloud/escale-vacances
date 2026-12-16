@@ -1,6 +1,6 @@
-import {travelForm,readTravel} from './travel.js?v=19';
+import {travelForm,readTravel} from './travel.js?v=23';
 import {leaveTypes,conflicts} from '../modules/optimizer.js';
-import {e,h,money,button,uid} from '../ui.js?v=19';
+import {e,h,money,button,uid} from '../ui.js?v=23';
 export const collections = ['vacations','events','exclusions','holidays','schoolHolidays'];
 /** Render options with escaped values and labels. */
 export const choices = (values,selected) => values.map(([value,label])=>`<option value="${e(value)}" ${value===selected?'selected':''}>${e(label)}</option>`).join('');
@@ -8,7 +8,9 @@ export const choices = (values,selected) => values.map(([value,label])=>`<option
 export const field = (key,control) => '<label><span>'+h(key)+'</span>'+control+'</label>';
 /** Render an escaped form input. */
 export const input = (name,value,type='text',attributes='') => `<input name="${name}" type="${type}" value="${e(value)}" ${attributes}>`;
-const budgetKeys = ['transport','lodging','activities'];
+import {categories as budgetKeys,validFinance} from '../modules/finance.js';
+import {financeForm,readFinance,splitHTML} from './finance.js';
+import {clashes,alternative} from '../modules/allowance.js';
 /** Render the editor for an agenda item or official date. */
 export function eventForm(section,item,state,editing=false) {
   const holiday = section === 'holidays', official = holiday || section === 'schoolHolidays';
@@ -18,9 +20,10 @@ export function eventForm(section,item,state,editing=false) {
     ${field(official?'name':'title',input('title',item.title ?? item.name,'text','required maxlength="160"'))}
     <div class="form-grid">${field(holiday?'date':'start',input('start',date,'date','required'))}${holiday ? '' : field('end',input('end',item.end ?? date,'date','required'))}</div>
     ${section === 'vacations' ? field('type','<select name="type">'+choices(leaveTypes.map(type=>[type,h(type)]),item.type ?? 'cp')+'</select>')+
+      field('slot','<select name="slot">'+choices(['full','am','pm'].map(key=>[key,h(key)]),item.slot??'full')+'</select>')+
       field('approval','<select name="status">'+choices(['requested','approved','rejected'].map(key=>[key,h(key)]),item.status??(editing?'approved':'requested'))+'</select>')+
       '<fieldset><legend>'+h('members')+'</legend><div class="member-checks">'+state.family.map(member=>`<label class="inline"><input name="members" type="checkbox" value="${e(member.id)}" ${(item.members ?? state.family.filter(person=>person.role==='parent').map(person=>person.id)).includes(member.id)?'checked':''}>${e(member.name)}</label>`).join('')+'</div></fieldset>'+
-      '<fieldset><legend>'+h('tripBudget')+'</legend><div class="form-grid">'+budgetKeys.map(key=>number(key,item.budget?.[key])).join('')+number('actual',item.actual)+field('due',input('due',item.due,'date'))+'</div><output id="budget-preview"></output></fieldset><div id="form-conflicts" class="warning" aria-live="polite"></div>' : ''}
+      '<fieldset><legend>'+h('tripBudget')+'</legend><div class="form-grid">'+budgetKeys.map(key=>number(key,item.budget?.[key])).join('')+number('actual',item.actual)+field('due',input('due',item.due,'date'))+'</div><output id="budget-preview"></output></fieldset>'+financeForm(item)+'<div id="form-conflicts" class="warning" aria-live="polite"></div>' : ''}
     ${section==='vacations'?travelForm(item):''}
     ${section === 'events' ? '<div class="form-grid">'+field('color',input('color',item.color ?? '#805ad5','color'))+
       field('icon',input('icon',item.icon,'text','maxlength="12" placeholder="🎂"'))+
@@ -38,13 +41,14 @@ export function readEvent(form,section,id) {
   if (section==='holidays') return {name:title,date:start};
   if (section==='schoolHolidays') return {name:title,start,end};
   const item = {id:id ?? uid(),title,start,end,notes:data.get('notes')};
-  if (section==='vacations') Object.assign(item,{travel:readTravel(form),status:data.get('status'),actual:data.get('actual')===''?undefined:Number(data.get('actual')),due:data.get('due')||undefined,type:data.get('type'),members:data.getAll('members'),budget:Object.fromEntries(budgetKeys.map(key=>[key,Number(data.get(key))]))});
+  if (section==='vacations') Object.assign(item,{slot:data.get('slot'),finance:readFinance(form),travel:readTravel(form),status:data.get('status'),actual:data.get('actual')===''?undefined:Number(data.get('actual')),due:data.get('due')||undefined,type:data.get('type'),members:data.getAll('members'),budget:Object.fromEntries(budgetKeys.map(key=>[key,Number(data.get(key))]))});
   if (section==='events') Object.assign(item,{color:data.get('color'),icon:data.get('icon'),repeat:data.get('repeat'),reminder:Number(data.get('reminder')),budget:Number(data.get('eventBudget'))});
   return item;
 }
 /** Update live budget and conflict feedback. */
 export function preview(form,state) {
   const item = readEvent(form,'vacations','preview');
+  form.querySelector('#split-result').innerHTML=validFinance(item.finance)?splitHTML(item):'';
   const total = Object.values(item.budget).reduce((a,b)=>a+b,0);
   form.querySelector('#budget-preview').innerHTML = h('budgetLine',{total:money(total),person:item.members.length?money(total/item.members.length):'—'});
   if (!item.start || !item.end || item.start>item.end || Date.parse(item.end)-Date.parse(item.start)>366*86400000) {
@@ -52,7 +56,13 @@ export function preview(form,state) {
     return;
   }
   const warnings = conflicts(item,state);
-  form.querySelector('#form-conflicts').innerHTML = warnings.exclusion.map(row=>'<p>'+h('conflictExclusion',{title:row.title})+'</p>').join('')+
+  item.id=form.dataset.rowId;
+  const blocked=item.status==='rejected'?[]:clashes(state,item);
+  const next=blocked.length?alternative(state,item):null;
+  form.querySelector('#form-conflicts').innerHTML = (blocked.length?
+    '<p>'+h('collision')+' · '+blocked.map(x=>e(x.title??x.name)).join(', ')+'</p>'+
+    (next?'<button class="secondary" type="button" data-shift="'+next+'">'+h('moveTo')+' '+next+'</button>':h('noAlternative')):'')+
+    warnings.exclusion.map(row=>'<p>'+h('conflictExclusion',{title:row.title})+'</p>').join('')+
     (warnings.away.length?'<p>'+h('awayWarning',{names:warnings.away.join(', ')})+'</p>':'')+
       (warnings.missed.length ? '<p>'+h('missed',{count:warnings.missed.length})+'</p>' : '')+
       (warnings.uncertain.length ? '<p>'+h('schoolPendingConflict')+'</p>' : '')+

@@ -1,5 +1,6 @@
 import {add, bounds, days, includes, overlaps, weekend} from './dates.js';
 import {works,atHome} from './rhythm.js';
+import {account,canUse,spend,units} from './allowance.js';
 export const leaveTypes = ['cp','rtt','remote','trip','activity'];
 /** Return working days, excluding weekends and public holidays. */
 export function workingDays(range, holidays) {
@@ -8,13 +9,8 @@ export function workingDays(range, holidays) {
 }
 /** Count distinct leave days per member and bucket in the active year. */
 export function leaveDates(state, id, type) {
-  const year = bounds(state.year);
-  const selected = state.vacations.filter(item => item.status!=='rejected' && item.members.includes(id) && overlaps(item,year));
   const member=state.family.find(p=>p.id===id);
-  const charged = item => workingDays({start:item.start > year.start ? item.start : year.start,end:item.end < year.end ? item.end : year.end},state.holidays).filter(d=>works(member,d));
-  const rtt = new Set(selected.filter(item => item.type === 'rtt').flatMap(charged));
-  if (type === 'rtt') return [...rtt].sort();
-  return [...new Set(selected.filter(item => ['cp','trip'].includes(item.type)).flatMap(charged))].filter(date => !rtt.has(date)).sort();
+  return member?[...account(state,member).mask[type].keys()].sort():[];
 }
 /** Rank continuous breaks by duration per new leave day needed by both parents. */
 export function optimize(state) {
@@ -22,11 +18,8 @@ export function optimize(state) {
   const work = new Set(workingDays(year,state.holidays));
   const parents = state.family.filter(member => member.role === 'parent');
   if (!parents.length) return [];
-  const existing = parents.map(parent => {
-    const cp = leaveDates(state,parent.id,'cp'), rtt = leaveDates(state,parent.id,'rtt');
-    return {member:parent,days:new Set([...cp,...rtt]), available:{cp:Math.max(0,(parent.cp ?? 25)-cp.length),rtt:Math.max(0,(parent.rtt ?? 10)-rtt.length)}};
-  });
-  const blocked = new Set([...days(year.start,year.end)].filter(date => state.exclusions.some(item => includes(item,date))));
+  const existing=parents.map(member=>({member,...account(state,member)}));
+  const blocked = new Set([...days(year.start,year.end)].filter(date => state.exclusions.some(item => includes(item,date))||state.family.some(p=>p.role==='child'&&!atHome(p,date))));
   const options = [];
   for (const start of days(year.start,year.end)) {
     if ((start !== year.start && !work.has(add(start,-1)) && !blocked.has(add(start,-1))) || blocked.has(start)) continue;
@@ -35,9 +28,17 @@ export function optimize(state) {
       if (end > year.end || blocked.has(end)) break;
       if (duration < 4 || (end !== year.end && !work.has(add(end,1)) && !blocked.has(add(end,1)))) continue;
       const requested = [...days(start,end)].filter(date => work.has(date));
-      const costs = existing.map(parent => requested.filter(date => works(parent.member,date) && !parent.days.has(date)).length);
+      const needed=existing.map(p=>requested.filter(d=>works(p.member,d)&&!p.off.has(d)));
+      const costs=needed.map((dates,i)=>dates.reduce((s,d)=>s+1-units(existing[i].busy.get(d)),0));
       const cost = Math.max(...costs);
-      const type = ['cp','rtt'].find(bucket => costs.every((count,index) => count <= existing[index].available[bucket]));
+      const type = ['cp','rtt'].find(bucket => existing.every((p,i)=>{
+        const copy={...p,credit:[...p.credit]};
+        return needed[i].every(d=>{
+          const amount=1-units(p.busy.get(d));
+          if(!canUse(copy,bucket,d,amount))return false;
+          spend(copy,bucket,d,amount);return true;
+        });
+      }));
       if (!cost || cost > 5 || !type) continue;
       const school = requested.every(date => state.schoolHolidays.some(item => includes(item,date)));
       const holiday = state.holidays.find(item => includes({start,end},item.date) && !weekend(item.date));

@@ -133,7 +133,7 @@ function render() {
   options = optimize(calendarState);
   index = dayIndex(calendarState);
   const zone = state.customArea||zoneName(state.zone,state.territory);
-  $('#header').innerHTML = `<div class="topbar"><a class="brand" href="#main"><img class="brand-icon" src="./assets/escale.svg?v=14" width="43" height="43" alt=""><span>Escale<small>${h('brandSubtitle')} · v2.3</small></span></a>
+  $('#header').innerHTML = `<div class="topbar"><a class="brand" href="#main"><img class="brand-icon" src="./assets/escale.svg?v=14" width="43" height="43" alt=""><span>Escale<small>${h('brandSubtitle')} · v2.3.1</small></span></a>
   <nav aria-label="${h('navigation')}"><a href="#planning" class="nav-current">${icon('calendar')}${h('calendar')}</a><a href="#overview" id="overview-link">${icon('compass')}${h('dashboard')}</a><a href="#ponts">${icon('sparkle')}${h('navBridges')}</a><a href="#travel">${h('travel')}</a><a href="#agenda">${icon('list')}${h('agenda')}</a>${native?'':`<a href="#downloads">${icon('download')}${h('downloads')}</a>`}</nav>
   <div class="header-actions">${button('search','search','search','icon-button desktop-search',true)}<div class="language-switch" role="group" aria-label="${h('language')}">${['fr','en','es'].map(code=>`<button type="button" lang="${code}" data-action="language-${code}" aria-pressed="${code===language}">${code.toUpperCase()}</button>`).join('')}</div><button type="button" data-action="export" class="secondary" aria-label="${h('export')}" title="${h('export')}">${icon('download')}${h('export')}</button>${button('settings','settings','settings','icon-button',true)}</div></div>`;
   const mobile=$('#mobile-nav');
@@ -184,10 +184,10 @@ function render() {
   reminders.update();
   $('#travel').innerHTML=travelBoard(state,false);
   if (!native) {
-    const release = 'https://github.com/alain-cloud/escale-vacances/releases/download/v2.0.0/';
+    const release = 'https://github.com/alain-cloud/escale-vacances/releases/download/v2.3.1/';
     const downloads = $('#downloads');
     downloads.hidden=false;
-    downloads.innerHTML = `<div class="section-head"><h2 id="downloads-title">${h('downloads')} · v2.0.0</h2></div>
+    downloads.innerHTML = `<div class="section-head"><h2 id="downloads-title">${h('downloads')} · v2.3.1</h2></div>
       <div class="download-grid">
         <article class="download-card"><h3>Android</h3><p>${h('downloadAndroidHelp')}</p><a class="primary" href="${release}Escale-Android.apk">${icon('download')}${h('downloadApk')}</a></article>
         <article class="download-card"><h3>iPhone / iPad</h3><p>${h('installIosHelp')}</p><a class="secondary" href="${release}Escale-iOS-Simulator-arm64.zip">${icon('download')}${h('downloadIosSimulator')}</a><small>${h('iosSimulatorHelp')}</small></article>
@@ -447,7 +447,7 @@ const actions = {
     if(!full)window.scrollTo(0,ui.scroll??0);
   },
   finance:()=>{open(t('finance'),financePanel(state));bindFinance($('.finances'));},
-  xlsx:()=>exportExpenses(state),
+  xlsx:()=>exportExpenses(state,exportFile),
   copyBalance:async btn=>{
     const row=btn.closest('[data-member]'),member=state.family.find(m=>m.id===row.dataset.member);
     if(!member){notice(t('emptyParents'));return;}
@@ -477,6 +477,10 @@ const actions = {
     const paper=document.createElement('article');
     paper.id='journal';
     paper.innerHTML=journal(state.vacations.find(v=>v.id===btn.dataset.id),state);
+    if(native){
+      const html='<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><style>body{font:16px/1.5 system-ui;margin:2em;overflow-wrap:anywhere}header{color:#174c95}p{white-space:pre-wrap}</style>'+paper.outerHTML;
+      return exportFile('Escale-'+state.year+'.html',html,'text/html');
+    }
     document.body.append(paper);
     try{window.print();}finally{paper.remove();}
   },
@@ -845,10 +849,14 @@ async function boot() {
     Object.assign(state,baseline(state));
   }
   render();
+  $('#startup').remove();
   setInterval(()=>{
     if(!document.hidden&&!dialog.open&&!drag&&$('#intro').dataset.day!==today())render();
   },60000);
   if (state.mode==='internet') refresh();
   refreshReligious();
 }
-boot().catch(()=>{ $('#main').textContent='Impossible de charger Escale. / Escale could not load.'; });
+boot().catch(error=>{
+  console.error('Escale startup',error);
+  document.querySelector('#startup')?.classList.add('failed');
+});

@@ -77,3 +77,24 @@ clearArchive();
 assert.deepEqual(snapshots(),[]);
 assert.deepEqual(load(),base);
 console.log('✓ Rotation et suppression des copies sans perte du planning actif');
+
+// Both packaged WebViews inject Plugins without the npm registerPlugin helper.
+globalThis.Capacitor={isNativePlatform:()=>true,Plugins:{}};
+const mobile=await import('../js/modules/mobile.js?native-test');
+assert.equal(mobile.native,true);
+await assert.rejects(mobile.shareFile('test.json','{}'),/Native export unavailable/);
+let written,shared;
+globalThis.Capacitor.Plugins={
+  Filesystem:{writeFile:async options=>{written=options;return {uri:'file:///cache/'+options.path};}},
+  Share:{share:async options=>{shared=options;}}
+};
+await mobile.shareFile('plan.json','{"title":"Été"}');
+assert.equal(written.data,'{"title":"Été"}');
+assert.equal(written.encoding,'utf8');
+assert.deepEqual(shared.files,['file:///cache/exports/plan.json']);
+const bytes=Uint8Array.from({length:18000},(_,i)=>i%256);
+await mobile.shareFile('costs.xlsx',new Blob([bytes]));
+assert.equal(written.encoding,undefined);
+assert.deepEqual(Buffer.from(written.data,'base64'),Buffer.from(bytes));
+delete globalThis.Capacitor;
+console.log('✓ Démarrage natif sans registerPlugin, partage texte et binaire');

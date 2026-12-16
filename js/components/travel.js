@@ -1,3 +1,4 @@
+import {native} from '../modules/mobile.js';
 import {e,h,range,icon} from '../ui.js?v=23';
 import {bounds,overlaps} from '../modules/dates.js';
 
@@ -39,7 +40,7 @@ export function travelBoard(state,readonly){
         ${packing.map((r,i)=>`<label class="inline"><input type="checkbox" data-pack="${i}" data-trip="${e(v.id)}" ${r.done?'checked':''} ${readonly?'disabled':''}>${e(r.description)}</label>`).join('')}`:''}
       <div class="trip-tools">
       ${trip.destination?`<button class="secondary" data-action="atlas" data-id="${e(v.id)}">${icon('pin')}${h('atlas')}</button>`:''}
-      <button class="secondary" data-action="journal" data-id="${e(v.id)}">${icon('download')}${h('journal')}</button>
+      <button class="secondary" data-action="journal" data-id="${e(v.id)}">${icon('download')}${h(native?'mobileJournal':'journal')}</button>
       ${readonly?'':`<button class="secondary" data-edit="vacations" data-id="${e(v.id)}">${h('edit')}</button>`}</div>${trip.destination?`<small>${h('atlasPrivacy')}</small>`:''}</article>`;
     }).join('')}</div>`;
 }
@@ -47,7 +48,7 @@ export function travelBoard(state,readonly){
 export function journal(v,state){
   const trip=v.travel??{};
   const people=state.family.filter(p=>v.members.includes(p.id)).map(p=>p.name);
-  return `<header><strong>ESCALE ⛵ · ${h('journal')}</strong><h1>${e(v.title)}</h1>
+  return `<header><strong>ESCALE ⛵ · ${h(native?'mobileJournal':'journal')}</strong><h1>${e(v.title)}</h1>
     <p>${e(trip.destination)} · ${e(range(v,state))}</p><p>${e(people.join(' · '))}</p></header>
     ${groups.map(key=>trip[key]?.length?`<h2>${h(key)}</h2>${trip[key].map(r=>
       `<p><b>${key==='packing'?(r.done?'☑':'☐'):e(r.when+' '+r.hour)}</b> ${e(r.description)} ${e(r.reference)}</p>`).join('')}`:'').join('')}

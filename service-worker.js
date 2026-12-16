@@ -1,9 +1,9 @@
-const VERSION = 23;
+const VERSION = 24;
 const CACHE = 'escale-shell-v'+VERSION;
 const scope = self.registration.scope;
 const index = new URL('index.html',scope).href;
 const shell = [
-  'index.html','manifest.webmanifest','css/styles.css?v=23',
+  'index.html','manifest.webmanifest','css/styles.css?v=24',
   'assets/escale.svg?v=14','assets/riviera.webp',
   ...[180,192,512].map(size=>'assets/escale-icon-'+size+'.png'),
   'js/app.js?v='+VERSION,'js/ui.js?v=23','js/components/eventForm.js','js/components/finance.js','js/components/workspace.js',

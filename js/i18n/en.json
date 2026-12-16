@@ -504,5 +504,6 @@
   "amountFX": "Amount",
   "baseFX": "From currency",
   "quoteFX": "To currency",
-  "copyBalance": "Use previous balance"
+  "copyBalance": "Use previous balance",
+  "mobileJournal": "Travel journal"
 }

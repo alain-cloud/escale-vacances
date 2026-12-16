@@ -504,5 +504,6 @@
   "amountFX": "Importe",
   "baseFX": "Moneda original",
   "quoteFX": "Moneda final",
-  "copyBalance": "Usar saldo anterior"
+  "copyBalance": "Usar saldo anterior",
+  "mobileJournal": "Diario de viaje"
 }

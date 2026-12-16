@@ -464,5 +464,6 @@
   "amountFX": "Montant",
   "baseFX": "Devise de départ",
   "quoteFX": "Devise cible",
-  "copyBalance": "Reprendre le solde précédent"
+  "copyBalance": "Reprendre le solde précédent",
+  "mobileJournal": "Carnet de voyage"
 }

@@ -636,3 +636,10 @@ fieldset legend {font-weight:700}
 #intro[data-season=winter] .zone-pill {background:#164581}
 #intro[data-season=spring] .zone-pill {background:#205672}
 #intro[data-season=autumn] .zone-pill {background:#884125}
+
+#startup {margin:20px auto;max-width:42rem;padding:20px;line-height:1.55}
+#startup a {display:block;color:var(--soft-ink);padding:10px 0;text-decoration:underline}
+#startup:not(.failed) div {animation:startup-help 0s 6s both}
+#startup.failed p {display:none}
+@keyframes startup-help {from {visibility:hidden} to {visibility:visible}}
+.native-app #mobile-nav {padding-bottom:calc(6px + var(--safe-area-inset-bottom,env(safe-area-inset-bottom,0px)))}

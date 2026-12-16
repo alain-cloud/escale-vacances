@@ -1,6 +1,5 @@
 import {currencies,categories,totals,fuel} from '../modules/finance.js';
 import {workbook} from '../modules/workbook.js';
-import {download} from '../modules/storage.js';
 import {e,h,t,money,button} from '../ui.js?v=23';
 
 const numeric=(name,value='',step='0.01')=>`<label><span>${h(name)}</span><input type="number" min="0" max="10000000000" step="${step}" name="${name}" value="${e(value)}"></label>`;
@@ -35,14 +34,14 @@ export function splitHTML(v){
   ${x.transfers.map(r=>`<p><b>${e(r.from)} → ${e(r.to)}</b> · ${money(r.amount)}</p>`).join('')}`;
 }
 const entries=state=>state.vacations.filter(v=>v.status!=='rejected'&&v.start.startsWith(state.year+'-'));
-export function exportExpenses(state){
+export function exportExpenses(state,exportFile){
   const rows=[['title','destination','start','currency',...categories,'planned','actual','limit','deposit','paidTotal','outstanding','payer','shareCost','paid'].map(k=>t(k))];
   for(const v of entries(state)){
     const x=totals(v);
     rows.push([v.title,v.travel?.destination,v.start,state.currency??'EUR',...categories.map(k=>v.budget?.[k]??0),x.planned,v.actual,v.finance?.limit,x.rows.reduce((s,p)=>s+p.deposit,0),x.paid,x.remaining]);
     for(const p of x.rows)rows.push([v.title,...Array(rows[0].length-4).fill(''),p.name,p.share,p.deposit+p.paid]);
   }
-  download('Escale-'+state.year+'.xlsx',workbook(rows),'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
+  return exportFile('Escale-'+state.year+'.xlsx',workbook(rows),'application/vnd.openxmlformats-officedocument.spreadsheetml.sheet');
 }
 export function financePanel(state){
   const list=entries(state).sort((a,b)=>totals(a).total-totals(b).total);

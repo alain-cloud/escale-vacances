@@ -4,17 +4,29 @@
 
 Escale helps families in France plan a year of time off. Compare public holidays with school breaks, find long weekends that fit each parent’s leave balance, and keep trips, budgets and family events on one calendar.
 
-**[Open Escale](https://escale.alaeddinenajjar.com/)** · [Downloads](https://escale.alaeddinenajjar.com/#downloads) · [Native builds 2.0.0](https://github.com/alain-cloud/escale-vacances/releases/tag/v2.0.0) · [Browser tests](https://escale.alaeddinenajjar.com/tests.html)
+**[Open Escale](https://escale.alaeddinenajjar.com/)** · [Downloads](https://escale.alaeddinenajjar.com/#downloads) · [Native builds 2.3.1](https://github.com/alain-cloud/escale-vacances/releases/tag/v2.3.1) · [Browser tests](https://escale.alaeddinenajjar.com/tests.html)
 
-**Escale web 2.3.0** adds a customizable dashboard, half-day leave and accrual planning, and shared trip budgets with Excel export. The website and mobile packages store plans locally. There are no accounts or automatic sync. Both native packages use version 2.0.0 (build 6). The Android APK is a debug build and the iOS archive targets the arm64 simulator. Export a JSON backup before upgrading.
+**Escale 2.3.1** adds a customizable dashboard, half-day leave and accrual planning, and shared trip budgets with Excel export. The website and mobile packages store plans locally. There are no accounts or automatic sync. Both native packages use version 2.3.1 (build 7). The Android APK is a debug build and the iOS archive targets the arm64 simulator. Export a JSON backup before upgrading.
 
 Escale uses French, English or Spanish based on your browser language, with French as the fallback. Your selection is saved on this device. Choose **EN** to follow the English instructions below. Escale saves your plans on the device you use. Export a JSON backup before changing devices or clearing browser data.
 
 [Compare years](#compare-two-years) · [Heatmap](#leave-heatmap) · [Installation](#installation) · [Planning](#plan-your-year) · [Search](#global-search-and-filters) · [Rescheduling](#move-leave-and-trips) · [Calendars](#google-calendar-and-outlook) · [Notifications](#browser-reminders) · [Travel](#travel-planning) · [Sharing](#share-a-plan-with-family) · [Dashboard](#dashboard) · [Annual planner](#annual-planner) · [Leave calculations](#how-leave-is-counted) · [Calendar data](#calendar-data) · [Backups](#backups-and-exports) · [Development](#local-development) · [Mobile builds](#mobile-builds) · [Deployment](#github-pages-deployment) · [Troubleshooting](#troubleshooting)
 
-## Web releases 2.1 to 2.3
+## Mobile startup fix in 2.3.1
 
-The static website runs the new tools in your browser. The downloadable Android and iOS Simulator packages remain at **2.0.0 (build 6)**. Use the web app for the new features. Keep a JSON backup before moving data between versions. Older editors can discard fields introduced by a newer version.
+If Android only shows the banner and empty panels, install the new APK over the previous official test build. Keep the existing app and its storage in place. The package ID and signing certificate are unchanged from 2.0.0. If installation fails, avoid uninstalling or clearing storage until you have a backup.
+
+The native app now opens the planner independently of the export plugins. A startup recovery panel offers a retry and a link to the web version. Browser and app storage are separate. A browser session does not automatically recover a native plan.
+
+Use **Export** for JSON, CSV, ICS or Excel files through the system share interface. Trip journals are shared as standalone HTML in the native apps. The website supports print to PDF. Review personal information before sharing.
+
+### Verification
+
+The 2.0.0 banner-only issue was reproduced on an Android 36 emulator. Installing build 7 over the old APK restored the calendar. A new offline entry survived a cold restart and appeared in the exported workbook. The iOS workflow checks the arm64 simulator platform, version, application ID and bundled assets. To check a new build, launch it with networking disabled, open Calendar, save a test entry, restart and verify the exported data.
+
+## Releases 2.1 to 2.3
+
+The static website runs the new tools in your browser. Android and iOS Simulator now bundle the same planning features. Keep a JSON backup before moving data between versions. Older editors can discard fields introduced by a newer version.
 
 ### 2.1 · Personal workspace
 
@@ -69,9 +81,9 @@ Choose a banner title, accent, display size, visible sections, theme, first week
 | Platform | How to get started |
 | --- | --- |
 | Desktop or mobile browser | Open [Escale](https://escale.alaeddinenajjar.com/) and let the first online load finish so the browser can cache the app for offline use. |
-| Android 7 or later | Download the [Android test APK](https://github.com/alain-cloud/escale-vacances/releases/download/v2.0.0/Escale-Android.apk), open it and follow the Android installation prompts. This build uses a debug signature. If you grant temporary installation permission to your browser or file manager, revoke it afterward. |
+| Android 7 or later | Download the [Android test APK](https://github.com/alain-cloud/escale-vacances/releases/download/v2.3.1/Escale-Android.apk), open it and follow the Android installation prompts. This build uses a debug signature. If you grant temporary installation permission to your browser or file manager, revoke it afterward. |
 | iPhone or iPad | Open [Escale in Safari](https://escale.alaeddinenajjar.com/), tap **Share → Add to Home Screen**, enable **Open as Web App** if offered, then tap **Add**. Launch the home-screen app once while online. |
-| iOS Simulator on an Apple Silicon Mac | Download the [arm64 simulator ZIP](https://github.com/alain-cloud/escale-vacances/releases/download/v2.0.0/Escale-iOS-Simulator-arm64.zip), unzip it, start an iPhone simulator in Xcode 26 or later and drag `App.app` onto the simulator. |
+| iOS Simulator on an Apple Silicon Mac | Download the [arm64 simulator ZIP](https://github.com/alain-cloud/escale-vacances/releases/download/v2.3.1/Escale-iOS-Simulator-arm64.zip), unzip it, start an iPhone simulator in Xcode 26 or later and drag `App.app` onto the simulator. |
 
 **Physical iPhones and iPads** can use the home-screen web app. The ZIP runs only in the simulator. A native device release requires Apple signing and a distribution channel such as TestFlight or the App Store.
 
@@ -191,7 +203,7 @@ The heatmap asks how much shared time off one additional leave date would create
 - Grey marks dates already free. Pink marks blackouts. Stripes indicate insufficient allowance or no parent.
 - Each date is evaluated independently, including past dates for comparison. The map does not book leave or apply the annual planner’s optional budget and reserve targets.
 
-The comparison runs in the browser and works with cached or bundled data offline. Both v2.0.0 apps include year comparison and the heatmap.
+The comparison runs in the browser and works with cached or bundled data offline. Both v2.3.1 apps include year comparison and the heatmap.
 
 ## Dashboard
 

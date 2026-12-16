@@ -1,5 +1,5 @@
 import {add, bounds, days, includes, overlaps, weekend} from './dates.js';
-import {works,atHome} from './rhythm.js';
+import {onDuty,atHome,workSet,onBreak} from './rhythm.js';
 import {account,canUse,spend,units} from './allowance.js';
 export const leaveTypes = ['cp','rtt','remote','trip','activity'];
 /** Return working days, excluding weekends and public holidays. */
@@ -15,7 +15,7 @@ export function leaveDates(state, id, type) {
 /** Rank continuous breaks by duration per new leave day needed by both parents. */
 export function optimize(state) {
   const year = bounds(state.year);
-  const work = new Set(workingDays(year,state.holidays));
+  const work = workSet(state);
   const parents = state.family.filter(member => member.role === 'parent');
   if (!parents.length) return [];
   const existing=parents.map(member=>({member,...account(state,member)}));
@@ -28,7 +28,7 @@ export function optimize(state) {
       if (end > year.end || blocked.has(end)) break;
       if (duration < 4 || (end !== year.end && !work.has(add(end,1)) && !blocked.has(add(end,1)))) continue;
       const requested = [...days(start,end)].filter(date => work.has(date));
-      const needed=existing.map(p=>requested.filter(d=>works(p.member,d)&&!p.off.has(d)));
+      const needed=existing.map(p=>requested.filter(d=>onDuty(state,p.member,d)&&!p.off.has(d)));
       const costs=needed.map((dates,i)=>dates.reduce((s,d)=>s+1-units(existing[i].busy.get(d)),0));
       const cost = Math.max(...costs);
       const type = ['cp','rtt'].find(bucket => existing.every((p,i)=>{
@@ -77,10 +77,10 @@ export function occurrences(events, range) {
 export function conflicts(item,state) {
   const exclusion = state.exclusions.filter(other => overlaps(item,other));
   const schoolDays = item.type !== 'remote' && state.family.some(member => member.schooled !== false && member.role === 'child' && item.members.includes(member.id))
-    ? workingDays(item,state.holidays).filter(date => !state.schoolHolidays.some(period => includes(period,date))) : [];
+    ? workingDays(item,state.holidays).filter(date => state.family.some(p=>p.role==='child'&&p.schooled!==false&&item.members.includes(p.id)&&!onBreak(state,p,date))) : [];
   const uncertain = schoolDays.filter(date=>state.schoolPending && includes(state.schoolPending,date));
   const missed = schoolDays.filter(date=>!uncertain.includes(date));
-  const away=state.family.filter(p=>p.role==='child'&&p.custody&&item.members.includes(p.id)&&
+  const away=state.family.filter(p=>p.role==='child'&&(p.custody||p.custodyCycle)&&item.members.includes(p.id)&&
     [...days(item.start,item.end)].some(date=>!atHome(p,date))).map(p=>p.name);
   return {away,exclusion,missed,uncertain,events:item.type === 'trip' ? occurrences(state.events,item) : []};
 }

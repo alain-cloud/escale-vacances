@@ -6,11 +6,40 @@ Escale helps families in France plan a year of time off. Compare public holidays
 
 **[Open Escale](https://escale.alaeddinenajjar.com/)** · [Downloads](https://escale.alaeddinenajjar.com/#downloads) · [Native builds 2.3.1](https://github.com/alain-cloud/escale-vacances/releases/tag/v2.3.1) · [Browser tests](https://escale.alaeddinenajjar.com/tests.html)
 
-**Escale 2.3.1** adds a customizable dashboard, half-day leave and accrual planning, and shared trip budgets with Excel export. The website and mobile packages store plans locally. There are no accounts or automatic sync. Both native packages use version 2.3.1 (build 7). The Android APK is a debug build and the iOS archive targets the arm64 simulator. Export a JSON backup before upgrading.
+**Escale web 2.6.0** adds a care simulator and multiple households, encrypted local storage, weekly and Gantt views, and a redesigned dashboard. The website and mobile packages store plans locally. There are no accounts or automatic sync. Both native packages use version 2.3.1 (build 7). The Android APK is a debug build and the iOS archive targets the arm64 simulator. Export a JSON backup before upgrading.
 
 Escale uses French, English or Spanish based on your browser language, with French as the fallback. Your selection is saved on this device. Choose **EN** to follow the English instructions below. Escale saves your plans on the device you use. Export a JSON backup before changing devices or clearing browser data.
 
 [Compare years](#compare-two-years) · [Heatmap](#leave-heatmap) · [Installation](#installation) · [Planning](#plan-your-year) · [Search](#global-search-and-filters) · [Rescheduling](#move-leave-and-trips) · [Calendars](#google-calendar-and-outlook) · [Notifications](#browser-reminders) · [Travel](#travel-planning) · [Sharing](#share-a-plan-with-family) · [Dashboard](#dashboard) · [Annual planner](#annual-planner) · [Leave calculations](#how-leave-is-counted) · [Calendar data](#calendar-data) · [Backups](#backups-and-exports) · [Development](#local-development) · [Mobile builds](#mobile-builds) · [Deployment](#github-pages-deployment) · [Troubleshooting](#troubleshooting)
+
+## Web releases 2.4 to 2.6
+
+These features run on GitHub Pages with no application server. The downloadable native builds remain at 2.3.1. Use the website or install its PWA for these features. Keep the original encrypted backup if transferring a plan to an older client.
+
+### 2.6 · Family schedules and care
+
+1. Open **Privacy and households → Manage households**. Name a new household to start a separate plan, or select an existing one and switch. Each has its own people, calendar, history and copies. Switching reloads the app. A single device lock covers all households.
+2. Open **Care simulator → Schedules and care**. Choose each person's cycle start. A parent working two days, two nights and three days off can enter `DDNN---`. A child staying three days and leaving for two can use `11100`. Patterns repeat in both directions for up to 56 positions. Blank patterns use the existing schedule.
+3. A work country overrides the household holiday calendar. Enter that parent's holidays manually as comma-separated ISO dates. A child can use the household zone, separate A/B/C data for bundled years, or custom school breaks such as `2027-02-13/2027-02-28`. Check missing school dates before relying on estimates.
+4. Add relatives or camps with inclusive dates, weekdays and a daily fee per child. Review the monthly or annual table and filter unresolved dates. The cheapest available provider is selected automatically. An uncovered day uses the fallback rate. Confirm arrangements with the provider yourself.
+5. Check the six indicators. Shared days and the longest run count days together outside exclusions. Fairness compares days used, while balance compares fractions used. Coverage counts days covered by parents or a provider. Budget fit compares the annual limit with estimated care and trip costs, capped at 100%. A dash means information is missing or the comparison does not apply.
+
+Night shifts count as unavailable for that date. Complementary half-days can cover a day. Remote work alone needs confirmation. Select a suggested saving to review a prefilled leave request before saving. Suggestions are independent estimates and do not reserve leave or book care.
+
+### 2.5 · Privacy and recovery
+
+- On first launch the site migrates the previous plan and copies to IndexedDB, then removes their old local storage entries after a successful write. Browser preferences and public calendar caches stay separate. Use one editing tab at a time. If a stale tab cannot save, export its changes before reloading.
+- In **Privacy and households**, review local size, copy count and last snapshot. Copies aged seven days or more trigger a reminder. A local copy can disappear with browser data. Store an encrypted download separately.
+- Under **Auto-lock**, choose a long passphrase (minimum eight characters) and 1–120 idle minutes. The app encrypts the workspace with AES-GCM using PBKDF2-SHA-256 and a random salt. Until enabled, local storage is unencrypted. Changing or removing protection requires the current code. There is no recovery service.
+- Compatible HTTPS browsers can enroll a platform credential with WebAuthn PRF. The device may request biometrics or its own PIN. Keep your passphrase. Re-enroll after changing it. Lock before handing over the device. Guest view shows dates and titles from the protected plan. The discreet view hides amounts and titles. These are display modes within a local browser session.
+- **Download all households** creates an encrypted JSON file with a separate password of at least 12 characters. It includes plans, snapshots, trash and history, excluding device settings and unlock credentials. **Restore all households** replaces the entire workspace after validation and confirmation, keeping the receiving device's lock settings. Ordinary single-plan exports remain readable without a password.
+- Review up to 200 recent changes per household. Restore deleted calendar entries from **Trash** within 30 days. Expired entries are cleared on load or change. Family members require a previous snapshot. Check existing entries before restoring.
+
+### 2.4 · Calendar and performance
+
+Use **Week** for daily schedules or **Gantt** for periods across the year. Navigate with the mini calendar, resize the desktop divider with the pointer or arrow keys, and use the floating plus for quick entry. Press Ctrl+K or Cmd+K to search. The seasonal illustration adapts to your next trip, with dates, countdown and remaining budget when available. Opening the map requests weather for the destination and adds the first forecast high to the banner.
+
+The interface supports system theme and reduced motion. The care simulator loads on demand. Annual scenarios run in a module worker with a main-thread fallback. The service worker caches versioned assets for offline use. **Performance** reports elapsed startup time including unlock, recent render time, worker support and estimated workspace size. Run `npm test` for regression checks including offline resources, schedule rules, costs, trash and encrypted backup round trips.
 
 ## Mobile startup fix in 2.3.1
 
@@ -26,7 +55,7 @@ The 2.0.0 banner-only issue was reproduced on an Android 36 emulator. Installing
 
 ## Releases 2.1 to 2.3
 
-The static website runs the new tools in your browser. Android and iOS Simulator now bundle the same planning features. Keep a JSON backup before moving data between versions. Older editors can discard fields introduced by a newer version.
+The static website runs the new tools in your browser. Android and iOS Simulator 2.3.1 include the features through 2.3 described in this section. Keep a JSON backup before moving data between versions. Older editors can discard fields introduced by a newer version.
 
 ### 2.1 · Personal workspace
 
@@ -305,11 +334,12 @@ Three optional layers start disabled. Combine them freely without changing schoo
 
 ## Backups and exports
 
-Escale saves plans in local storage under `escale-planner-v1`. Each browser, site address and native installation has separate storage. Refreshing official calendars does not sync your plans across devices.
+Web 2.6 stores households in IndexedDB (`escale-vault`). Native 2.3.1 uses local storage under `escale-planner-v1`. Each browser, site address and native installation has separate storage. Refreshing official calendars does not sync your plans across devices.
 
 | Format | Use |
 | --- | --- |
-| JSON | Back up or transfer the complete plan. Keep this file private because it may contain names, travel dates, costs and notes. |
+| Encrypted JSON | Download and restore all households via **Privacy and households** on Web 2.6. |
+| Plain JSON | Back up or transfer the active plan. Keep this file private because it may contain names, travel dates, costs and notes. |
 | ICS | Add events and reminders to a calendar app. All-day entries use an exclusive end date in ICS. |
 | CSV | Review the individual dates deducted from leave balances, with duplicate charges removed. |
 | XLSX | Download expense details and reimbursement shares for the active year. |

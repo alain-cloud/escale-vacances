@@ -2,7 +2,7 @@ import {bounds,days,includes,weekend} from './dates.js';
 import {summary} from './annual.js';
 
 import {canUse,units} from './allowance.js';
-import {works} from './rhythm.js';
+import {onDuty} from './rhythm.js';
 export function analyze(plan) {
   const {year,family,exclusions,schoolPending}=plan;
   const stats=summary(plan);
@@ -17,7 +17,7 @@ export function analyze(plan) {
   const dates=[...days(year+'-01-01',year+'-12-31')].map(date=>{
     const work=stats.work.has(date);
     const blocked=exclusions.some(item=>includes(item,date));
-    const need=work?parents.filter(p=>works(p,date)&&!p.off.has(date)):[];
+    const need=work?parents.filter(p=>onDuty(plan,p,date)&&!p.off.has(date)):[];
     const free=!blocked&&(!work||parents.length>0&&!need.length);
     const possible=!blocked&&need.length>0&&need.every(p=>['cp','rtt'].some(type=>canUse(p,type,date,1-units(p.busy.get(date)))));
     const uncertain=!known||(schoolPending&&includes(schoolPending,date))||

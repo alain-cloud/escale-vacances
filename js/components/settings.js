@@ -1,6 +1,6 @@
 import {currencies} from '../modules/finance.js';
 import {territories} from '../modules/school.js';
-import {button,e,h,t} from '../ui.js?v=23';
+import {button,e,h,t} from '../ui.js?v=26';
 import {choices,field,input} from './eventForm.js';
 /** Display the school zone or DROM territory name. */
 export const zoneName = (zone,territory) => ['A','B','C'].includes(zone) ? t('zoneLabel',{zone}) : zone === 'DROM' ? territories[territory ?? 'guadeloupe'][0] : t('corse');
@@ -77,7 +77,7 @@ export function readSettings(form,state) {
       const old=state.family.find(m=>m.id===row.dataset.member);
       const carry={...old?.carry,[state.year]:Number(read('carry').value)},expiry={...old?.expiry};
       if(read('expires').value)expiry[state.year]=read('expires').value;else delete expiry[state.year];
-      return {carry,expiry,accrual:read('accrual').value===''?undefined:Number(read('accrual').value),id:row.dataset.member,name:read('memberName').value.trim(),role:read('role').value,color:read('color').value,cp:Number(read('cp').value),rtt:Number(read('rtt').value),workdays:[...row.querySelectorAll('[name=workday]:checked')].map(el=>Number(el.value)),
+      return {...old,carry,expiry,accrual:read('accrual').value===''?undefined:Number(read('accrual').value),id:row.dataset.member,name:read('memberName').value.trim(),role:read('role').value,color:read('color').value,cp:Number(read('cp').value),rtt:Number(read('rtt').value),workdays:[...row.querySelectorAll('[name=workday]:checked')].map(el=>Number(el.value)),
         custody:read('custody').value||undefined,schooled:read('schooled').checked};
     })};
 }

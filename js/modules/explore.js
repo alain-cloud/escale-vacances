@@ -7,6 +7,8 @@ export function searchRows(state,filters={},translate=k=>k) {
   const scope=filters.scope==='all'?{start:'0000-01-01',end:'9999-12-31'}:year;
   const period={start:filters.from||scope.start,end:filters.to||scope.end};
   const terms=normalize(filters.query??'').trim().split(/\s+/);
+  const names=new Map(state.family.map(p=>[p.id,p.name]));
+  const months=Array.from({length:12},(_,i)=>new Date(2024,i,1).toLocaleDateString(globalThis.document?.documentElement.lang??'fr',{month:'long'}));
   const rows=[];
   function append(section,item){
     const start=item.date??item.start,end=item.date??item.end;
@@ -20,7 +22,7 @@ export function searchRows(state,filters={},translate=k=>k) {
     if((filters.min&&amount<Number(filters.min))||(filters.max&&amount>Number(filters.max)))return;
     const title=item.title??item.name;
     const text=normalize([title,item.notes,start,end,translate(section),item.type&&translate(item.type),
-      trip?.destination,...state.family.filter(m=>item.members?.includes(m.id)).map(m=>m.name),
+      trip?.destination,...item.members?.map(id=>names.get(id))??[],months[Number(start.slice(5,7))-1],item.status&&translate(item.status),
       ...(trip?.stops??[]).map(r=>r.description),...(trip?.bookings??[]).flatMap(r=>[r.description,r.reference]),
       ...(trip?.packing??[]).map(r=>r.description)].join(' '));
     if(terms.every(word=>text.includes(word)))rows.push({section,item,title,start,end,amount});

@@ -3,6 +3,7 @@ import {validFinance,currencies} from './finance.js';
 import {account,withSlot} from './allowance.js';
 import {leaveTypes} from './optimizer.js';
 import {territories} from './school.js';
+import {validRhythm,validHelper} from './rhythm.js';
 const key = 'escale-planner-v1';
 const isObject = item => item && typeof item === 'object' && !Array.isArray(item);
 const string = value => typeof value === 'string';
@@ -36,8 +37,9 @@ export function validate(state) {
     !optional(state.headline,v=>string(v)&&v.length<=80) ||
     !optional(state.textSize,oneOf(['normal','large','compact','comfort'])) ||
     !optional(state.hiddenSections,v=>Array.isArray(v)&&v.every(oneOf(['compare','travel','downloads','agenda','sidebar']))))throw Error('settings');
+  if(!optional(state.careRate,amount)||!optional(state.helpers,v=>Array.isArray(v)&&v.every(validHelper)))throw Error('family');
   const checks = {
-    family: item => id(item) && label(item.name) && ['parent','child'].includes(item.role) && color(item.color) && optional(item.cp,amount) && optional(item.rtt,amount) && optional(item.custody,valid)
+    family: item => id(item) && validRhythm(item) && label(item.name) && ['parent','child'].includes(item.role) && color(item.color) && optional(item.cp,amount) && optional(item.rtt,amount) && optional(item.custody,valid)
       && optional(item.accrual,amount)
       && optional(item.carry,v=>isObject(v)&&Object.entries(v).every(([y,n])=>/^\d{4}$/.test(y)&&amount(n)))
       && optional(item.expiry,v=>isObject(v)&&Object.entries(v).every(([y,d])=>valid(d)&&d.slice(0,4)===y))

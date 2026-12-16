@@ -1,6 +1,6 @@
 import {currencies,categories,totals,fuel} from '../modules/finance.js';
-import {workbook} from '../modules/workbook.js';
-import {e,h,t,money,button} from '../ui.js?v=23';
+
+import {e,h,t,money,button} from '../ui.js?v=26';
 
 const numeric=(name,value='',step='0.01')=>`<label><span>${h(name)}</span><input type="number" min="0" max="10000000000" step="${step}" name="${name}" value="${e(value)}"></label>`;
 export function party(p={}){
@@ -34,7 +34,8 @@ export function splitHTML(v){
   ${x.transfers.map(r=>`<p><b>${e(r.from)} → ${e(r.to)}</b> · ${money(r.amount)}</p>`).join('')}`;
 }
 const entries=state=>state.vacations.filter(v=>v.status!=='rejected'&&v.start.startsWith(state.year+'-'));
-export function exportExpenses(state,exportFile){
+export async function exportExpenses(state,exportFile){
+  const {workbook}=await import('../modules/workbook.js');
   const rows=[['title','destination','start','currency',...categories,'planned','actual','limit','deposit','paidTotal','outstanding','payer','shareCost','paid'].map(k=>t(k))];
   for(const v of entries(state)){
     const x=totals(v);

@@ -1,8 +1,9 @@
 import {add,bounds,days,includes,today,weekday,weekend} from '../modules/dates.js';
 import {traditions} from '../modules/religious.js';
 import {occurrences} from '../modules/optimizer.js';
-import {button,e,h,format,t} from '../ui.js?v=23';
+import {button,e,h,format,t} from '../ui.js?v=26';
 import {works,atHome} from '../modules/rhythm.js';
+import {extraViews} from './studio.js';
 export const layers = ['holidays','schoolHolidays','vacations','events','weekends','exclusions','custody','partTime'];
 /** Build the date index used by the calendar and day details. */
 export function dayIndex(state) {
@@ -17,7 +18,7 @@ export function dayIndex(state) {
     }
   }
   return new Map([...days(year.start,year.end)].map(date => [date,{
-    custody:state.family.filter(p=>p.role==='child'&&p.custody&&atHome(p,date)).map(({name})=>({name})),
+    custody:state.family.filter(p=>p.role==='child'&&(p.custody||p.custodyCycle)&&atHome(p,date)).map(({name})=>({name})),
     partTime:state.family.filter(p=>p.role==='parent'&&!weekend(date)&&!works(p,date)).map(({name})=>({name})),
     holidays:state.holidays.filter(item => item.date === date),
     schoolHolidays:state.schoolHolidays.filter(item => includes(item,date)),
@@ -57,9 +58,10 @@ export function calendar(state,ui,index) {
     <div class="religious-notes" role="status">${sources.christian ? '<small>'+h('christianBasis')+'</small>' : ''}
     ${sources.muslim ? '<small>'+h('muslimEstimate')+'</small>' : ''}
     ${sources.jewish ? '<small>'+h(ui.religiousRequest?.year===state.year?'loading':sources.jewish.offline?'jewishOffline':'jewishSource',{source:t(sources.jewish.source)})+'</small>' : ''}</div></div>`;
-  return `<div class="section-head"><div><h2 id="calendar-title">${h('calendar')}</h2><p>${h('calendarHelp')}</p><span id="calendar-keys" class="sr-only">${h('calendarKeys')}</span></div><div class="segment" aria-label="${h('view')}"><button data-view="year" type="button" aria-pressed="${ui.view==='year'}">${h('annual')}</button><button data-view="month" type="button" aria-pressed="${ui.view==='month'}">${h('monthly')}</button></div></div>
+  return `<div class="section-head"><div><h2 id="calendar-title">${h('calendar')}</h2><p>${h('calendarHelp')}</p><span id="calendar-keys" class="sr-only">${h('calendarKeys')}</span></div><div class="segment" aria-label="${h('view')}"><button data-view="year" type="button" aria-pressed="${ui.view==='year'}">${h('annual')}</button><button data-view="month" type="button" aria-pressed="${ui.view==='month'}">${h('monthly')}</button>${['week','gantt'].map(k=>`<button data-view="${k}" aria-pressed="${ui.view===k}">${h(k)}</button>`).join('')}</div></div>
+  <div id="mini"></div>
   <div class="legend">${layers.map(layer=>`<button type="button" data-layer="${layer}" aria-pressed="${ui.layers.has(layer)}"><i class="dot ${layer}"></i>${h(layer)}</button>`).join('')}</div>
   ${religionControls}
   ${ui.view==='month' ? '<div class="month-nav">'+button('previous-month','previousMonth','left','icon-button',true)+button('next-month','nextMonth','right','icon-button',true)+'</div>' : ''}
-  <div class="months ${ui.view==='month' ? 'single' : ''}">${(ui.view==='year' ? Array.from({length:12},(_,i)=>i) : [ui.month]).map(month => monthGrid(state,month,ui,index)).join('')}</div>`;
+  ${['week','gantt'].includes(ui.view)?extraViews(state,ui,index):`<div class="months ${ui.view==='month' ? 'single' : ''}">${(ui.view==='year' ? Array.from({length:12},(_,i)=>i) : [ui.month]).map(month => monthGrid(state,month,ui,index)).join('')}</div>`}`;
 }

@@ -1,29 +1,47 @@
 import {account} from './modules/allowance.js';
 import {tools,help,wizard,widgets} from './components/workspace.js';
 import {financePanel,bindFinance,exportExpenses,party} from './components/finance.js';
-import {comparison} from './components/insights.js?v=23';
+import {comparison} from './components/insights.js?v=26';
 import {native,shareFile} from './modules/mobile.js';
 import {religiousDates,fetchJewishDates,traditions} from './modules/religious.js';
 import {add,bounds,overlaps,today,valid,weekday} from './modules/dates.js';
 import {fetchHolidays,holidays} from './modules/holidays.js';
 import {fetchSchool} from './modules/school.js';
 import {optimize} from './modules/optimizer.js';
-import {archive,snapshots,clearArchive,download,load,readCache,save,toCSV,toICS,validate,writeCache} from './modules/storage.js';
-import {calendar, dayIndex,layers} from './components/calendar.js?v=23';
-import {balances,recommendations} from './components/recommendations.js?v=23';
-import {timeline} from './components/timeline.js?v=23';
-import {collections,eventForm,preview,readEvent} from './components/eventForm.js?v=23';
-import {memberForm,readSettings,settings,zoneName} from './components/settings.js?v=23';
-import {button,e,format,h,icon,locale,officialName,range,t,uid} from './ui.js?v=23';
+import {download,readCache,toCSV,toICS,validate,writeCache} from './modules/storage.js';
+import {calendar, dayIndex,layers} from './components/calendar.js?v=26';
+import {balances,recommendations} from './components/recommendations.js?v=26';
+import {timeline} from './components/timeline.js?v=26';
+import {collections,eventForm,preview,readEvent} from './components/eventForm.js?v=26';
+import {memberForm,readSettings,settings,zoneName} from './components/settings.js?v=26';
+import {button,e,format,h,icon,locale,officialName,range,t,uid} from './ui.js?v=26';
 
-import {scenarios} from './modules/annual.js';
-import {dashboard,comparisons} from './components/dashboard.js?v=23';
+import {calculate} from './modules/runPlans.js';
+import * as vault from './modules/vault.js';
+import {privacy,startVault,lockTimer} from './components/privacy.js';
+import {hero,mini,shortcuts} from './components/studio.js';
+let introContext,initial,planRequest=0,lastState,lastLocale,loadTime=0,renderTime=0;
+const snapshots=()=>vault.current().copies;
+function archive(plan){
+  const home=vault.current();
+  home.copies=[{date:Date.now(),plan:structuredClone(plan)},...home.copies].slice(0,5);
+}
+const stop=()=>{sync?.abort();sync=null;ui.loading=false;};
+const withZones=plan=>({...plan,zones:localData.schoolHolidays?.[plan.year]??{}});
+
+import {dashboard,comparisons} from './components/dashboard.js?v=26';
 let plans,planState,problems=[];
-import {journal,atlas,travelBoard,travelRow} from './components/travel.js?v=23';
-import {calendarDialog,reminderCenter} from './components/integrations.js?v=23';
-import {mobileNav,searchDialog} from './components/explore.js?v=23';
+import {journal,atlas,travelBoard,travelRow} from './components/travel.js?v=26';
+import {calendarDialog,reminderCenter} from './components/integrations.js?v=26';
+import {mobileNav,searchDialog} from './components/explore.js?v=26';
 import {reschedule} from './modules/explore.js';
 let searchable;
+function reportFailure(){
+  const target=document.getElementById('toast');
+  if(target)target.textContent=t('actionError');
+}
+window.addEventListener('error',reportFailure);
+window.addEventListener('unhandledrejection',reportFailure);
 const $ = selector => document.querySelector(selector);
 const dialog = $('#dialog');
 const renderComparison=comparison($('#compare'),comparisonYear);
@@ -34,9 +52,10 @@ let language='fr', languageRequest=0;
 let saveFailed=false;
 let state, localData, options, index, active, sync, toastTimer, drag;
 const notice = message => {
+  if(!$('#toast'))return;
   $('#toast').textContent = message;
   clearTimeout(toastTimer);
-  toastTimer = setTimeout(()=>$('#toast').textContent='',6000);
+  toastTimer = setTimeout(()=>$('#toast')?.replaceChildren(),6000);
 };
 
 function preference(key, value) {
@@ -117,6 +136,8 @@ function baseline(state) {
     sources:{holidays:holidayRows?'local':'computed',schoolHolidays:schoolRows?'local':'missing'}};
 }
 function render() {
+  if(!$('#planning'))return;
+  const started=performance.now();
   const focus = document.activeElement;
   const focusKey = focus?.dataset.date ? '[data-date="'+focus.dataset.date+'"]'
     : focus?.dataset.action ? '[data-action="'+focus.dataset.action+'"]'
@@ -125,15 +146,18 @@ function render() {
   document.documentElement.dataset.theme = state.theme ?? 'light';
   Object.assign(document.documentElement.dataset,{palette:state.palette??'ocean',size:state.textSize??'normal',currency:state.currency??'EUR'});
   const regional = state.mode === 'file' ? null : regionalSchool(state);
-  const calendarState = {...state,schoolPending:regional?.pending,religious:religiousData()};
+  const calendarState = {...withZones(state),schoolPending:regional?.pending,religious:religiousData()};
   if (state.mode==='internet') {
     for (const section of ['holidays','schoolHolidays']) calendarState[section]=state[section].map(item=>({...item,name:officialName(item.name)}));
   }
   searchable=calendarState;
-  options = optimize(calendarState);
+  if(state!==lastState||language!==lastLocale){
+    lastState=state;lastLocale=language;
+    options=optimize(calendarState);
+  }
   index = dayIndex(calendarState);
   const zone = state.customArea||zoneName(state.zone,state.territory);
-  $('#header').innerHTML = `<div class="topbar"><a class="brand" href="#main"><img class="brand-icon" src="./assets/escale.svg?v=14" width="43" height="43" alt=""><span>Escale<small>${h('brandSubtitle')} · v2.3.1</small></span></a>
+  $('#header').innerHTML = `<div class="topbar"><a class="brand" href="#main"><img class="brand-icon" src="./assets/escale.svg?v=14" width="43" height="43" alt=""><span>Escale<small>${h('brandSubtitle')} · v2.6.0</small></span></a>
   <nav aria-label="${h('navigation')}"><a href="#planning" class="nav-current">${icon('calendar')}${h('calendar')}</a><a href="#overview" id="overview-link">${icon('compass')}${h('dashboard')}</a><a href="#ponts">${icon('sparkle')}${h('navBridges')}</a><a href="#travel">${h('travel')}</a><a href="#agenda">${icon('list')}${h('agenda')}</a>${native?'':`<a href="#downloads">${icon('download')}${h('downloads')}</a>`}</nav>
   <div class="header-actions">${button('search','search','search','icon-button desktop-search',true)}<div class="language-switch" role="group" aria-label="${h('language')}">${['fr','en','es'].map(code=>`<button type="button" lang="${code}" data-action="language-${code}" aria-pressed="${code===language}">${code.toUpperCase()}</button>`).join('')}</div><button type="button" data-action="export" class="secondary" aria-label="${h('export')}" title="${h('export')}">${icon('download')}${h('export')}</button>${button('settings','settings','settings','icon-button',true)}</div></div>`;
   const mobile=$('#mobile-nav');
@@ -143,14 +167,15 @@ function render() {
   mobile.querySelector('[href="#overview"]').onclick=()=>$('#overview>details').open=true;
   const intro = $('#intro');
   problems=tools(state,preference);
+  shortcuts(state,preference);
   updateNav();
   intro.dataset.day=today();
   const season=['winter','spring','summerBanner','autumn'][Math.floor((Number(today().slice(5,7))%12)/3)];
   intro.dataset.season=season;
-  const introKey = season+'|'+state.year+'|'+zone+'|'+language+'|'+state.headline;
-  if (intro.dataset.context !== introKey) {
-    intro.dataset.context = introKey;
-    intro.innerHTML = `<div class="intro-main"><div class="zone-pill">${icon('pin')}${h(season)} · ${state.customArea?e(zone):h('franceZone',{zone})}</div><h1>${state.headline?e(state.headline):h('hero',{year:state.year})}</h1><p>${h('heroHelp')}</p></div>
+  const introKey = [today(),season,state.year,zone,language,state.headline,JSON.stringify(state.vacations)].join('|');
+  if (introContext !== introKey) {
+    introContext = introKey;
+    intro.innerHTML = hero(state,season,zone)+`
   <div class="intro-actions"><div class="year-switch">${button('previous-year','previousYear','left','icon-button',true)}<strong>${state.year}</strong>${button('next-year','nextYear','right','icon-button',true)}</div>${button('create-leave','newPlan','plus','primary')}</div>`;
   }
   const overview=$('#overview');
@@ -168,21 +193,12 @@ function render() {
   } else delete overview.dataset.dirty;
   if (planState===state && plans) $('#comparisons').innerHTML=comparisons(plans,state);
   renderComparison(calendarState);
-  $('#planning').innerHTML = calendar(calendarState,ui,index);
-  $('#planning').classList.toggle('moving',!!ui.moving);
-  $('#planning .section-head').insertAdjacentHTML('afterend',`<div class="move-controls">
-    <button class="secondary" type="button" data-action="move" aria-pressed="${!!ui.moving}">${icon('move')}${h('moveLeave')}</button>
-    ${button('focusCalendar',document.body.classList.contains('calendar-focus')?'exitFocus':'focusCalendar','grid','secondary')}
-    <small>${h(ui.moving?'moveHelp':'moveHint')}</small></div>`);
-  if (regional) {
-    const links = regional.sources.map((url,i)=>`<a href="${e(url)}" target="_blank" rel="noopener">${h('officialSource',{number:i+1})}</a>`).join('');
-    const message = regional.pending ? h('schoolPendingNotice',{year:state.year}) : h('schoolVerified');
-    $('#planning .legend').insertAdjacentHTML('beforebegin',`<div class="school-coverage ${regional.pending?'partial':''}"><span>${icon(regional.pending?'calendar':'check')}${message}</span><div>${links}</div></div>`);
-  }
+  drawCalendar(calendarState,regional);
   $('#sidebar').innerHTML = recommendations(state,options,ui.expanded)+balances(state);
   $('#agenda').innerHTML = timeline(calendarState);
   reminders.update();
   $('#travel').innerHTML=travelBoard(state,false);
+  renderTime=performance.now()-started;
   if (!native) {
     const release = 'https://github.com/alain-cloud/escale-vacances/releases/download/v2.3.1/';
     const downloads = $('#downloads');
@@ -208,8 +224,33 @@ function render() {
   if (state.mode==='internet') $('[data-action="refresh"]').disabled = ui.loading;
   if (focusKey && !dialog.open && !focus.isConnected) $(focusKey)?.focus({preventScroll:true});
 }
+function drawCalendar(calendarState=searchable,regional=state.mode==='file'?null:regionalSchool(state)){
+  $('#planning').innerHTML=calendar(calendarState,ui,index);
+  mini(state,ui,index,date=>{
+    ui.focus=date;ui.view='month';drawCalendar();
+    document.querySelector('[data-date="'+date+'"]')?.focus();
+  });
+  $('#planning').classList.toggle('moving',!!ui.moving);
+  $('#planning .section-head').insertAdjacentHTML('afterend',`<div class="move-controls">
+    <button class="secondary" type="button" data-action="move" aria-pressed="${!!ui.moving}">${icon('move')}${h('moveLeave')}</button>
+    ${button('focusCalendar',document.body.classList.contains('calendar-focus')?'exitFocus':'focusCalendar','grid','secondary')}
+    <small>${h(ui.moving?'moveHelp':'moveHint')}</small></div>`);
+  if (regional) {
+    const links = regional.sources.map((url,i)=>`<a href="${e(url)}" target="_blank" rel="noopener">${h('officialSource',{number:i+1})}</a>`).join('');
+    const message = regional.pending ? h('schoolPendingNotice',{year:state.year}) : h('schoolVerified');
+    $('#planning .legend').insertAdjacentHTML('beforebegin',`<div class="school-coverage ${regional.pending?'partial':''}"><span>${icon(regional.pending?'calendar':'check')}${message}</span><div>${links}</div></div>`);
+  }
+}
+function weekStep(step){
+  const current=ui.focus?.startsWith(state.year+'-')?ui.focus:today().startsWith(state.year+'-')?today():state.year+'-01-01';
+  const date=add(current,step*7),year=Number(date.slice(0,4));
+  if(year<1900||year>2199)return;
+  if(year!==state.year)changeSettings({year});
+  ui.view='week';ui.focus=date;ui.month=Number(date.slice(5,7))-1;drawCalendar();
+}
 bus.addEventListener('change',()=>{
-  try { save(state); saveFailed=false; } catch {saveFailed=true;notice(t('saveFailed'));}
+  vault.current().plan=state;
+  vault.persist().then(()=>{saveFailed=false;}).catch(()=>{saveFailed=true;notice(t('saveFailed'));});
   render();
 });
 function commit(next) {
@@ -220,6 +261,7 @@ function commit(next) {
       if(!latest||Date.now()-latest.date>=86400000)archive(state);
     }catch{notice(t('backupFailed'));}
   }
+  vault.record(vault.current(),next);
   past.push(state);
   if (past.length>40) past.shift();
   future.length=0;
@@ -232,6 +274,7 @@ function history(from,to) {
   ui.loading=false;
   to.push(state);
   state=from.pop();
+  vault.record(vault.current(),state);
   queueMicrotask(()=>refreshReligious());
   ui.focus=null;
   bus.dispatchEvent(new Event('change'));
@@ -261,7 +304,7 @@ async function calendarData(state,signal,force=false){
 
 async function comparisonYear(current,year,signal){
   if(current.year===year)return {...current,sources:current.sources??{holidays:current.mode??'file',schoolHolidays:current.mode??'file'}};
-  const plan={...current,year};
+  const plan=withZones({...current,year});
   Object.assign(plan,baseline(plan));
   plan.schoolPending=regionalSchool(plan)?.pending;
   if(plan.mode==='internet'){
@@ -325,7 +368,7 @@ function edit(section, item={}, rowId=null) {
   const value = {start:date,end:date,date,...item};
   open(t(rowId===null?'createTitle':'editTitle',{kind:t(section)}),eventForm(section,value,state,rowId!==null),{section,rowId});
   if(rowId!=null)$('#item-form').dataset.rowId=rowId;
-  if (section==='vacations') preview($('#item-form'),{...state,schoolPending:state.mode==='file'?null:regionalSchool(state)?.pending});
+  if (section==='vacations') preview($('#item-form'),{...withZones(state),schoolPending:state.mode==='file'?null:regionalSchool(state)?.pending});
 }
 function details(date) {
   const entries = index.get(date);
@@ -420,7 +463,7 @@ function advanceMonth(step) {
     if (state.year+(step>0?1:-1)<1900||state.year+(step>0?1:-1)>2199) {ui.month-=step;return;}
     ui.month=(ui.month+12)%12;
     shiftYear(step>0?1:-1);
-  } else render();
+  } else drawCalendar();
 }
 function updateNav(){
   const current=location.hash||'#planning';
@@ -433,7 +476,15 @@ function updateNav(){
 }
 window.addEventListener('hashchange',updateNav);
 const actions = {
-  side:()=>{preference('side',preference('side')==='1'?'0':'1');tools(state,preference);},
+  privacy:()=>privacy({open,commit,notice,initial,exportFile,stop}),
+  careDesk:async()=>{
+    const {care,configure}=await import('./components/care.js');
+    care(withZones(state),open,edit,()=>configure(state,open,commit,actions.careDesk));
+  },
+  performance:()=>open(t('performance'),`<p>${h('bootTime')} · ${loadTime} ms</p><p>${h('renderTime')} · ${Math.round(renderTime)} ms</p><p>Web Worker · ${typeof Worker!=='undefined'?'✓':'—'}</p><p>IndexedDB · ${new Blob([JSON.stringify(vault.workspace)]).size} B</p>`),
+  prevWeek:()=>weekStep(-1),'nextWeek':()=>weekStep(1),
+
+  side:()=>{preference('side',preference('side')==='1'?'0':'1');tools(state,preference);shortcuts(state,preference);updateNav();},
   guide:()=>open(t('guide'),help()),
   annual:()=>{dialog.close();$('#overview>details').open=true;$('#annual-form').scrollIntoView();},
   wizard:()=>wizard(state,open,values=>{
@@ -469,8 +520,10 @@ const actions = {
     $('#item-form [name=title]').dispatchEvent(new Event('input',{bubbles:true}));
   },
   backups,
-  snapshot:()=>{try{archive(state);backups();}catch{notice(t('backupFailed'));}},
-  'clear-copies':()=>{if(confirm(t('clearCopies')+' ?')){clearArchive();backups();}},
+  snapshot:async()=>{try{archive(state);await vault.persist();backups();}catch{notice(t('backupFailed'));}},
+  'clear-copies':async()=>{if(confirm(t('clearCopies')+' ?')){
+    vault.current().copies=[];await vault.persist();backups();
+  }},
   'share-plan':sharePlan,
   atlas:btn=>atlas(state.vacations.find(v=>v.id===btn.dataset.id).travel.destination,open,t('atlas')),
   journal:btn=>{
@@ -558,6 +611,7 @@ document.addEventListener('click',event=>{
   const target=event.target.closest('button');
   if (!target||!state) return;
   const {action,edit:section,id,idea,month,view,layer,date,new:fresh}=target.dataset;
+  if(target.dataset.dayLink){details(target.dataset.dayLink);return;}
   if(target.dataset.shift){
     const form=$('#item-form'),delta=(Date.parse(target.dataset.shift)-Date.parse(form.elements.start.value))/86400000;
     for(const el of form.querySelectorAll('[name=start],[name=end],[name=when]'))if(el.value)el.value=add(el.value,delta);
@@ -600,8 +654,8 @@ document.addEventListener('click',event=>{
   else if (idea!==undefined) {
     const item=options[Number(idea)];
     edit('vacations',{start:item.start,end:item.end,type:item.type,title:item.holiday?.name??t('schoolBreak'),members:state.family.filter(member=>member.role==='parent'||(item.school&&member.schooled!==false)).map(member=>member.id)});
-  } else if (month!==undefined) {ui.month=Number(month);ui.view='month';render();$('#planning .month h3 button')?.focus();}
-  else if (view) {ui.view=view;render();}
+  } else if (month!==undefined) {ui.month=Number(month);ui.view='month';drawCalendar();$('#planning .month h3 button')?.focus();}
+  else if (view) {ui.view=view;drawCalendar();}
   else if (layer) {
     ui.layers.has(layer)?ui.layers.delete(layer):ui.layers.add(layer);
     preference('layers',layers.filter(key=>ui.layers.has(key)).join(','));
@@ -622,11 +676,12 @@ document.addEventListener('change',event=>{
 });
 document.addEventListener('input',event=>{
   if(event.target.form?.id==='annual-form'){
+    planRequest++;
     $('#overview').dataset.dirty='1';
     plans=null;
     $('#comparisons').replaceChildren();
   }
-  if (event.target.form?.id==='item-form' && active?.section==='vacations') preview(event.target.form,{...state,schoolPending:state.mode==='file'?null:regionalSchool(state)?.pending});
+  if (event.target.form?.id==='item-form' && active?.section==='vacations') preview(event.target.form,{...withZones(state),schoolPending:state.mode==='file'?null:regionalSchool(state)?.pending});
   if(event.target.form?.id==='settings-form'&&event.target.type==='color'){
     if(event.target.name==='accent')$('[name=useAccent]').checked=true;
     if(event.target.name.startsWith('color-'))$('[name=useColors]').checked=true;
@@ -646,9 +701,12 @@ document.addEventListener('submit',async event=>{
     if(saveTargets&&JSON.stringify(state.annual?.[state.year])!==JSON.stringify(config))
       commit({...state,annual:{...state.annual,[state.year]:config}});
     planState=state;
-    const base={...state,schoolPending:state.mode==='file'?null:regionalSchool(state)?.pending};
-    const defaults=scenarios(base,config);
-    plans=config.variants.map((variant,i)=>Object.keys(variant).length?scenarios(base,{...config,...variant})[i]:defaults[i]);
+    const base={...withZones(state),schoolPending:state.mode==='file'?null:regionalSchool(state)?.pending};
+    const request=++planRequest,source=state;
+    $('#comparisons').textContent=t('loading');
+    const result=await calculate(base,config);
+    if(request!==planRequest||source!==state)return;
+    plans=result;
     $('#comparisons').innerHTML=comparisons(plans,state);
     $('#comparisons').scrollIntoView({block:'nearest'});
     return;
@@ -751,7 +809,7 @@ window.addEventListener('pointerup',event=>{
 });
 $('#planning').addEventListener('focusin',event=>{
   const cell=event.target.closest('[data-date]');
-  if (!cell) return;
+  if (!cell?.closest('[role=grid]')) return;
   cell.closest('[role=grid]').querySelectorAll('[data-date]').forEach(node=>node.tabIndex=node===cell?0:-1);
 });
 document.addEventListener('keydown',event=>{
@@ -765,7 +823,7 @@ document.addEventListener('keydown',event=>{
     return;
   }
   const date=event.target.dataset.date;
-  if (!date) return;
+  if (!date||ui.view==='week') return;
   const offset=(weekday(date)-(state.weekStart??1)+7)%7;
   const jump={ArrowLeft:-1,ArrowRight:1,ArrowUp:-7,ArrowDown:7,Home:-offset,End:6-offset}[event.key];
   if (jump===undefined) {
@@ -794,11 +852,11 @@ async function watchUpdates() {
   let pending=false;
   function reloadWhenReady(){
     const editingYear=Array.from(document.querySelectorAll('#compare input')).some(input=>input.value!==input.defaultValue);
-    if(dialog.open || drag || ui.anchor || saveFailed || $('#overview').dataset.dirty || editingYear){
+    if($('#unlock') || dialog.open || drag || ui.anchor || saveFailed || !$('#overview') || $('#overview').dataset.dirty || editingYear){
       setTimeout(reloadWhenReady,1500);
       return;
     }
-    location.reload();
+    vault.flush().then(()=>location.reload()).catch(()=>notice(t('saveFailed')));
   }
   function askVersion(){workers.controller?.postMessage('escale-version');}
   workers.addEventListener('message',event=>{
@@ -839,19 +897,23 @@ async function boot() {
     } catch {return [section,null];}
   }));
   localData=Object.fromEntries(data);
-  try {state=load();} catch {notice(t('restoreFailed'));}
-  if (!state) {
-    state={version:'1.0',year:2027,zone:'C',mode:'internet',theme:'light',region:'metropole',territory:'guadeloupe',weekStart:1,dateFormat:'short',
+  {
+    initial={version:'1.0',year:2027,zone:'C',mode:'internet',theme:'system',region:'metropole',territory:'guadeloupe',weekStart:1,dateFormat:'short',
       family:[
         {id:'p1',name:t('parent1'),role:'parent',color:'#205fc6',cp:25,rtt:10},{id:'p2',name:t('parent2'),role:'parent',color:'#7457ae',cp:25,rtt:10},
         {id:'c1',name:t('child1'),role:'child',color:'#ca7049',schooled:true},{id:'c2',name:t('child2'),role:'child',color:'#347eac',schooled:true}
       ],vacations:[],events:localData.events??[],exclusions:localData.exclusions??[]};
-    Object.assign(state,baseline(state));
+    Object.assign(initial,baseline(initial));
   }
+  await startVault(initial);
+  state=vault.current().plan;
+  lockTimer();
   render();
+  loadTime=Math.round(performance.now());
   $('#startup').remove();
+  document.body.classList.add('ready');
   setInterval(()=>{
-    if(!document.hidden&&!dialog.open&&!drag&&$('#intro').dataset.day!==today())render();
+    if(!document.hidden&&!dialog.open&&!drag&&$('#intro')&&$('#intro').dataset.day!==today())render();
   },60000);
   if (state.mode==='internet') refresh();
   refreshReligious();

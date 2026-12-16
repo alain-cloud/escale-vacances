@@ -1,5 +1,5 @@
 import {days,bounds,overlaps,add} from './dates.js';
-import {works,atHome} from './rhythm.js';
+import {onDuty,atHome} from './rhythm.js';
 
 const slots={am:1,pm:2,full:3};
 export const units=mask=>mask===3 ? 1 : mask ? 0.5 : 0;
@@ -10,13 +10,13 @@ export const month=d=>Number(d.slice(5,7));
 
 // Resolve overlap per half-day. RTT has priority only in the same slot.
 export function account(state,member){
-  const year=bounds(state.year),closed=new Set(state.holidays.map(h=>h.date));
+  const year=bounds(state.year);
   const mask={cp:new Map(),rtt:new Map()};
   for(const v of state.vacations){
     if(v.status==='rejected'||!['trip','cp','rtt'].includes(v.type)||!v.members.includes(member.id)||!overlaps(v,year))continue;
     const bucket=v.type==='rtt'?mask.rtt:mask.cp;
     for(const d of days(v.start<year.start?year.start:v.start,v.end>year.end?year.end:v.end)){
-      if(works(member,d)&&!closed.has(d))bucket.set(d,(bucket.get(d)??0)|slot(v));
+      if(onDuty(state,member,d))bucket.set(d,(bucket.get(d)??0)|slot(v));
     }
   }
   const off=new Set(),busy=new Map();
@@ -48,7 +48,7 @@ export function spend(p,type,d,amount=1){
 export function clashes(state,v){
   const conflicts=state.vacations.filter(other=>other.id!==v.id&&other.status!=='rejected'&&overlaps(v,other)&&
     (slot(v)&slot(other))&&other.members.some(id=>v.members.includes(id)));
-  const away=state.family.filter(p=>p.role==='child'&&p.custody&&v.members.includes(p.id)&&
+  const away=state.family.filter(p=>p.role==='child'&&(p.custody||p.custodyCycle)&&v.members.includes(p.id)&&
     [...days(v.start,v.end)].some(d=>!atHome(p,d)));
   return [...conflicts,...state.exclusions.filter(x=>overlaps(x,v)),...away];
 }

@@ -1,5 +1,5 @@
 import {native} from '../modules/mobile.js';
-import {e,h,range,icon} from '../ui.js?v=23';
+import {e,h,t,range,icon} from '../ui.js?v=26';
 import {bounds,overlaps} from '../modules/dates.js';
 
 const groups=['stops','bookings','packing'];
@@ -81,6 +81,11 @@ export async function atlas(destination,open,title){
       status.textContent=h('loading');
       try{
         const {daily:d}=await query('https://api.open-meteo.com/v1/forecast',{latitude,longitude,timezone:'auto',forecast_days:7,daily:'temperature_2m_max,temperature_2m_min,precipitation_probability_max'});
+        const sky=document.querySelector('#intro .sky');
+        const high=d.temperature_2m_max[0];
+        if(sky&&status.isConnected&&sky.dataset.place===destination&&Number.isFinite(high)){
+          sky.textContent=t('atlas')+' · '+d.time[0]+' ↑ '+Math.round(high)+'°C ↗';
+        }
         status.innerHTML=d.time.map((day,i)=>{
           const temp=n=>Number.isFinite(n)?Math.round(n)+'°C':'—';
           const rain=d.precipitation_probability_max[i];

@@ -1,4 +1,4 @@
-import {button,e,h,t,icon} from '../ui.js?v=23';
+import {button,e,h,t,icon} from '../ui.js?v=26';
 import {today} from '../modules/dates.js';
 import {totals,currencies} from '../modules/finance.js';
 import {clashes} from '../modules/allowance.js';
@@ -58,7 +58,7 @@ export function help(){
   return `<div class="finances">${button('wizard','setup','sparkle','primary')}
     ${[['calendar','calendarHelp','create-leave','newPlan'],['annualPlan','simHelp','annual','dashboard'],['finance','splitHelp','finance','finance'],['copies','backupHelp','backups','copies']].map(([key,info,action,label])=>
     `<details><summary>${h(key)}</summary><p>${h(info)}</p>${button(action,label,'arrow','secondary')}</details>`).join('')}
-    <details open><summary>${h('changes')}</summary>${['23','22','21','20'].map(n=>`<p><b>v${n[0]}.${n[1]}</b> · ${h('history'+n)}</p>`).join('')}</details></div>`;
+    <details open><summary>${h('changes')}</summary>${['26','25','24','23','22','21','20'].map(n=>`<p><b>v${n[0]}.${n[1]}</b> · ${h('history'+n)}</p>`).join('')}</details></div>`;
 }
 export function wizard(state,open,done){
   let i=0;

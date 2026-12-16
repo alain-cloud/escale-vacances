@@ -10,13 +10,13 @@
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="apple-touch-icon" href="./assets/escale-icon-180.png">
   <link rel="icon" href="./assets/escale.svg?v=14" type="image/svg+xml">
-  <link rel="stylesheet" href="./css/styles.css?v=24">
+  <link rel="stylesheet" href="./css/styles.css?v=26">
 </head>
 <body>
   <a class="skip" href="#main" data-text="skip"></a>
   <nav id="rail"></nav>
   <aside id="startup" role="status">
-    <strong>Escale 2.3.1</strong>
+    <strong>Escale 2.6.0</strong>
     <p>Chargement du calendrier… / Loading calendar… / Cargando calendario…</p>
     <div>Le calendrier ne s’affiche pas ? / Calendar missing? / ¿No se ve el calendario?
       <a href="./index.html">Réessayer / Retry / Reintentar</a>
@@ -35,6 +35,7 @@
     <section class="panel" id="compare"></section>
     <div class="dashboard">
       <section id="planning" aria-labelledby="calendar-title"></section>
+      <div id="split" role="separator" aria-orientation="vertical" aria-valuemin="235" aria-valuemax="460" tabindex="0"></div>
       <aside id="sidebar"></aside>
     </div>
     <section class="panel" id="travel"></section>
@@ -42,10 +43,11 @@
     <section id="downloads" aria-labelledby="downloads-title" hidden></section>
     <footer id="source"></footer>
   </main>
+  <div id="quick"></div>
   <nav id="mobile-nav"></nav>
   <dialog id="dialog" aria-labelledby="dialog-title"></dialog>
   <div id="toast" role="status" aria-live="polite"></div>
   <noscript>Activez JavaScript pour utiliser Escale. / Enable JavaScript to use Escale.</noscript>
-  <script type="module" src="./js/app.js?v=24"></script>
+  <script type="module" src="./js/app.js?v=26"></script>
 </body>
 </html>

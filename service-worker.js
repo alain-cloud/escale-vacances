@@ -1,4 +1,4 @@
-const VERSION = 29;
+const VERSION = 30;
 const CACHE = 'escale-shell-v'+VERSION;
 const scope = self.registration.scope;
 const index = new URL('index.html',scope).href;

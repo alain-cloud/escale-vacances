@@ -1,3 +1,4 @@
+import { native, shareFile } from '../modules/mobile.js';
 import { h, t, e, money } from '../ui.js?v=29';
 import { today, add } from '../modules/dates.js';
 import { amounts, estimate, distance, csvRows, split, receiptTotal } from '../modules/tripKit.js';
@@ -252,10 +253,17 @@ export function kitPanel({ state, save, open, edit }, tab = 'places', index = 0)
           !/^data:(application\/pdf|image\/(png|jpeg));base64,/.test(doc.data)
         )
           throw Error();
-        const a = document.createElement('a');
-        a.download = doc.file;
-        a.href = doc.data;
-        a.click();
+        if (native) {
+          const extension = doc.data.startsWith('data:application/pdf') ? 'pdf'
+            : doc.data.startsWith('data:image/png') ? 'png' : 'jpg';
+          const bytes = Uint8Array.from(atob(doc.data.split(',')[1]), c => c.charCodeAt(0));
+          await shareFile('Escale-document-' + Date.now() + '.' + extension, new Blob([bytes]));
+        } else {
+          const a = document.createElement('a');
+          a.download = doc.file;
+          a.href = doc.data;
+          a.click();
+        }
         f.reset();
         return;
       } else if (id === 'addPhoto') j.photos.push(await picture(d.photo29));

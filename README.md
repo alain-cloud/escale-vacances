@@ -4,17 +4,17 @@
 
 Escale helps families in France plan a year of time off. Compare public holidays with school breaks, find long weekends that fit each parent’s leave balance, and keep trips, budgets and family events on one calendar.
 
-**[Open Escale](https://escale.alaeddinenajjar.com/)** · [Downloads](https://escale.alaeddinenajjar.com/#downloads) · [Native builds 2.6.0](https://github.com/alain-cloud/escale-vacances/releases/tag/v2.6.0) · [Browser tests](https://escale.alaeddinenajjar.com/tests.html)
+**[Open Escale](https://escale.alaeddinenajjar.com/)** · [Downloads](https://escale.alaeddinenajjar.com/#downloads) · [Native builds 2.9.0](https://github.com/alain-cloud/escale-vacances/releases/tag/v2.9.0) · [Browser tests](https://escale.alaeddinenajjar.com/tests.html)
 
-**Escale web 2.9.0** adds multi-year leave comparisons, seven visual themes, calendar duplication, destination estimates, local receipt scanning and encrypted travel documents. The website and mobile packages store plans locally. There are no accounts or automatic sync. Both native packages use version 2.6.0 (build 8). The Android APK is a debug build and the iOS archive targets the arm64 simulator. Export a JSON backup before upgrading.
+**Escale 2.9.0** adds multi-year leave comparisons, seven visual themes, calendar duplication, destination estimates, local receipt scanning and encrypted travel documents. The website and mobile packages store plans locally. There are no accounts or automatic sync. Both native packages use version 2.9.0 (build 9). The Android APK is a debug build and the iOS archive targets the arm64 simulator. Export an encrypted backup before upgrading.
 
 Escale uses French, English or Spanish based on your browser language, with French as the fallback. Your selection is saved on this device. Choose **EN** to follow the English instructions below. Escale saves your plans on the device you use. Export a JSON backup before changing devices or clearing browser data.
 
 [Compare years](#compare-two-years) · [Heatmap](#leave-heatmap) · [Installation](#installation) · [Planning](#plan-your-year) · [Search](#global-search-and-filters) · [Rescheduling](#move-leave-and-trips) · [Calendars](#google-calendar-and-outlook) · [Notifications](#browser-reminders) · [Travel](#travel-planning) · [Sharing](#share-a-plan-with-family) · [Dashboard](#dashboard) · [Annual planner](#annual-planner) · [Leave calculations](#how-leave-is-counted) · [Calendar data](#calendar-data) · [Backups](#backups-and-exports) · [Development](#local-development) · [Mobile builds](#mobile-builds) · [Deployment](#github-pages-deployment) · [Troubleshooting](#troubleshooting)
 
-## Web releases 2.7 to 2.9
+## Releases 2.7 to 2.9
 
-**Use the website or installed PWA for these features.** The current Android APK and Apple Silicon simulator download are still 2.6.0. The source projects are prepared for a future mobile build. Export an encrypted backup before upgrading. Keep that file when moving to an older client because older editors can drop new fields.
+**Available on the web, Android and iOS Simulator in 2.9.0 (build 9).** Install the new version over the previous one to keep your local workspace. Export an encrypted backup before upgrading. Keep that file when moving to an older client because older editors can drop new fields.
 
 ### 2.7 · Simulate leave
 
@@ -55,9 +55,9 @@ Alex;Train;125.90
 Sam;Parking;18.50
 ~~~
 
-- **Read a receipt locally** runs Tesseract on the device. First use needs connectivity to load about 7 MB of static resources from the site. Subsequent use can work offline while the cache is retained. The model uses English text and recognizes decimal amounts. Review the suggested total and enter a label before saving. The receipt image is not uploaded or added to the journal.
+- **Read a receipt locally** runs Tesseract on the device. On the web, first use needs connectivity to load about 7 MB of static resources from the site. Subsequent use can work offline while the cache is retained. The model uses English text and recognizes decimal amounts. Review the suggested total and enter a label before saving. The receipt image is not uploaded or added to the journal.
 
-**Documents** accepts a PDF, PNG or JPEG up to 3 MB each. Use a separate password of at least 12 characters. File contents are encrypted before storage. Names and expiry dates are visible in the planner, so use a neutral label. In-app warnings begin 90 days before expiry. Browser reminders require an open app and the appropriate permissions. Losing the document password makes the file inaccessible. Downloaded decrypted files need their own protection.
+**Documents** accepts a PDF, PNG or JPEG up to 3 MB each. Use a separate password of at least 12 characters. File contents are encrypted before storage. Names and expiry dates are visible in the planner, so use a neutral label. In-app warnings begin 90 days before expiry. Browser reminders require an open app and the appropriate permissions. Losing the document password makes the file inaccessible. On mobile, unlocking a document opens the system share sheet. A decrypted copy is written to the private app cache for sharing. Protect any copies you save or share.
 
 ### Storage, offline use and checks
 
@@ -77,7 +77,7 @@ Third-party resources are served from the repository. The [OCR directory](assets
 
 ## Web releases 2.4 to 2.6
 
-These features run on GitHub Pages with no application server. Android and iOS Simulator 2.6.0 include the features through 2.6 below. Device credential support depends on the WebView and operating system. Keep your passphrase available. Keep the original encrypted backup if transferring a plan to an older client.
+These features run on GitHub Pages with no application server. Android and iOS Simulator 2.9.0 include the features through 2.6 below. Device credential support depends on the WebView and operating system. Keep your passphrase available. Keep the original encrypted backup if transferring a plan to an older client.
 
 ### 2.6 · Family schedules and care
 
@@ -118,7 +118,7 @@ The 2.0.0 banner-only issue was reproduced on an Android 36 emulator. Installing
 
 ## Releases 2.1 to 2.3
 
-The static website runs the new tools in your browser. Android and iOS Simulator 2.6.0 include the features through 2.3 described in this section. Keep a JSON backup before moving data between versions. Older editors can discard fields introduced by a newer version.
+The static website runs the new tools in your browser. Android and iOS Simulator 2.9.0 include the features through 2.3 described in this section. Keep a JSON backup before moving data between versions. Older editors can discard fields introduced by a newer version.
 
 ### 2.1 · Personal workspace
 
@@ -173,9 +173,9 @@ Choose a banner title, accent, display size, visible sections, theme, first week
 | Platform | How to get started |
 | --- | --- |
 | Desktop or mobile browser | Open [Escale](https://escale.alaeddinenajjar.com/) and let the first online load finish so the browser can cache the app for offline use. |
-| Android 7 or later | Download the [Android test APK](https://github.com/alain-cloud/escale-vacances/releases/download/v2.6.0/Escale-Android.apk), open it and follow the Android installation prompts. This build uses a debug signature. If you grant temporary installation permission to your browser or file manager, revoke it afterward. |
+| Android 7 or later | Download the [Android test APK](https://github.com/alain-cloud/escale-vacances/releases/download/v2.9.0/Escale-Android.apk), open it and follow the Android installation prompts. This build uses a debug signature. If you grant temporary installation permission to your browser or file manager, revoke it afterward. |
 | iPhone or iPad | Open [Escale in Safari](https://escale.alaeddinenajjar.com/), tap **Share → Add to Home Screen**, enable **Open as Web App** if offered, then tap **Add**. Launch the home-screen app once while online. |
-| iOS Simulator on an Apple Silicon Mac | Download the [arm64 simulator ZIP](https://github.com/alain-cloud/escale-vacances/releases/download/v2.6.0/Escale-iOS-Simulator-arm64.zip), unzip it, start an iPhone simulator in Xcode 26 or later and drag `App.app` onto the simulator. |
+| iOS Simulator on an Apple Silicon Mac | Download the [arm64 simulator ZIP](https://github.com/alain-cloud/escale-vacances/releases/download/v2.9.0/Escale-iOS-Simulator-arm64.zip), unzip it, start an iPhone simulator in Xcode 26 or later and drag `App.app` onto the simulator. |
 
 **Physical iPhones and iPads** can use the home-screen web app. The ZIP runs only in the simulator. A native device release requires Apple signing and a distribution channel such as TestFlight or the App Store.
 
@@ -295,7 +295,7 @@ The heatmap asks how much shared time off one additional leave date would create
 - Grey marks dates already free. Pink marks blackouts. Stripes indicate insufficient allowance or no parent.
 - Each date is evaluated independently, including past dates for comparison. The map does not book leave or apply the annual planner’s optional budget and reserve targets.
 
-The comparison runs in the browser and works with cached or bundled data offline. Both v2.6.0 apps include year comparison and the heatmap.
+The comparison runs in the browser and works with cached or bundled data offline. Both v2.9.0 apps include year comparison and the heatmap.
 
 ## Dashboard
 
@@ -397,7 +397,7 @@ Three optional layers start disabled. Combine them freely without changing schoo
 
 ## Backups and exports
 
-Web 2.9 and native 2.6 store households in IndexedDB (`escale-vault`). On upgrade, the app imports the previous `escale-planner-v1` plan and local snapshots. Back up before upgrading and install over the existing app to preserve local data. Each browser, site address and native installation has separate storage. Refreshing official calendars does not sync your plans across devices.
+Web 2.9 and native 2.9 store households in IndexedDB (`escale-vault`). On upgrade, the app imports the previous `escale-planner-v1` plan and local snapshots. Back up before upgrading and install over the existing app to preserve local data. Each browser, site address and native installation has separate storage. Refreshing official calendars does not sync your plans across devices.
 
 | Format | Use |
 | --- | --- |

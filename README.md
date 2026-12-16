@@ -12,7 +12,7 @@ Escale uses French, English or Spanish based on your browser language, with Fren
 
 [Compare years](#compare-two-years) · [Heatmap](#leave-heatmap) · [Installation](#installation) · [Planning](#plan-your-year) · [Search](#global-search-and-filters) · [Rescheduling](#move-leave-and-trips) · [Calendars](#google-calendar-and-outlook) · [Notifications](#browser-reminders) · [Travel](#travel-planning) · [Sharing](#share-a-plan-with-family) · [Dashboard](#dashboard) · [Annual planner](#annual-planner) · [Leave calculations](#how-leave-is-counted) · [Calendar data](#calendar-data) · [Backups](#backups-and-exports) · [Development](#local-development) · [Mobile builds](#mobile-builds) · [Deployment](#github-pages-deployment) · [Troubleshooting](#troubleshooting)
 
-## Web 3.0 · Escale AI and Escale Wrapped
+## Release 3.0 · Escale AI and Escale Wrapped
 
 Use the [web planner](https://escale.alaeddinenajjar.com/), the installed PWA or either [mobile build](https://github.com/alain-cloud/escale-vacances/releases/tag/v3.0.0). **Animate sky** is on by default. Escale respects a saved opt-out, low-power mode and reduced-motion preferences. The optional on-device AI model depends on browser or WebView support. The built-in assistant works offline. No sign-in, API key or application server is required.
 
@@ -46,7 +46,7 @@ Select **Escale Wrapped**, choose a year and step through six animated cards. Re
 - **Budget** shows the planned amount minus actual spending for entries with both values starting in that year. A negative result indicates overspending. Missing comparisons display a dash.
 - **Memories** uses photos already stored in the relevant travel journals. Select a photo to advance.
 
-**Download my PNG card** creates a 1080 × 1350 image on your device. It contains the year, calendar leave days, shared days and destination count. Names, exact dates, photos, destination labels and financial details are omitted. Nothing is posted automatically.
+**Download my PNG card** creates a 1080 × 1350 image on your device. It contains the year, calendar leave days, shared days and destination count. Names, exact dates, photos, destination labels and financial details are omitted. In the mobile apps, use the system share sheet to save or send the image. Nothing is posted automatically.
 
 ### Testing 3.0
 
@@ -437,7 +437,7 @@ Three optional layers start disabled. Combine them freely without changing schoo
 
 ## Backups and exports
 
-Web 3.0 and native 2.9 store households in IndexedDB (`escale-vault`). On upgrade, the app imports the previous `escale-planner-v1` plan and local snapshots. Back up before upgrading and install over the existing app to preserve local data. Each browser, site address and native installation has separate storage. Refreshing official calendars does not sync your plans across devices.
+The web and native apps in 3.0 store households in IndexedDB (`escale-vault`). On upgrade, the app imports the previous `escale-planner-v1` plan and local snapshots. Back up before upgrading and install over the existing app to preserve local data. Each browser, site address and native installation has separate storage. Refreshing official calendars does not sync your plans across devices.
 
 | Format | Use |
 | --- | --- |
@@ -541,7 +541,7 @@ On Windows use `gradlew.bat :app:assembleDebug`. The output is `android/app/buil
 
 On macOS with Xcode 26 or later, run `npm run ios:open`. Let Swift Package Manager resolve dependencies, choose the **App** scheme and select a simulator. For a physical device or distribution archive, select an Apple team in **Signing & Capabilities** and verify that the team can use `fr.escale.vacances`.
 
-For a downloadable simulator build, open **Actions → Build iOS Simulator app → Run workflow** on GitHub. The [workflow](.github/workflows/ios-simulator.yml) builds an unsigned arm64 simulator app, checks the bundle identifier, platform and embedded assets, launches the app twice on an iPhone simulator with screenshots, then uploads an artifact containing `Escale-iOS-Simulator-arm64.zip`.
+For a downloadable simulator build, open **Actions → Build iOS Simulator app → Run workflow** on GitHub. The [workflow](.github/workflows/ios-simulator.yml) builds an unsigned arm64 simulator app, checks the bundle identifier, platform and embedded assets, launches the app twice on an iPhone simulator and captures two screenshots one second apart on each launch to check sky motion, then uploads an artifact containing `Escale-iOS-Simulator-arm64.zip`.
 
 ### Publish a mobile release
 

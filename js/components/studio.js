@@ -1,7 +1,7 @@
 import {landscape} from './landscape.js';
 import {today,add,bounds,weekday,days,overlaps} from '../modules/dates.js';
 import {occurrences} from '../modules/optimizer.js';
-import {e,h,t,button,icon,format,money} from '../ui.js?v=29';
+import {e,h,t,button,icon,format,money} from '../ui.js?v=31';
 import {totals} from '../modules/finance.js';
 import {atHome,shift} from '../modules/rhythm.js';
 

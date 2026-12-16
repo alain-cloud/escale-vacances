@@ -6,11 +6,51 @@ Escale helps families in France plan a year of time off. Compare public holidays
 
 **[Open Escale](https://escale.alaeddinenajjar.com/)** · [Downloads](https://escale.alaeddinenajjar.com/#downloads) · [Native builds 2.9.0](https://github.com/alain-cloud/escale-vacances/releases/tag/v2.9.0) · [Browser tests](https://escale.alaeddinenajjar.com/tests.html)
 
-**Escale 2.9.0** adds multi-year leave comparisons, seven visual themes, calendar duplication, destination estimates, local receipt scanning and encrypted travel documents. The website and mobile packages store plans locally. There are no accounts or automatic sync. Both native packages use version 2.9.0 (build 9). The Android APK is a debug build and the iOS archive targets the arm64 simulator. Export an encrypted backup before upgrading.
+**Escale web 3.0.0** adds a local planning assistant and an annual recap with a shareable PNG. The website and mobile packages store plans locally. There are no accounts or automatic sync. Both native packages use version 2.9.0 (build 9). The Android APK is a debug build and the iOS archive targets the arm64 simulator. Export an encrypted backup before upgrading.
 
 Escale uses French, English or Spanish based on your browser language, with French as the fallback. Your selection is saved on this device. Choose **EN** to follow the English instructions below. Escale saves your plans on the device you use. Export a JSON backup before changing devices or clearing browser data.
 
 [Compare years](#compare-two-years) · [Heatmap](#leave-heatmap) · [Installation](#installation) · [Planning](#plan-your-year) · [Search](#global-search-and-filters) · [Rescheduling](#move-leave-and-trips) · [Calendars](#google-calendar-and-outlook) · [Notifications](#browser-reminders) · [Travel](#travel-planning) · [Sharing](#share-a-plan-with-family) · [Dashboard](#dashboard) · [Annual planner](#annual-planner) · [Leave calculations](#how-leave-is-counted) · [Calendar data](#calendar-data) · [Backups](#backups-and-exports) · [Development](#local-development) · [Mobile builds](#mobile-builds) · [Deployment](#github-pages-deployment) · [Troubleshooting](#troubleshooting)
+
+## Web 3.0 · Escale AI and Escale Wrapped
+
+Open the [web planner](https://escale.alaeddinenajjar.com/) or its installed PWA for version 3.0. The published Android APK and iOS Simulator archive are still 2.9.0. The mobile source projects are prepared for a later build. No sign-in, API key or application server is required.
+
+### Escale AI
+
+Select **Escale AI** below the banner. Use a suggestion or type a question in English, French or Spanish. The selected year is the default. Specify another year to inspect it. Each question should include its own constraints.
+
+| Example | What Escale does |
+| --- | --- |
+| 10 days using 4 days in August | Ranks up to three non-overlapping date ranges within the per-parent limit. If needed, offers a shorter duration explicitly. |
+| Family holidays in August | Checks child presence and school breaks on weekdays in addition to parent schedules. |
+| Leave balance | Shows each parent's remaining CP, RTT and RTT expiry date. |
+| Childcare days in July | Counts unresolved dates, including remote work to confirm, and estimates care costs. |
+| Save 500 € | Lists possible care savings from available leave. The target may be unreachable. |
+| Compare 2026 and 2027 | Compares calendar leave days, distinct destinations and forecast spending. |
+| Add a trip to Djerba from July 10 to 24 | Prepares an editable trip. Choose **Review draft**, verify dates, people and balances, then save or cancel. |
+| Wrapped 2027 | Opens the selected year's recap. |
+
+The default assistant uses a multilingual command parser and local calendar calculations. It is designed for planning requests rather than open-ended conversation. Date searches consider future windows within the selected year, up to 31 days, and exclude occupied dates and periods away from home. The planner checks accrued credits and can combine CP and RTT when estimating feasibility. The trip editor needs a final review of the leave type. Check school coverage, custom schedules and rates before booking. Future years use bundled or saved calendar data where available.
+
+**Optional on-device model.** Browsers exposing a compatible LanguageModel API may show an enable button. The browser may need to download the model. Once enabled, only unrecognized questions are passed to that local model to classify the request. The model cannot create records or supply calculated totals. Unsupported devices keep the built-in parser. Escale sends no chat messages to an AI service and does not save conversations in the planner. Close the dialog or use **Clear** to discard the conversation.
+
+### Escale Wrapped
+
+Select **Escale Wrapped**, choose a year and step through six animated cards. Reduced motion and low-power preferences apply. The recap includes pending requests and future dates in that year. It describes the calendar, not confirmed travel attendance.
+
+- **Leave** combines overlapping dates and half days without double counting. Rejected requests are excluded.
+- **Family time** counts days when all parents are available, children are present and there is no exclusion. It includes ordinary rest days.
+- **Destinations** uses distinct destination labels on trips and leave entries.
+- **Best long weekend** ranks consecutive runs of at least three calendar days by their length divided by the number of dates charged to at least one parent.
+- **Budget** shows the planned amount minus actual spending for entries with both values starting in that year. A negative result indicates overspending. Missing comparisons display a dash.
+- **Memories** uses photos already stored in the relevant travel journals. Select a photo to advance.
+
+**Download my PNG card** creates a 1080 × 1350 image on your device. It contains the year, calendar leave days, shared days and destination count. Names, exact dates, photos, destination labels and financial details are omitted. Nothing is posted automatically.
+
+### Testing 3.0
+
+Run `npm test` for the planner, multilingual parsing, constraints, recap calculations and offline resource checks. With Chrome and Playwright installed, run `node scripts/browser.cjs` to exercise the draft editor, recap navigation and PNG download alongside the existing travel and privacy checks. The [web workflow](.github/workflows/web-checks.yml) also runs these checks after deployment to the main branch.
 
 ## Releases 2.7 to 2.9
 
@@ -397,7 +437,7 @@ Three optional layers start disabled. Combine them freely without changing schoo
 
 ## Backups and exports
 
-Web 2.9 and native 2.9 store households in IndexedDB (`escale-vault`). On upgrade, the app imports the previous `escale-planner-v1` plan and local snapshots. Back up before upgrading and install over the existing app to preserve local data. Each browser, site address and native installation has separate storage. Refreshing official calendars does not sync your plans across devices.
+Web 3.0 and native 2.9 store households in IndexedDB (`escale-vault`). On upgrade, the app imports the previous `escale-planner-v1` plan and local snapshots. Back up before upgrading and install over the existing app to preserve local data. Each browser, site address and native installation has separate storage. Refreshing official calendars does not sync your plans across devices.
 
 | Format | Use |
 | --- | --- |

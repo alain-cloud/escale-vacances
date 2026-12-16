@@ -1,4 +1,4 @@
-import { h, t, e, button } from '../ui.js?v=29';
+import { h, t, e, button } from '../ui.js?v=31';
 import { today, add } from '../modules/dates.js';
 
 const $ = (s) => document.querySelector(s);
@@ -33,7 +33,9 @@ export function decorate(plan, pref) {
       );
   const control = $('#tools');
   control.insertAdjacentHTML(
-    'beforeend',
+    'afterbegin',
+    '<button class="primary aiLaunch" data-action="assistant30">✦ Escale AI</button><button class="secondary wrapLaunch" data-action="wrapped30">Escale Wrapped</button>');
+  control.insertAdjacentHTML('beforeend',
     button('lab', 'lab', 'sparkle', 'secondary') +
       button('periodTool', 'periodTool', 'calendar', 'secondary') +
       button('kit29', 'kit29', 'pin', 'secondary') +

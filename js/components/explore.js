@@ -1,6 +1,6 @@
 import {searchRows} from '../modules/explore.js';
 import {leaveTypes} from '../modules/optimizer.js';
-import {e,h,t,icon,money} from '../ui.js?v=29';
+import {e,h,t,icon,money} from '../ui.js?v=31';
 
 export function searchDialog(state,open,edit,details){
   const select=(name,label,values,all=true)=>`<label>${h(label)}<select name="${name}">

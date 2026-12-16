@@ -1,6 +1,6 @@
 import {analyze} from '../modules/insights.js';
 import {add,weekday} from '../modules/dates.js';
-import {e,h,t,format,icon,money} from '../ui.js?v=29';
+import {e,h,t,format,icon,money} from '../ui.js?v=31';
 
 const cash=['planned','actual','forecast','availableBudget'];
 function value(key,n,delta=false){

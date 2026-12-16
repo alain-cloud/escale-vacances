@@ -1,4 +1,4 @@
-import { h, t, e, uid, money } from '../ui.js?v=29';
+import { h, t, e, uid, money } from '../ui.js?v=31';
 import { copyPeriods, sideBySide, routes } from '../modules/routes.js';
 import { clashes } from '../modules/allowance.js';
 import { overlaps, bounds, today } from '../modules/dates.js';

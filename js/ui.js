@@ -1,7 +1,7 @@
 let messages = {};
 /** Load a UI locale. */
 export async function locale(language = 'fr',isCurrent=()=>true) {
-  const response = await fetch(new URL('./i18n/'+language+'.json?v=29',import.meta.url));
+  const response = await fetch(new URL('./i18n/'+language+'.json?v=31',import.meta.url));
   if (!response.ok) throw Error(response.status);
   const next = await response.json();
   if (!isCurrent()) return false;

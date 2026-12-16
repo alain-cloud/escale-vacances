@@ -1,7 +1,7 @@
 import {withSlot} from '../modules/allowance.js';
 import {calendarLinks,dueReminders} from '../modules/integrations.js';
 import {today} from '../modules/dates.js';
-import {e,h,t,format,range,icon} from '../ui.js?v=29';
+import {e,h,t,format,range,icon} from '../ui.js?v=31';
 
 export function calendarDialog(item,state){
   const links=Object.entries(calendarLinks({...item,title:withSlot(item)})).map(([label,url])=>

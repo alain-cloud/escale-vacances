@@ -1,7 +1,7 @@
 import {add,bounds,days,includes,today,weekday,weekend} from '../modules/dates.js';
 import {traditions} from '../modules/religious.js';
 import {occurrences} from '../modules/optimizer.js';
-import {button,e,h,format,t} from '../ui.js?v=29';
+import {button,e,h,format,t} from '../ui.js?v=31';
 import {works,atHome} from '../modules/rhythm.js';
 import {extraViews} from './studio.js';
 export const layers = ['holidays','schoolHolidays','vacations','events','weekends','exclusions','custody','partTime'];

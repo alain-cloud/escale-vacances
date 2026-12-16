@@ -1,13 +1,13 @@
 {
   "name": "escale-vacances",
-  "version": "2.9.0",
+  "version": "3.0.0",
   "private": true,
   "type": "module",
   "engines": {
     "node": ">=22"
   },
   "scripts": {
-    "test": "node scripts/test.mjs && node scripts/test-offline.mjs && node scripts/test-26.mjs && node scripts/test-29.mjs",
+    "test": "node scripts/test.mjs && node scripts/test-offline.mjs && node scripts/test-26.mjs && node scripts/test-29.mjs && node scripts/test-30.mjs",
     "mobile:prepare": "node scripts/prepare-mobile.mjs",
     "mobile:sync": "npm run mobile:prepare && cap sync",
     "ios:open": "npm run mobile:prepare && cap sync ios && cap open ios",

@@ -1,7 +1,7 @@
 import {account} from './modules/allowance.js';
 import {tools,help,wizard,widgets} from './components/workspace.js';
 import {financePanel,bindFinance,exportExpenses,party} from './components/finance.js';
-import {comparison} from './components/insights.js?v=29';
+import {comparison} from './components/insights.js?v=31';
 import {native,shareFile} from './modules/mobile.js';
 import {religiousDates,fetchJewishDates,traditions} from './modules/religious.js';
 import {add,bounds,overlaps,today,valid,weekday} from './modules/dates.js';
@@ -9,12 +9,12 @@ import {fetchHolidays,holidays} from './modules/holidays.js';
 import {fetchSchool} from './modules/school.js';
 import {optimize} from './modules/optimizer.js';
 import {download,readCache,toCSV,toICS,validate,writeCache} from './modules/storage.js';
-import {calendar, dayIndex,layers} from './components/calendar.js?v=29';
-import {balances,recommendations} from './components/recommendations.js?v=29';
-import {timeline} from './components/timeline.js?v=29';
-import {collections,eventForm,preview,readEvent} from './components/eventForm.js?v=29';
-import {memberForm,readSettings,settings,zoneName} from './components/settings.js?v=29';
-import {button,e,format,h,icon,locale,officialName,range,t,uid} from './ui.js?v=29';
+import {calendar, dayIndex,layers} from './components/calendar.js?v=31';
+import {balances,recommendations} from './components/recommendations.js?v=31';
+import {timeline} from './components/timeline.js?v=31';
+import {collections,eventForm,preview,readEvent} from './components/eventForm.js?v=31';
+import {memberForm,readSettings,settings,zoneName} from './components/settings.js?v=31';
+import {button,e,format,h,icon,locale,officialName,range,t,uid} from './ui.js?v=31';
 
 import {calculate} from './modules/runPlans.js';
 import * as vault from './modules/vault.js';
@@ -30,11 +30,11 @@ function archive(plan){
 const stop=()=>{sync?.abort();sync=null;ui.loading=false;};
 const withZones=plan=>({...plan,zones:localData.schoolHolidays?.[plan.year]??{}});
 
-import {dashboard,comparisons} from './components/dashboard.js?v=29';
+import {dashboard,comparisons} from './components/dashboard.js?v=31';
 let plans,planState,problems=[];
-import {journal,atlas,travelBoard,travelRow} from './components/travel.js?v=29';
-import {calendarDialog,reminderCenter} from './components/integrations.js?v=29';
-import {mobileNav,searchDialog} from './components/explore.js?v=29';
+import {journal,atlas,travelBoard,travelRow} from './components/travel.js?v=31';
+import {calendarDialog,reminderCenter} from './components/integrations.js?v=31';
+import {mobileNav,searchDialog} from './components/explore.js?v=31';
 import {reschedule} from './modules/explore.js';
 let searchable;
 function reportFailure(){
@@ -158,7 +158,7 @@ function render() {
   }
   index = dayIndex(calendarState);
   const zone = state.customArea||zoneName(state.zone,state.territory);
-  $('#header').innerHTML = `<div class="topbar"><a class="brand" href="#main"><img class="brand-icon" src="./assets/escale.svg?v=14" width="43" height="43" alt=""><span>Escale<small>${h('brandSubtitle')} · v2.9.0</small></span></a>
+  $('#header').innerHTML = `<div class="topbar"><a class="brand" href="#main"><img class="brand-icon" src="./assets/escale.svg?v=14" width="43" height="43" alt=""><span>Escale<small>${h('brandSubtitle')} · v3.0.0</small></span></a>
   <nav aria-label="${h('navigation')}"><a href="#planning" class="nav-current">${icon('calendar')}${h('calendar')}</a><a href="#overview" id="overview-link">${icon('compass')}${h('dashboard')}</a><a href="#ponts">${icon('sparkle')}${h('navBridges')}</a><a href="#travel">${h('travel')}</a><a href="#agenda">${icon('list')}${h('agenda')}</a>${native?'':`<a href="#downloads">${icon('download')}${h('downloads')}</a>`}</nav>
   <div class="header-actions">${button('search','search','search','icon-button desktop-search',true)}<div class="language-switch" role="group" aria-label="${h('language')}">${['fr','en','es'].map(code=>`<button type="button" lang="${code}" data-action="language-${code}" aria-pressed="${code===language}">${code.toUpperCase()}</button>`).join('')}</div><button type="button" data-action="export" class="secondary" aria-label="${h('export')}" title="${h('export')}">${icon('download')}${h('export')}</button>${button('settings','settings','settings','icon-button',true)}</div></div>`;
   const mobile=$('#mobile-nav');
@@ -520,6 +520,8 @@ function context29(){
     }};
 }
 const actions = {
+  assistant30:async()=> (await import('./components/compass.js')).assistant({...context29(),exportFile,care:actions.careDesk,lab:actions.lab}),
+  wrapped30:async()=> (await import('./components/compass.js')).wrapped({...context29(),exportFile}),
   lab:async()=> (await import('./components/lab.js')).lab(context29()),
   periodTool:async()=> (await import('./components/lab.js')).periods(context29()),
   kit29:async()=> (await import('./components/kit.js')).kitPanel(context29()),

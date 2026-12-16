@@ -1,5 +1,5 @@
 import { native, shareFile } from '../modules/mobile.js';
-import { h, t, e, money } from '../ui.js?v=29';
+import { h, t, e, money } from '../ui.js?v=31';
 import { today, add } from '../modules/dates.js';
 import { amounts, estimate, distance, csvRows, split, receiptTotal } from '../modules/tripKit.js';
 import { picture, scan } from './localMedia.js';

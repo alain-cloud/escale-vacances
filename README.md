@@ -4,9 +4,9 @@
 
 Escale helps families in France plan a year of time off. Compare public holidays with school breaks, find long weekends that fit each parent’s leave balance, and keep trips, budgets and family events on one calendar.
 
-**[Open Escale](https://escale.alaeddinenajjar.com/)** · [Downloads](https://escale.alaeddinenajjar.com/#downloads) · [Native builds 2.3.1](https://github.com/alain-cloud/escale-vacances/releases/tag/v2.3.1) · [Browser tests](https://escale.alaeddinenajjar.com/tests.html)
+**[Open Escale](https://escale.alaeddinenajjar.com/)** · [Downloads](https://escale.alaeddinenajjar.com/#downloads) · [Native builds 2.6.0](https://github.com/alain-cloud/escale-vacances/releases/tag/v2.6.0) · [Browser tests](https://escale.alaeddinenajjar.com/tests.html)
 
-**Escale web 2.6.0** adds a care simulator and multiple households, encrypted local storage, weekly and Gantt views, and a redesigned dashboard. The website and mobile packages store plans locally. There are no accounts or automatic sync. Both native packages use version 2.3.1 (build 7). The Android APK is a debug build and the iOS archive targets the arm64 simulator. Export a JSON backup before upgrading.
+**Escale web 2.6.0** adds a care simulator and multiple households, encrypted local storage, weekly and Gantt views, and a redesigned dashboard. The website and mobile packages store plans locally. There are no accounts or automatic sync. Both native packages use version 2.6.0 (build 8). The Android APK is a debug build and the iOS archive targets the arm64 simulator. Export a JSON backup before upgrading.
 
 Escale uses French, English or Spanish based on your browser language, with French as the fallback. Your selection is saved on this device. Choose **EN** to follow the English instructions below. Escale saves your plans on the device you use. Export a JSON backup before changing devices or clearing browser data.
 
@@ -14,7 +14,7 @@ Escale uses French, English or Spanish based on your browser language, with Fren
 
 ## Web releases 2.4 to 2.6
 
-These features run on GitHub Pages with no application server. The downloadable native builds remain at 2.3.1. Use the website or install its PWA for these features. Keep the original encrypted backup if transferring a plan to an older client.
+These features run on GitHub Pages with no application server. Android and iOS Simulator 2.6.0 bundle the same planner. Device credential support depends on the WebView and operating system. Keep your passphrase available. Keep the original encrypted backup if transferring a plan to an older client.
 
 ### 2.6 · Family schedules and care
 
@@ -55,7 +55,7 @@ The 2.0.0 banner-only issue was reproduced on an Android 36 emulator. Installing
 
 ## Releases 2.1 to 2.3
 
-The static website runs the new tools in your browser. Android and iOS Simulator 2.3.1 include the features through 2.3 described in this section. Keep a JSON backup before moving data between versions. Older editors can discard fields introduced by a newer version.
+The static website runs the new tools in your browser. Android and iOS Simulator 2.6.0 include the features through 2.3 described in this section. Keep a JSON backup before moving data between versions. Older editors can discard fields introduced by a newer version.
 
 ### 2.1 · Personal workspace
 
@@ -110,9 +110,9 @@ Choose a banner title, accent, display size, visible sections, theme, first week
 | Platform | How to get started |
 | --- | --- |
 | Desktop or mobile browser | Open [Escale](https://escale.alaeddinenajjar.com/) and let the first online load finish so the browser can cache the app for offline use. |
-| Android 7 or later | Download the [Android test APK](https://github.com/alain-cloud/escale-vacances/releases/download/v2.3.1/Escale-Android.apk), open it and follow the Android installation prompts. This build uses a debug signature. If you grant temporary installation permission to your browser or file manager, revoke it afterward. |
+| Android 7 or later | Download the [Android test APK](https://github.com/alain-cloud/escale-vacances/releases/download/v2.6.0/Escale-Android.apk), open it and follow the Android installation prompts. This build uses a debug signature. If you grant temporary installation permission to your browser or file manager, revoke it afterward. |
 | iPhone or iPad | Open [Escale in Safari](https://escale.alaeddinenajjar.com/), tap **Share → Add to Home Screen**, enable **Open as Web App** if offered, then tap **Add**. Launch the home-screen app once while online. |
-| iOS Simulator on an Apple Silicon Mac | Download the [arm64 simulator ZIP](https://github.com/alain-cloud/escale-vacances/releases/download/v2.3.1/Escale-iOS-Simulator-arm64.zip), unzip it, start an iPhone simulator in Xcode 26 or later and drag `App.app` onto the simulator. |
+| iOS Simulator on an Apple Silicon Mac | Download the [arm64 simulator ZIP](https://github.com/alain-cloud/escale-vacances/releases/download/v2.6.0/Escale-iOS-Simulator-arm64.zip), unzip it, start an iPhone simulator in Xcode 26 or later and drag `App.app` onto the simulator. |
 
 **Physical iPhones and iPads** can use the home-screen web app. The ZIP runs only in the simulator. A native device release requires Apple signing and a distribution channel such as TestFlight or the App Store.
 
@@ -232,7 +232,7 @@ The heatmap asks how much shared time off one additional leave date would create
 - Grey marks dates already free. Pink marks blackouts. Stripes indicate insufficient allowance or no parent.
 - Each date is evaluated independently, including past dates for comparison. The map does not book leave or apply the annual planner’s optional budget and reserve targets.
 
-The comparison runs in the browser and works with cached or bundled data offline. Both v2.3.1 apps include year comparison and the heatmap.
+The comparison runs in the browser and works with cached or bundled data offline. Both v2.6.0 apps include year comparison and the heatmap.
 
 ## Dashboard
 
@@ -334,11 +334,11 @@ Three optional layers start disabled. Combine them freely without changing schoo
 
 ## Backups and exports
 
-Web 2.6 stores households in IndexedDB (`escale-vault`). Native 2.3.1 uses local storage under `escale-planner-v1`. Each browser, site address and native installation has separate storage. Refreshing official calendars does not sync your plans across devices.
+Web and native 2.6 store households in IndexedDB (`escale-vault`). On upgrade, the app imports the previous `escale-planner-v1` plan and local snapshots. Back up before upgrading and install over the existing app to preserve local data. Each browser, site address and native installation has separate storage. Refreshing official calendars does not sync your plans across devices.
 
 | Format | Use |
 | --- | --- |
-| Encrypted JSON | Download and restore all households via **Privacy and households** on Web 2.6. |
+| Encrypted JSON | Download and restore all households via **Privacy and households** in 2.6. |
 | Plain JSON | Back up or transfer the active plan. Keep this file private because it may contain names, travel dates, costs and notes. |
 | ICS | Add events and reminders to a calendar app. All-day entries use an exclusive end date in ICS. |
 | CSV | Review the individual dates deducted from leave balances, with duplicate charges removed. |
@@ -438,7 +438,7 @@ On Windows use `gradlew.bat :app:assembleDebug`. The output is `android/app/buil
 
 On macOS with Xcode 26 or later, run `npm run ios:open`. Let Swift Package Manager resolve dependencies, choose the **App** scheme and select a simulator. For a physical device or distribution archive, select an Apple team in **Signing & Capabilities** and verify that the team can use `fr.escale.vacances`.
 
-For a downloadable simulator build, open **Actions → Build iOS Simulator app → Run workflow** on GitHub. The [workflow](.github/workflows/ios-simulator.yml) builds an unsigned arm64 simulator app, checks the bundle identifier, platform and embedded assets, then uploads an artifact containing `Escale-iOS-Simulator-arm64.zip`.
+For a downloadable simulator build, open **Actions → Build iOS Simulator app → Run workflow** on GitHub. The [workflow](.github/workflows/ios-simulator.yml) builds an unsigned arm64 simulator app, checks the bundle identifier, platform and embedded assets, launches the app twice on an iPhone simulator with screenshots, then uploads an artifact containing `Escale-iOS-Simulator-arm64.zip`.
 
 ### Publish a mobile release
 

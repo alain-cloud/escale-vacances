@@ -44,6 +44,23 @@ jobs:
           test -s "$app/public/js/i18n/en.json"
           xcrun vtool -show-build "$app/App" | grep IOSSIMULATOR
           ditto -c -k --sequesterRsrc --keepParent "$app" "${RUNNER_TEMP}/Escale-iOS-Simulator-arm64.zip"
+      - name: Smoke test on iPhone simulator
+        run: |
+          app="${RUNNER_TEMP}/escale-ios/Build/Products/Release-iphonesimulator/App.app"
+          device=$(xcrun simctl list devices available -j | python3 -c 'import json,sys; print(next(d["udid"] for r,ds in sorted(json.load(sys.stdin)["devices"].items(),reverse=True) if "iOS" in r for d in ds if d["name"].startswith("iPhone")))')
+          xcrun simctl bootstatus "$device" -b
+          xcrun simctl install "$device" "$app"
+          for attempt in 1 2; do
+            xcrun simctl launch "$device" fr.escale.vacances
+            sleep 15
+            xcrun simctl io "$device" screenshot "$RUNNER_TEMP/launch-$attempt.png"
+            xcrun simctl terminate "$device" fr.escale.vacances
+          done
+      - uses: actions/upload-artifact@v6
+        with:
+          name: Simulator-screenshots
+          path: ${{ runner.temp }}/launch-*.png
+          if-no-files-found: error
       - uses: actions/upload-artifact@v6
         with:
           name: Escale-iOS-Simulator-arm64

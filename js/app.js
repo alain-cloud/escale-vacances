@@ -496,6 +496,15 @@ function updateNav(){
   });
 }
 window.addEventListener('hashchange',updateNav);
+
+function revealGuide() {
+  const target = document.getElementById(location.hash.slice(1));
+  const section = target?.closest('.public-guides details');
+  if (!section || native) return;
+  section.open = true;
+  target.scrollIntoView();
+}
+window.addEventListener('hashchange',revealGuide);
 function context29(){
   const home=vault.current();
   return {state,open,edit,pref:preference,paint:render,print:actions.print,
@@ -963,6 +972,7 @@ async function boot() {
   loadTime=Math.round(performance.now());
   $('#startup').remove();
   document.body.classList.add('ready');
+  revealGuide();
   setInterval(()=>{
     if(!document.hidden&&!dialog.open&&!drag&&$('#intro')&&$('#intro').dataset.day!==today())render();
   },60000);

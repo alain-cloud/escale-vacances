@@ -19,13 +19,21 @@
   </script>
   <style>
     .public-guides {line-height:1.6}
-    .public-guides a {display:inline-block;color:var(--soft-ink);text-decoration:underline;padding:.5rem 1rem .5rem 0}
+    .public-guides a {color:var(--soft-ink);text-decoration:underline}
+    .public-guides details {border-top:1px solid var(--line);scroll-margin-top:6rem}
+    .public-guides summary {padding:1rem 0;cursor:pointer;color:var(--soft-ink);font-weight:700}
+    .public-guides article {max-width:48rem;margin:auto;padding-bottom:1rem}
+    .public-guides h3 {margin:1.5rem 0 .5rem}
+    .public-guides table {border-collapse:collapse;width:100%;font-size:clamp(.8rem,2.4vw,1rem)}
+    .public-guides th,.public-guides td {text-align:left;padding:.6em .35em;border-bottom:1px solid var(--line)}
+    .public-guides thead,.public-guides tr:target {background:var(--soft);color:var(--soft-ink)}
+    .public-guides tr {scroll-margin-top:6rem}
     .native-app .public-guides {display:none}
   </style>
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="apple-touch-icon" href="./assets/escale-icon-180.png">
-  <link rel="icon" href="./assets/escale.svg?v=14" type="image/svg+xml">
-  <link rel="modulepreload" href="./js/app.js?v=35">
+  <link rel="icon" href="./assets/escale-blue.png" type="image/png" sizes="192x192">
+  <link rel="modulepreload" href="./js/app.js?v=36">
   <link rel="modulepreload" href="./js/ui.js?v=31">
   <link rel="stylesheet" href="./css/styles.css?v=31">
   <noscript><style>
@@ -67,8 +75,64 @@
     <section class="panel public-guides">
       <h2 data-text="guideHeading">Planifier ses vacances en famille en France</h2>
       <p data-text="guideSummary">Escale superpose les congés des parents, les vacances scolaires et les jours fériés. Comparez les dates de départ, trouvez les ponts qui économisent des jours de congé et préparez votre itinéraire sans créer de compte.</p>
-      <a href="./guides/vacances-scolaires-2026-2027.html" data-text="guideSchool">Vacances scolaires 2026-2027 par zone</a>
-      <a href="./guides/ponts-jours-feries-2027.html" data-text="guideHolidays">Ponts et jours fériés 2027</a>
+      <details id="vacances-scolaires-2026-2027">
+        <summary data-text="guideSchool">Vacances scolaires 2026-2027 par zone</summary>
+        <article lang="fr">
+          <p>Pour réunir des enfants des trois zones, les vacances de Noël sont communes. En hiver et au printemps 2027, seules deux zones à la fois partagent une semaine complète.</p>
+          <h3>Quelle est la zone de mon académie ?</h3>
+          <p>Repérez l’académie de l’établissement de votre enfant, puis sélectionnez sa zone pour lire ses dates de départ et de reprise.</p>
+          <ul>
+          <li><a href="#zone-a">Zone A</a> · Besançon, Bordeaux, Clermont-Ferrand, Dijon, Grenoble, Limoges, Lyon et Poitiers.</li>
+          <li><a href="#zone-b">Zone B</a> · Aix-Marseille, Amiens, Lille, Nancy-Metz, Nantes, Nice, Normandie, Orléans-Tours, Reims, Rennes et Strasbourg.</li>
+          <li><a href="#zone-c">Zone C</a> · Créteil, Montpellier, Paris, Toulouse et Versailles.</li>
+          </ul>
+          <h3>Vacances d’hiver et de printemps 2027</h3>
+          <p>Chaque case indique le samedi de fin des cours puis le lundi de reprise. Les élèves qui n’ont pas cours le samedi peuvent partir le vendredi après la classe.</p>
+          <table>
+          <thead><tr><th>Zone</th><th>Hiver</th><th>Printemps</th></tr></thead>
+          <tbody>
+          <tr id="zone-a"><th scope="row">A</th><td>13 février → 1er mars</td><td>10 → 26 avril</td></tr>
+          <tr id="zone-b"><th scope="row">B</th><td>20 février → 8 mars</td><td>17 avril → 3 mai</td></tr>
+          <tr id="zone-c"><th scope="row">C</th><td>6 → 22 février</td><td>3 → 19 avril</td></tr>
+          </tbody></table>
+          <h3>Quelles semaines partager entre deux zones ?</h3>
+          <p>Pour les zones <strong>A et C</strong>, choisissez du 15 au 19 février ou du 12 au 16 avril. Pour les zones <strong>A et B</strong>, retenez du 22 au 26 février ou du 19 au 23 avril. Les zones B et C partagent seulement un week-end à chaque période.</p>
+          <h3>Dates communes aux zones A, B et C</h3>
+          <ul>
+          <li>Toussaint, du 17 octobre à la reprise du 2 novembre 2026.</li>
+          <li>Noël, du 19 décembre 2026 à la reprise du 4 janvier 2027.</li>
+          <li>Pas de classe le vendredi 7 mai 2027. Découvrez <a href="#ascension">comment organiser le pont de l’Ascension</a>.</li>
+          <li>Grandes vacances à partir du samedi 3 juillet 2027 après les cours.</li>
+          </ul>
+          <p>Dans Escale, choisissez votre zone dans les réglages et comparez les vacances aux congés de chaque parent. Pour identifier votre académie ou consulter les calendriers de Corse et d’outre-mer, utilisez le <a href="https://www.education.gouv.fr/calendrier-scolaire-100148">calendrier du ministère de l’Éducation nationale</a>.</p>
+          <p><small>Mis à jour le <time datetime="2026-12-16">16 décembre 2026</time>.</small></p>
+        </article>
+      </details>
+      <details id="ponts-jours-feries-2027">
+        <summary data-text="guideHolidays">Ponts et jours fériés 2027</summary>
+        <article lang="fr">
+          <p>Le vendredi 7 mai et le vendredi 12 novembre permettent chacun de partir quatre jours en posant une seule journée. Ces calculs supposent que vous travaillez du lundi au vendredi et que votre employeur chôme les jours fériés concernés.</p>
+          <h3>Quels jours poser en 2027 ?</h3>
+          <table>
+          <thead><tr><th>Période</th><th>Congés à poser</th><th>Repos obtenu</th></tr></thead>
+          <tbody>
+          <tr id="ascension"><th scope="row">Ascension</th><td>7 mai</td><td>4 jours du 6 au 9 mai</td></tr>
+          <tr><th scope="row">14 juillet</th><td>12 et 13 juillet</td><td>5 jours du 10 au 14 juillet</td></tr>
+          <tr><th scope="row">Toussaint</th><td>2 au 5 novembre</td><td>9 jours du 30 octobre au 7 novembre</td></tr>
+          <tr><th scope="row">Armistice</th><td>12 novembre</td><td>4 jours du 11 au 14 novembre</td></tr>
+          </tbody></table>
+          <h3>Comment obtenir neuf jours de repos avec quatre jours de congé ?</h3>
+          <p>Pour l’Ascension, posez les lundi 3, mardi 4, mercredi 5 et vendredi 7 mai. Avec le jeudi 6 mai férié et les deux week-ends, vous serez libre du samedi 1er au dimanche 9 mai. Attention, les enfants des zones A, B et C ont normalement classe du 3 au 5 mai.</p>
+          <p>Pour partir pendant les <a href="#vacances-scolaires-2026-2027">vacances scolaires des trois zones</a>, une autre option consiste à poser les 12, 13, 15 et 16 juillet. Avec le mercredi 14 juillet férié, la période couvre neuf jours, du samedi 10 au dimanche 18 juillet.</p>
+          <h3>Partir sans poser de congé</h3>
+          <p>Le 1er janvier tombe un vendredi. Le lundi de Pâques (29 mars), le lundi de Pentecôte (17 mai) et la Toussaint (1er novembre) prolongent aussi le week-end si vous ne travaillez pas ces jours-là. Vérifiez notamment la date de votre journée de solidarité.</p>
+          <p>En revanche, le 1er mai, le 8 mai et Noël tombent un samedi. Le 15 août tombe un dimanche. Les jours fériés locaux ne sont pas inclus ici.</p>
+          <h3>Un exemple pour deux parents</h3>
+          <p>Le 14 juillet tombe un mercredi. Si un parent pose les 12 et 13 juillet et l’autre les 15 et 16, les enfants peuvent rester avec au moins un parent pendant neuf jours, du 10 au 18. Pour voyager tous ensemble cinq jours, posez tous les deux les mêmes deux jours.</p>
+          <p>Dans Escale, sélectionnez 2027, puis comparez ces possibilités avec vos soldes de congés. Consultez aussi les <a href="https://www.data.gouv.fr/fr/datasets/jours-feries-en-france/">données publiques des jours fériés en France</a>.</p>
+          <p><small>Mis à jour le <time datetime="2026-12-16">16 décembre 2026</time>.</small></p>
+        </article>
+      </details>
     </section>
     <footer id="source"></footer>
   </main>
@@ -77,6 +141,6 @@
   <dialog id="dialog" aria-labelledby="dialog-title"></dialog>
   <div id="toast" role="status" aria-live="polite"></div>
   <noscript>Activez JavaScript pour utiliser Escale. / Enable JavaScript to use Escale.</noscript>
-  <script type="module" src="./js/app.js?v=35"></script>
+  <script type="module" src="./js/app.js?v=36"></script>
 </body>
 </html>

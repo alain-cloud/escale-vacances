@@ -4,9 +4,9 @@
 
 Escale helps families in France plan a year of time off. Compare public holidays with school breaks, find long weekends that fit each parent’s leave balance, and keep trips, budgets and family events on one calendar.
 
-**[Open Escale](https://escale.alaeddinenajjar.com/)** · [Downloads](https://escale.alaeddinenajjar.com/#downloads) · [Native builds 3.0.0](https://github.com/alain-cloud/escale-vacances/releases/tag/v3.0.0) · [Browser tests](https://escale.alaeddinenajjar.com/tests.html)
+**[Open Escale](https://escale.alaeddinenajjar.com/)** · [Downloads](https://escale.alaeddinenajjar.com/#downloads) · [Native builds 3.0.0](https://github.com/alain-cloud/escale-vacances/releases/tag/v3.0.0)
 
-French planning guides · [School holidays by zone and academy](https://escale.alaeddinenajjar.com/guides/vacances-scolaires-2026-2027.html) · [Public holidays and long weekends in 2027](https://escale.alaeddinenajjar.com/guides/ponts-jours-feries-2027.html)
+French planning guides · [School holidays by zone and academy](https://escale.alaeddinenajjar.com/#vacances-scolaires-2026-2027) · [Public holidays and long weekends in 2027](https://escale.alaeddinenajjar.com/#ponts-jours-feries-2027)
 
 **Escale 3.0.0** adds a local planning assistant and an annual recap with a shareable PNG. The website and mobile packages store plans locally. There are no accounts or automatic sync. Both native packages use version 3.0.0 (build 10). The Android APK is a debug build and the iOS archive targets the arm64 simulator. Export an encrypted backup before upgrading.
 
@@ -484,7 +484,7 @@ cd escale-vacances
 python3 -m http.server 8765 --bind 127.0.0.1
 ```
 
-Open the [local planner](http://127.0.0.1:8765/) or [browser tests](http://127.0.0.1:8765/tests.html). Press **Ctrl + C** in the terminal to stop the server.
+Open the [local planner](http://127.0.0.1:8765/) and run `npm test` in a separate terminal. Press **Ctrl + C** in the terminal to stop the server.
 
 ### Tests
 

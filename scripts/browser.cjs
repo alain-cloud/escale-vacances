@@ -6,7 +6,7 @@ const s = http.createServer((req, res) => {
   let f = '.' + new URL(req.url, 'http://localhost').pathname;
   if (f === './') f = './index.html';
   if (
-    !/^\.\/(?:index\.html|service-worker\.js|manifest\.webmanifest|(?:assets|css|js|data|guides)\/[^?]+)$/.test(f) ||
+    !/^\.\/(?:favicon\.ico|apple-touch-icon\.png|index\.html|service-worker\.js|manifest\.webmanifest|(?:assets|css|js|data)\/[^?]+)$/.test(f) ||
     !fs.existsSync(f) ||
     !fs.statSync(f).isFile()
   )
@@ -30,21 +30,17 @@ s.listen(0, '127.0.0.1', async () => {
     const home = 'http://127.0.0.1:' + s.address().port;
     const reader = await b.newPage({ javaScriptEnabled: false, viewport: { width: 320, height: 720 } });
     await reader.goto(home);
-    assert(await reader.isVisible('.public-guides a'));
     assert(await reader.isVisible('h1'));
-    assert(await reader.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
-    const guides = await reader.locator('.public-guides a').evaluateAll(nodes => nodes.map(a => a.href));
-    assert.equal(guides.length, 2);
-    for (const url of guides) {
-      assert.equal((await reader.goto(url)).status(), 200);
-      assert(await reader.isVisible('h1'));
-      const canonical = 'https://escale.alaeddinenajjar.com' + new URL(url).pathname;
-      assert.equal(await reader.locator('link[rel=canonical]').getAttribute('href'), canonical);
-      const crumbs = JSON.parse(await reader.locator('script[type="application/ld+json"]').textContent());
-      assert.equal(crumbs.itemListElement.at(-1).item, canonical);
-      assert(await reader.evaluate(() => [...document.querySelectorAll('a[href^="#"]')].every(a => document.getElementById(a.hash.slice(1)))));
+    const guides = reader.locator('.public-guides details');
+    assert.equal(await guides.count(), 2);
+    for (const guide of await guides.all()) {
+      await guide.locator('summary').click();
+      assert(await guide.locator('table').isVisible());
       assert(await reader.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+      assert.equal(reader.url(), home + '/');
     }
+    assert(await reader.evaluate(() => [...document.querySelectorAll('.public-guides a[href^="#"]')].every(a => document.getElementById(a.hash.slice(1)))));
+    assert.equal(await reader.locator('link[rel=icon]').getAttribute('href'), './assets/escale-blue.png');
     await reader.close();
     p = await b.newPage({ locale: 'fr-FR', viewport: { width: 1366, height: 844 } });
     p.setDefaultTimeout(9000);
@@ -190,10 +186,12 @@ s.listen(0, '127.0.0.1', async () => {
       ]),
     );
     assert((await p.innerText('#map29 p')).includes('France'));
-    for (const url of guides) {
-      assert.equal((await p.goto(url)).status(), 200);
-      assert(await p.isVisible('table'));
-    }
+    await close();
+    await p.locator('[data-text=guideSchool]').click();
+    await p.locator('.public-guides a[href="#ascension"]').click();
+    await p.waitForSelector('#ascension');
+    assert.equal(p.url(),home + '/#ascension');
+    assert.equal(await p.locator('.public-guides details[open]').count(),2);
     assert.deepEqual(errors, []);
   } catch (e) {
     console.error(e);

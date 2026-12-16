@@ -1,0 +1,4 @@
+User-agent: *
+Allow: /
+
+Sitemap: https://escale.alaeddinenajjar.com/sitemap.xml

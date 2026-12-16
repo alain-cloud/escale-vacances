@@ -1,10 +1,11 @@
-const VERSION = 33;
+const VERSION = 34;
 const CACHE = 'escale-shell-v'+VERSION;
 const scope = self.registration.scope;
 const index = new URL('index.html',scope).href;
 const shell = [
   'js/components/compass.js','js/modules/compass.js','data/world.json','js/components/design.js','js/components/localMedia.js','js/components/lab.js','js/components/kit.js',
   'js/modules/routes.js','js/modules/routesWorker.js','js/modules/tripKit.js',
+  'guides/vacances-scolaires-2026-2027.html','guides/ponts-jours-feries-2027.html','guides/guide.css',
   'index.html','manifest.webmanifest','css/styles.css?v=31',
   'assets/escale.svg?v=14','assets/riviera.webp',
   ...[180,192,512].map(size=>'assets/escale-icon-'+size+'.png'),
@@ -37,6 +38,10 @@ self.addEventListener('fetch',event=>{
   if (request.method!=='GET'||!request.url.startsWith(scope)) return;
   if (request.mode==='navigate') {
     const url = new URL(request.url);
+    if (assets.has(url.href) && url.href.startsWith(new URL('guides/',scope).href)) {
+      event.respondWith(caches.open(CACHE).then(async cache=>(await cache.match(request)) ?? fetch(request)));
+      return;
+    }
     if (![new URL(scope).pathname,new URL(index).pathname].includes(url.pathname)) return;
     event.respondWith(caches.open(CACHE).then(async cache=> (await cache.match(index)) ?? fetch(request,{cache:'no-store'})));
   } else if (request.url.startsWith(new URL('assets/ocr/',scope).href)&&!new URL(request.url).search) {

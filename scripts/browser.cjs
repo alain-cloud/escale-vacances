@@ -6,7 +6,7 @@ const s = http.createServer((req, res) => {
   let f = '.' + new URL(req.url, 'http://localhost').pathname;
   if (f === './') f = './index.html';
   if (
-    !/^\.\/(?:index\.html|service-worker\.js|manifest\.webmanifest|(?:assets|css|js|data)\/[^?]+)$/.test(f) ||
+    !/^\.\/(?:index\.html|service-worker\.js|manifest\.webmanifest|(?:assets|css|js|data|guides)\/[^?]+)$/.test(f) ||
     !fs.existsSync(f) ||
     !fs.statSync(f).isFile()
   )
@@ -27,6 +27,18 @@ s.listen(0, '127.0.0.1', async () => {
   let b, p;
   try {
     b = await chromium.launch({ channel: 'chrome' });
+    const home = 'http://127.0.0.1:' + s.address().port;
+    const reader = await b.newPage({ javaScriptEnabled: false, viewport: { width: 320, height: 720 } });
+    await reader.goto(home);
+    assert(await reader.isVisible('.public-guides a'));
+    const guides = await reader.locator('.public-guides a').evaluateAll(nodes => nodes.map(a => a.href));
+    assert.equal(guides.length, 2);
+    for (const url of guides) {
+      assert.equal((await reader.goto(url)).status(), 200);
+      assert(await reader.isVisible('h1'));
+      assert(await reader.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    }
+    await reader.close();
     p = await b.newPage({ locale: 'fr-FR', viewport: { width: 1366, height: 844 } });
     p.setDefaultTimeout(9000);
     const errors = [];
@@ -171,6 +183,10 @@ s.listen(0, '127.0.0.1', async () => {
       ]),
     );
     assert((await p.innerText('#map29 p')).includes('France'));
+    for (const url of guides) {
+      assert.equal((await p.goto(url)).status(), 200);
+      assert(await p.isVisible('table'));
+    }
     assert.deepEqual(errors, []);
   } catch (e) {
     console.error(e);

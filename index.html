@@ -4,15 +4,31 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
   <meta name="theme-color" content="#f4f7fc">
-  <title>Escale | Vacances en famille</title>
-  <meta name="description" content="Planifiez vos vacances en famille en France avec les jours fériés, les vacances scolaires et les meilleurs ponts.">
+  <title>Escale | Calendrier des vacances scolaires, ponts et congés</title>
+  <meta name="description" content="Planifiez vos congés en famille en France. Comparez les vacances scolaires par zone, les jours fériés et les ponts dans un calendrier gratuit sans inscription.">
   <link rel="canonical" href="https://escale.alaeddinenajjar.com/">
+  <meta property="og:type" content="website">
+  <meta property="og:site_name" content="Escale">
+  <meta property="og:locale" content="fr_FR">
+  <meta property="og:title" content="Escale | Calendrier des vacances scolaires, ponts et congés">
+  <meta property="og:description" content="Planifiez vos congés en famille en France. Comparez les vacances scolaires par zone, les jours fériés et les ponts dans un calendrier gratuit sans inscription.">
+  <meta property="og:url" content="https://escale.alaeddinenajjar.com/">
+  <meta property="og:image" content="https://escale.alaeddinenajjar.com/assets/escale-icon-512.png">
+  <script type="application/ld+json">
+    {"@context":"https://schema.org","@type":"WebSite","name":"Escale","url":"https://escale.alaeddinenajjar.com/","inLanguage":["fr","en","es"]}
+  </script>
+  <style>
+    .public-guides {line-height:1.6}
+    .public-guides a {display:inline-block;color:var(--soft-ink);text-decoration:underline;padding:.5rem 1rem .5rem 0}
+    .native-app .public-guides {display:none}
+  </style>
   <link rel="manifest" href="./manifest.webmanifest">
   <link rel="apple-touch-icon" href="./assets/escale-icon-180.png">
   <link rel="icon" href="./assets/escale.svg?v=14" type="image/svg+xml">
-  <link rel="modulepreload" href="./js/app.js?v=33">
+  <link rel="modulepreload" href="./js/app.js?v=34">
   <link rel="modulepreload" href="./js/ui.js?v=31">
   <link rel="stylesheet" href="./css/styles.css?v=31">
+  <noscript><style>body:has(#startup) #main{visibility:visible!important;display:block!important}#startup, #main > :not(.public-guides){display:none!important}</style></noscript>
 </head>
 <body>
   <a class="skip" href="#main" data-text="skip"></a>
@@ -43,6 +59,12 @@
     <section class="panel" id="travel"></section>
     <section id="agenda"></section>
     <section id="downloads" aria-labelledby="downloads-title" hidden></section>
+    <section class="panel public-guides">
+      <h2 data-text="guideHeading">Planifier ses vacances en famille en France</h2>
+      <p data-text="guideSummary">Escale superpose les congés des parents, les vacances scolaires et les jours fériés. Comparez les dates de départ, trouvez les ponts qui économisent des jours de congé et préparez votre itinéraire sans créer de compte.</p>
+      <a href="./guides/vacances-scolaires-2026-2027.html" data-text="guideSchool">Vacances scolaires 2026-2027 par zone</a>
+      <a href="./guides/ponts-jours-feries-2027.html" data-text="guideHolidays">Ponts et jours fériés 2027</a>
+    </section>
     <footer id="source"></footer>
   </main>
   <div id="quick"></div>
@@ -50,6 +72,6 @@
   <dialog id="dialog" aria-labelledby="dialog-title"></dialog>
   <div id="toast" role="status" aria-live="polite"></div>
   <noscript>Activez JavaScript pour utiliser Escale. / Enable JavaScript to use Escale.</noscript>
-  <script type="module" src="./js/app.js?v=33"></script>
+  <script type="module" src="./js/app.js?v=34"></script>
 </body>
 </html>

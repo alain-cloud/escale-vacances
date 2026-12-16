@@ -1,6 +1,6 @@
 import {searchRows} from '../modules/explore.js';
 import {leaveTypes} from '../modules/optimizer.js';
-import {e,h,t,icon,money} from '../ui.js?v=26';
+import {e,h,t,icon,money} from '../ui.js?v=29';
 
 export function searchDialog(state,open,edit,details){
   const select=(name,label,values,all=true)=>`<label>${h(label)}<select name="${name}">
@@ -25,10 +25,16 @@ export function searchDialog(state,open,edit,details){
     const invalid=filters.from&&filters.to&&filters.from>filters.to||filters.min&&filters.max&&Number(filters.min)>Number(filters.max);
     rows=invalid?[]:searchRows(state,filters,t);
     form.querySelector('output').textContent=invalid?t('badRange'):t('matches',{n:rows.length});
-    results.innerHTML=rows.map(({title,start,end,section,item,amount},i)=>`<button type="button" data-result="${i}">
+    let page=0;
+    const show=()=>{
+      const offset=page*60;
+      results.innerHTML=rows.slice(offset,offset+60).map(({title,start,end,section,item,amount},i)=>`<button type="button" data-result="${i+offset}">
       ${icon(item.id?'list':'calendar')}<span><strong>${e(title)}</strong>
       <small>${e(start)}${start===end?'':' – '+e(end)} · ${h(item.type??section)}${item.travel?.destination?' · '+e(item.travel.destination):''}${amount?' · '+money(amount):''}</small></span>${icon('arrow')}</button>`).join('');
-    results.scrollTop=0;
+      if(rows.length>60)results.insertAdjacentHTML('beforeend',`<div class="quickline"><button type="button" data-page="-1" ${page?'':'disabled'}>←</button>${page+1} / ${Math.ceil(rows.length/60)}<button type="button" data-page="1" ${offset+60>=rows.length?'disabled':''}>→</button></div>`);
+      results.scrollTop=0;
+    };
+    results.onpage=delta=>{page+=delta;show();};show();
   }
   form.oninput=refresh;
   form.onreset=()=>queueMicrotask(refresh);
@@ -36,6 +42,7 @@ export function searchDialog(state,open,edit,details){
   results.onclick=event=>{
     const button=event.target.closest('button');
     if(!button)return;
+    if(button.dataset.page)return results.onpage(Number(button.dataset.page));
     const {section,item,start}=rows[Number(button.dataset.result)];
     if(item.id){
       const original=state[section].find(v=>v.id===item.id);

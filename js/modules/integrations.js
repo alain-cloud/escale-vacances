@@ -21,6 +21,7 @@ export function dueReminders(state,now,lead) {
     if(days>0 && date && date>=now && date<=add(now,days))
       rows.push({kind,date,title:item.title,key:JSON.stringify([kind,item.id,date])});
   };
+  for(const [id,d] of (state.kit?.docs??[]).entries())push({id,title:d.name},'docs',d.until,90);
   const range={start:now,end:add(now,365)};
   for(const item of occurrences(state.events.filter(v=>v.reminder>0),range))
     push(item,'events',item.start,Math.min(item.reminder,365));

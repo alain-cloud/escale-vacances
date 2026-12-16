@@ -21,16 +21,24 @@ export function optimize(state) {
   const existing=parents.map(member=>({member,...account(state,member)}));
   const blocked = new Set([...days(year.start,year.end)].filter(date => state.exclusions.some(item => includes(item,date))||state.family.some(p=>p.role==='child'&&!atHome(p,date))));
   const options = [];
-  for (const start of days(year.start,year.end)) {
-    if ((start !== year.start && !work.has(add(start,-1)) && !blocked.has(add(start,-1))) || blocked.has(start)) continue;
-    for (let duration = 1; duration <= 16; duration++) {
-      const end = add(start,duration-1);
+  const dates=[...days(year.start,year.end)];
+  const openSchool=new Set(dates.filter(d=>state.schoolHolidays.some(v=>includes(v,d))));
+  const workingHolidays=state.holidays.filter(h=>!weekend(h.date));
+  for (const [i,start] of dates.entries()) {
+    if ((start !== year.start && !work.has(dates[i-1]) && !blocked.has(dates[i-1])) || blocked.has(start)) continue;
+    const requested=[];
+    for (let duration = 1; duration <= 16 && i+duration<=dates.length; duration++) {
+      const end = dates[i+duration-1];
       if (end > year.end || blocked.has(end)) break;
-      if (duration < 4 || (end !== year.end && !work.has(add(end,1)) && !blocked.has(add(end,1)))) continue;
-      const requested = [...days(start,end)].filter(date => work.has(date));
+      if(work.has(end))requested.push(end);
+      if (duration < 4 || (end !== year.end && !work.has(dates[i+duration]) && !blocked.has(dates[i+duration]))) continue;
+      const school = requested.every(date => openSchool.has(date));
+      const holiday = workingHolidays.find(item => includes({start,end},item.date));
+      if (!school && !holiday) continue;
       const needed=existing.map(p=>requested.filter(d=>onDuty(state,p.member,d)&&!p.off.has(d)));
       const costs=needed.map((dates,i)=>dates.reduce((s,d)=>s+1-units(existing[i].busy.get(d)),0));
       const cost = Math.max(...costs);
+      if(!cost||cost>5)continue;
       const type = ['cp','rtt'].find(bucket => existing.every((p,i)=>{
         const copy={...p,credit:[...p.credit]};
         return needed[i].every(d=>{
@@ -40,9 +48,6 @@ export function optimize(state) {
         });
       }));
       if (!cost || cost > 5 || !type) continue;
-      const school = requested.every(date => state.schoolHolidays.some(item => includes(item,date)));
-      const holiday = state.holidays.find(item => includes({start,end},item.date) && !weekend(item.date));
-      if (!school && !holiday) continue;
       options.push({start,end,cost,costs,type,duration,school,holiday,score:duration/cost});
     }
   }

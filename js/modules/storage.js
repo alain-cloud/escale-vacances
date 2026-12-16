@@ -1,4 +1,5 @@
 import {add, bounds, overlaps, valid} from './dates.js';
+import {validKit,validImage} from './tripKit.js';
 import {validFinance,currencies} from './finance.js';
 import {account,withSlot} from './allowance.js';
 import {leaveTypes} from './optimizer.js';
@@ -23,6 +24,7 @@ const travel = (trip,item) => isObject(trip) && string(trip.destination) &&
 /** Validate the full state and report the first invalid section. */
 export function validate(state) {
   if (!isObject(state) || state.version !== '1.0') throw Error('version');
+  if(!optional(state.kit,validKit)||!optional(state.banner,validImage))throw Error('settings');
   if (!Number.isInteger(state.year) || state.year < 1900 || state.year > 2199) throw Error('year');
   if (!['A','B','C','Corse','DROM'].includes(state.zone)) throw Error('zone');
   if (!optional(state.territory,oneOf(Object.keys(territories)))) throw Error('zone');

@@ -1,6 +1,6 @@
 import {currencies,categories,totals,fuel} from '../modules/finance.js';
 
-import {e,h,t,money,button} from '../ui.js?v=26';
+import {e,h,t,money,button} from '../ui.js?v=29';
 
 const numeric=(name,value='',step='0.01')=>`<label><span>${h(name)}</span><input type="number" min="0" max="10000000000" step="${step}" name="${name}" value="${e(value)}"></label>`;
 export function party(p={}){

@@ -1,5 +1,5 @@
 import * as vault from '../modules/vault.js';
-import {e,h,t,button} from '../ui.js?v=26';
+import {e,h,t,button} from '../ui.js?v=29';
 
 const $=s=>document.querySelector(s);
 const password=(name='secret',label='secret',min=8)=>`<label>${h(label)}<input name="${name}" type="password" autocomplete="new-password" minlength="${min}" required></label>`;

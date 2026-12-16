@@ -97,20 +97,58 @@ export function connect(){
     };
   });
 }
-function store(data,config){
+// Store older snapshots as top-level differences from the next newer plan.
+// Portable encrypted exports still contain independent complete plans.
+export function compact(value){
+  const copy=structuredClone(value);
+  for(const home of copy.homes){
+    let newer=home.plan;
+    home.copies=home.copies.map(({date,plan})=>{
+      const fields=Object.entries(plan).filter(([k,v])=>JSON.stringify(v)!==JSON.stringify(newer[k]));
+      const removed=Object.keys(newer).filter(k=>!Object.hasOwn(plan,k));
+      newer=plan;
+      return {date,fields,removed};
+    });
+  }
+  copy.format=2;
+  return copy;
+}
+export function expand(value){
+  if(value?.format===1)return value;
+  if(value?.format!==2)throw Error('format');
+  const copy=structuredClone(value);
+  for(const home of copy.homes){
+    let newer=home.plan;
+    home.copies=home.copies.map(({date,fields,removed})=>{
+      if(!Number.isFinite(date)||!Array.isArray(fields)||!Array.isArray(removed))throw Error('format');
+      const plan={...newer,...Object.fromEntries(fields)};
+      for(const key of removed)delete plan[key];
+      newer=plan;
+      return {date,plan};
+    });
+  }
+  copy.format=1;
+  return copy;
+}
+async function checksum(value){
+  return encode(await crypto.subtle.digest('SHA-256',text.encode(JSON.stringify(value))));
+}
+
+async function store(data,config){
+  const digest=await checksum(data);
   return new Promise((resolve,reject)=>{
     const tx=db.transaction('vault','readwrite'),table=tx.objectStore('vault');
     const req=table.get('account');
     req.onsuccess=()=>{
       if((req.result?.revision??0)!==revision){tx.abort();return;}
-      table.put({revision:revision+1,protection:config,data},'account');
+      table.put({revision:revision+1,protection:config,data,digest},'account');
     };
     tx.onabort=()=>reject(tx.error??Error('concurrent change'));
     tx.oncomplete=()=>{revision++;resolve();};
   });
 }
 export function persist(){
-  const snapshot=structuredClone(workspace),key=rawKey,config=protection;
+  const snapshot=compact(workspace),key=rawKey,config=protection;
   const job=queue.then(async()=>{
     const data=key?await seal(snapshot,await keyFrom(key),'escale-local-1'):snapshot;
     await store(data,config);
@@ -123,7 +161,8 @@ export async function flush(){await queue;if(failure)throw failure;}
 export async function initialize(row,initial,name,secret){
   if(row){
     const key=secured()?(typeof secret==='string'?await derive(secret,protection.salt):secret):null;
-    workspace=checkWorkspace(key?await unseal(row.data,await keyFrom(key),'escale-local-1'):row.data);
+    if(row.digest&&await checksum(row.data)!==row.digest)throw Error('format');
+    workspace=checkWorkspace(expand(key?await unseal(row.data,await keyFrom(key),'escale-local-1'):row.data));
     rawKey=key;
     return;
   }
@@ -146,7 +185,8 @@ export async function protect(secret,minutes){
   const key=secret?await derive(secret,salt):null;
   const config=key?{salt,minutes}:{};
   await flush();
-  const data=key?await seal(workspace,await keyFrom(key),'escale-local-1'):structuredClone(workspace);
+  const snapshot=compact(workspace);
+  const data=key?await seal(snapshot,await keyFrom(key),'escale-local-1'):snapshot;
   await store(data,config);
   rawKey=key;
   protection=config;

@@ -1,7 +1,7 @@
 let messages = {};
 /** Load a UI locale. */
 export async function locale(language = 'fr',isCurrent=()=>true) {
-  const response = await fetch(new URL('./i18n/'+language+'.json?v=26',import.meta.url));
+  const response = await fetch(new URL('./i18n/'+language+'.json?v=29',import.meta.url));
   if (!response.ok) throw Error(response.status);
   const next = await response.json();
   if (!isCurrent()) return false;
@@ -41,9 +41,12 @@ export const icon = name => '<svg aria-hidden="true" viewBox="0 0 24 24" fill="n
 /** Render an accessible action button. */
 export const button = (action,key, glyph, classes = '', only = false) => `<button type="button" class="${classes}" data-action="${action}" ${only ? 'aria-label="'+h(key)+'" title="'+h(key)+'"' : ''}>${glyph ? icon(glyph) : ''}${only ? '' : h(key)}</button>`;
 /** Format a date according to planner settings in UTC. */
+const formats=new Map();
 export function format(date,state,full = false) {
   if (!full && state.dateFormat === 'iso') return date;
-  return new Intl.DateTimeFormat(document.documentElement.lang,{day:'numeric',month:full || state.dateFormat === 'long' ? 'long' : 'short',...(full ? {weekday:'long',year:'numeric'} : {}),timeZone:'UTC'}).format(new Date(date));
+  const key=[document.documentElement.lang,full,state.dateFormat].join(':');
+  if(!formats.has(key))formats.set(key,new Intl.DateTimeFormat(document.documentElement.lang,{day:'numeric',month:full || state.dateFormat === 'long' ? 'long' : 'short',...(full ? {weekday:'long',year:'numeric'} : {}),timeZone:'UTC'}));
+  return formats.get(key).format(new Date(date));
 }
 /** Format a date interval. */
 export const range = (item,state) => format(item.start,state)+(item.end !== item.start ? ' – '+format(item.end,state) : '');

@@ -1,5 +1,5 @@
 import {native} from '../modules/mobile.js';
-import {e,h,t,range,icon} from '../ui.js?v=26';
+import {e,h,t,range,icon} from '../ui.js?v=29';
 import {bounds,overlaps} from '../modules/dates.js';
 
 const groups=['stops','bookings','packing'];
@@ -52,6 +52,7 @@ export function journal(v,state){
     <p>${e(trip.destination)} · ${e(range(v,state))}</p><p>${e(people.join(' · '))}</p></header>
     ${groups.map(key=>trip[key]?.length?`<h2>${h(key)}</h2>${trip[key].map(r=>
       `<p><b>${key==='packing'?(r.done?'☑':'☐'):e(r.when+' '+r.hour)}</b> ${e(r.description)} ${e(r.reference)}</p>`).join('')}`:'').join('')}
+    ${state.kit?.journals.filter(j=>j.id===v.id).map(j=>j.photos.map(src=>`<img width="260" alt="${e(v.title)}" src="${e(src)}">`).join('')+[...j.days,...j.tasks].map(x=>`<p>${x.done?'☑':'☐'} ${e(x.date)} ${e(x.name??x.label)}</p>`).join('')).join('')??''}
     ${v.notes?`<h2>${h('notes')}</h2><p>${e(v.notes)}</p>`:''}`;
 }
 

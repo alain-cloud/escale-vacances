@@ -1,7 +1,7 @@
 import {add,bounds,days,includes,today,weekday,weekend} from '../modules/dates.js';
 import {traditions} from '../modules/religious.js';
 import {occurrences} from '../modules/optimizer.js';
-import {button,e,h,format,t} from '../ui.js?v=26';
+import {button,e,h,format,t} from '../ui.js?v=29';
 import {works,atHome} from '../modules/rhythm.js';
 import {extraViews} from './studio.js';
 export const layers = ['holidays','schoolHolidays','vacations','events','weekends','exclusions','custody','partTime'];
@@ -37,7 +37,8 @@ function monthGrid(state, month, ui, index) {
   const weekStart = state.weekStart ?? 1;
   const offset = (weekday(start)-weekStart+7)%7;
   const monthName = new Intl.DateTimeFormat(document.documentElement.lang,{month:'long',timeZone:'UTC'}).format(new Date(start));
-  const names = Array.from({length:7},(_,i) => new Intl.DateTimeFormat(document.documentElement.lang,{weekday:'short',timeZone:'UTC'}).format(new Date(add('2027-01-03',(i+weekStart)%7))));
+  const dayName=new Intl.DateTimeFormat(document.documentElement.lang,{weekday:'short',timeZone:'UTC'});
+  const names = Array.from({length:7},(_,i) => dayName.format(new Date(add('2027-01-03',(i+weekStart)%7))));
   const rows = Array.from({length:6},(_,row) => '<div class="week" role="row">'+Array.from({length:7},(_,col) => {
     const date = add(start,row*7+col-offset);
     if (date < start || date >= next) return '<span role="gridcell" class="blank"></span>';

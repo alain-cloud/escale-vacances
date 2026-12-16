@@ -1,6 +1,6 @@
 import {summary,activeLeave} from '../modules/annual.js';
 import {today,add} from '../modules/dates.js';
-import {e,h,money,format,range,icon} from '../ui.js?v=26';
+import {e,h,money,format,range,icon} from '../ui.js?v=29';
 
 const number=(key,value,step='0.01')=>`<label><span>${h(key)}</span><input type="number" min="0" name="${key}" step="${step}" value="${e(value)}"></label>`;
 const dateList=(dates,state)=>{
@@ -26,7 +26,7 @@ export function dashboard(state,expanded) {
   const peak=Math.max(1,...stats.monthly.flatMap(m=>[m.actual,m.planned]));
   const coverage=stats.school.length?Math.round(100*(1-stats.gaps.length/stats.school.length))+'%':'—';
   const score=optimization(stats);
-  const metric=(label,value,note)=>`<div><small>${h(label)}</small><strong>${value}</strong><span>${note}</span></div>`;
+  const metric=(label,value,note)=>`<div>${['coverage','score'].includes(label)&&parseInt(value)>=0?`<i class="ring29" style="--pct:${parseInt(value)}%" aria-hidden="true"></i>`:''}<small>${h(label)}</small><strong>${value}</strong><span>${note}</span></div>`;
   const monthName=new Intl.DateTimeFormat(document.documentElement.lang,{month:'short'});
   return `<details ${expanded?'open':''}>
     <summary><span>${icon('compass')} ${h('dashboard')} · ${state.year}</span><span>${h('annualPlan')} ↓</span></summary>

@@ -1,0 +1,37 @@
+name: Web regression checks
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: read
+jobs:
+  checks:
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-node@v6
+        with:
+          node-version: '24'
+      - run: npm test
+        env:
+          CHECK_RELEASE_LINKS: '1'
+      - name: Install isolated browser tools
+        run: npm install --prefix "$RUNNER_TEMP/tools" --no-audit --no-fund playwright@1.56.1 lighthouse@12.8.2
+      - name: Test calendar, documents, OCR and offline layout
+        run: |
+          mkdir -p reports
+          NODE_PATH="$RUNNER_TEMP/tools/node_modules" SCREENSHOTS=reports node scripts/browser.cjs
+      - name: Audit mobile performance and accessibility
+        run: |
+          python3 -m http.server 8792 --bind 127.0.0.1 &
+          server=$!
+          trap 'kill "$server"' EXIT
+          sleep 1
+          "$RUNNER_TEMP/tools/node_modules/.bin/lighthouse" http://127.0.0.1:8792/ --quiet --chrome-flags="--headless --disable-gpu" --output=html --output-path=reports/lighthouse.html
+      - if: always()
+        uses: actions/upload-artifact@v6
+        with:
+          name: Web-reports
+          path: reports

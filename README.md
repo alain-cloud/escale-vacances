@@ -6,15 +6,78 @@ Escale helps families in France plan a year of time off. Compare public holidays
 
 **[Open Escale](https://escale.alaeddinenajjar.com/)** · [Downloads](https://escale.alaeddinenajjar.com/#downloads) · [Native builds 2.6.0](https://github.com/alain-cloud/escale-vacances/releases/tag/v2.6.0) · [Browser tests](https://escale.alaeddinenajjar.com/tests.html)
 
-**Escale web 2.6.0** adds a care simulator and multiple households, encrypted local storage, weekly and Gantt views, and a redesigned dashboard. The website and mobile packages store plans locally. There are no accounts or automatic sync. Both native packages use version 2.6.0 (build 8). The Android APK is a debug build and the iOS archive targets the arm64 simulator. Export a JSON backup before upgrading.
+**Escale web 2.9.0** adds multi-year leave comparisons, seven visual themes, calendar duplication, destination estimates, local receipt scanning and encrypted travel documents. The website and mobile packages store plans locally. There are no accounts or automatic sync. Both native packages use version 2.6.0 (build 8). The Android APK is a debug build and the iOS archive targets the arm64 simulator. Export a JSON backup before upgrading.
 
 Escale uses French, English or Spanish based on your browser language, with French as the fallback. Your selection is saved on this device. Choose **EN** to follow the English instructions below. Escale saves your plans on the device you use. Export a JSON backup before changing devices or clearing browser data.
 
 [Compare years](#compare-two-years) · [Heatmap](#leave-heatmap) · [Installation](#installation) · [Planning](#plan-your-year) · [Search](#global-search-and-filters) · [Rescheduling](#move-leave-and-trips) · [Calendars](#google-calendar-and-outlook) · [Notifications](#browser-reminders) · [Travel](#travel-planning) · [Sharing](#share-a-plan-with-family) · [Dashboard](#dashboard) · [Annual planner](#annual-planner) · [Leave calculations](#how-leave-is-counted) · [Calendar data](#calendar-data) · [Backups](#backups-and-exports) · [Development](#local-development) · [Mobile builds](#mobile-builds) · [Deployment](#github-pages-deployment) · [Troubleshooting](#troubleshooting)
 
+## Web releases 2.7 to 2.9
+
+**Use the website or installed PWA for these features.** The current Android APK and Apple Silicon simulator download are still 2.6.0. The source projects are prepared for a future mobile build. Export an encrypted backup before upgrading. Keep that file when moving to an older client because older editors can drop new fields.
+
+### 2.7 · Simulate leave
+
+Choose **Simulate leave** near the banner. Enter the annual trip cap, daily trip cost, minimum reserve, maximum days per parent and one to three years. Choose **Compare** to explore alternatives without changing the calendar.
+
+| Strategy | What the planner prioritizes |
+| --- | --- |
+| More rest | The longest total rest time found across several rankings, breaking ties by fewer charged days and lower net cost |
+| Economy | Lower net costs and up to 60% of the entered per-parent day limit |
+| Family first | School breaks and estimated childcare savings |
+| Long trips | Continuous periods of up to 21 days |
+
+Each result shows shared calendar days divided by total leave charged across parents. Two parents taking Friday off for a three-day weekend use two days in total, so the ratio is 1.5. Expand **Calendar** to inspect each interval. Review the CP and RTT split, remaining RTT and expiry. The planner uses early-expiring RTT first when available, checks accrual and reserves for each parent, and excludes existing commitments, excluded periods and dates when a child is away. An alternate date indicates possible childcare savings for the same duration. Check individual balances before moving a trip.
+
+The annual cap includes existing and proposed trip amounts. The combined estimate adds remaining childcare costs. Estimates use the rates you enter. Each year uses its own available calendar data and leave balances. Check warnings about missing school dates, work-country exceptions and future holiday changes. The search uses ranked candidates and can miss the mathematical optimum. **Apply plan** adds only that card's requests for the indicated year. Use **Undo** to reverse the addition. The existing annual planner remains available for mandatory summer and care constraints.
+
+### 2.8 · Appearance and calendars
+
+- Open **Customize** for seven palettes, compact, comfort or immersive layout, navigation visibility, optional sky effects, low-power mode and a private banner photo. The banner varies with the local hour, season and destination. The time-of-day effect is illustrative. Add a trip savings balance and target to see progress. The next family event appears under the headline.
+- Expand **Dashboard** to load charts. Drag cards or use the dotted handle to reorder them. The double arrow toggles a wider card on larger screens. Select a monthly bar to see its figures. Use the calendar zoom buttons for 80–140%, focus mode for a larger calendar, or Gantt for a horizontal timeline.
+- **Calendars and copies** compares parents by date. Select one or several leave periods and paste them relative to a new date. Alternatively, select all and duplicate into a target year. Escale aligns each start to a nearby matching weekday, including leap years. Stops move with the trip. Payments, due dates and bookings are omitted and packing checks reset. Inspect conflicts, local holidays and balances before saving.
+- **Customize → Print** requests A4 or A3 landscape. Check the paper size in the system print dialog. Some browsers override page settings.
+
+### 2.9 · Travel and documents
+
+Open **Travel and documents** and choose a tab.
+
+**Destinations** compares your estimates. Enter base transport excluding fuel, tolls and parking, then fill in the remaining categories. Coordinates give a one-way straight-line estimate. Replace that with actual driving distance when available. Fuel is kilometers × liters per 100 km × unit price / 100. Mark favorites and visited countries or start a trip with the estimated budget. The offline overview map uses simplified boundaries. Very small countries may appear only in the list. There are no live fares or automatic bookings.
+
+**Travel journal** connects photos, day-by-day tasks, luggage and a ledger to a saved period. Choose the destination type and season or use automatic suggestions based on saved destinations, keywords and month. Adjust the season for local conditions. Photos are resized to at most 1,280 pixels and compressed in the browser. The printable journal includes photos and tasks.
+
+- Enter payments by payer. The journal divides expenses equally among distinct participant and additional payer names. Use a single representative name per family for equal family shares. Use the existing weighted budget calculator for unequal shares. Deposits from that calculator are separate. Check transfers and the monthly savings estimate before choosing **Replace actual total with journal total**.
+- Import up to 2,000 CSV rows and 500 KB. Accepts comma or semicolon separators, an optional header, quoted fields and decimal commas with a semicolon separator. Import appends records. Repeated imports duplicate entries.
+
+~~~csv
+payer;label;amount
+Alex;Train;125.90
+Sam;Parking;18.50
+~~~
+
+- **Read a receipt locally** runs Tesseract on the device. First use needs connectivity to load about 7 MB of static resources from the site. Subsequent use can work offline while the cache is retained. The model uses English text and recognizes decimal amounts. Review the suggested total and enter a label before saving. The receipt image is not uploaded or added to the journal.
+
+**Documents** accepts a PDF, PNG or JPEG up to 3 MB each. Use a separate password of at least 12 characters. File contents are encrypted before storage. Names and expiry dates are visible in the planner, so use a neutral label. In-app warnings begin 90 days before expiry. Browser reminders require an open app and the appropriate permissions. Losing the document password makes the file inaccessible. Downloaded decrypted files need their own protection.
+
+### Storage, offline use and checks
+
+The site remains static. Household data stays in IndexedDB. Photos, journal entries and labels are included in plain planner exports. Enable the workspace lock to encrypt them at rest. The five local snapshots use differences between successive plans. The stored workspace includes a SHA-256 checksum for accidental corruption. A failed validation stops startup without replacing the stored record. Encrypted downloads contain complete independent plans and require the backup password. Keep them outside the browser. Large photo collections can exhaust local storage. Keep JSON imports below 100 MiB.
+
+The [planner](js/modules/routes.js) runs in a worker with a local fallback. Charts load when opened. Search displays up to 60 hits per page and large ledgers render a scrolling window of rows. Low-power mode suppresses animations. The [web workflow](.github/workflows/web-checks.yml) runs unit tests, checks published links, captures desktop and mobile layouts, exercises encrypted files and OCR, and uploads a Lighthouse report. Run the [Android emulator check](.github/workflows/android-smoke.yml) and [iPhone simulator check](.github/workflows/ios-simulator.yml) manually before packaging mobile releases.
+
+For local verification use Node 22 or later, Chrome and the following commands. The browser test requires Playwright on the Node module path. Live link checks require network access.
+
+~~~sh
+npm test
+CHECK_RELEASE_LINKS=1 node scripts/test-29.mjs
+node scripts/browser.cjs
+~~~
+
+Third-party resources are served from the repository. The [OCR directory](assets/ocr/) includes Tesseract.js 6.0.1, Tesseract.js Core 6.0.0, their license notices and the English 4.0.0_best_int model from @tesseract.js-data/eng 1.0.0. The [map](data/world.json) was generated from world-atlas 2 at 1:110m using topojson-client and ISO country codes. See the [map license](data/world-atlas.LICENSE) and [country-code license](data/country-codes.LICENSE).
+
 ## Web releases 2.4 to 2.6
 
-These features run on GitHub Pages with no application server. Android and iOS Simulator 2.6.0 bundle the same planner. Device credential support depends on the WebView and operating system. Keep your passphrase available. Keep the original encrypted backup if transferring a plan to an older client.
+These features run on GitHub Pages with no application server. Android and iOS Simulator 2.6.0 include the features through 2.6 below. Device credential support depends on the WebView and operating system. Keep your passphrase available. Keep the original encrypted backup if transferring a plan to an older client.
 
 ### 2.6 · Family schedules and care
 
@@ -334,7 +397,7 @@ Three optional layers start disabled. Combine them freely without changing schoo
 
 ## Backups and exports
 
-Web and native 2.6 store households in IndexedDB (`escale-vault`). On upgrade, the app imports the previous `escale-planner-v1` plan and local snapshots. Back up before upgrading and install over the existing app to preserve local data. Each browser, site address and native installation has separate storage. Refreshing official calendars does not sync your plans across devices.
+Web 2.9 and native 2.6 store households in IndexedDB (`escale-vault`). On upgrade, the app imports the previous `escale-planner-v1` plan and local snapshots. Back up before upgrading and install over the existing app to preserve local data. Each browser, site address and native installation has separate storage. Refreshing official calendars does not sync your plans across devices.
 
 | Format | Use |
 | --- | --- |

@@ -1,4 +1,4 @@
-import {e,h,t,money,button} from '../ui.js?v=26';
+import {e,h,t,money,button} from '../ui.js?v=29';
 import {today,valid} from '../modules/dates.js';
 import {carePlan} from '../modules/care.js';
 import {canUse} from '../modules/allowance.js';

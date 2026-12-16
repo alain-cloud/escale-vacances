@@ -747,3 +747,75 @@ body:not(.ready):has(#startup) #main {display:none}
   #planning>:is(.months,.weekly,.gantt,.month-nav,.period-actions,.legend,.religion-controls,.religious-notes){margin-right:236px}
 }
 #emergency {position:fixed;inset:10vh 5vw auto;margin:auto;max-width:400px;padding:24px;background:var(--paper);border-radius:16px}
+
+/* Web 2.8 • display preferences and 2.9 workspaces */
+:root[data-skin=sunset]{--tone:#fff0e5;--tint:#d6573d}
+:root[data-skin=alps]{--tone:#e1f4ff;--tint:#267399}
+:root[data-skin=sakura]{--tone:#ffeaf1;--tint:#a32462}
+:root[data-skin=tropical]{--tone:#daf8ee;--tint:#008374}
+:root[data-skin=ocean]{--tone:#e8f4ff;--tint:#165db0}
+:root[data-skin=minimal]{--tone:#eff1f3;--tint:#45484d}
+:root[data-skin=midnight]{--tone:#22294a;--tint:#334aaa;--paper:#171d37;--ink:#f6f7ff;--muted:#c0cef1;--line:#455788;--soft:#273353;--soft-ink:#e0e9ff;--bg:#0e142b;color-scheme:dark}
+:root[data-skin]:not([data-skin=""]):not([data-skin=default29]) body{background:color-mix(in srgb,var(--tone) 28%,var(--bg))}
+:root[data-skin]:not([data-skin=""]):not([data-skin=default29]) #intro{background-color:var(--tint)}
+:root[data-density=compact] :is(.panel,.month,.metrics>div){padding:10px}
+:root[data-density=compact] #intro{min-height:180px}
+:root[data-density=immersive] #intro{min-height:42vh}
+:root[data-density=immersive] main{max-width:none}
+#intro .custom29{object-fit:cover}
+#intro[data-light=gold] .scenery{filter:sepia(.26) saturate(1.3)}
+#intro[data-light=night] .scenery{filter:brightness(.72)}
+.next29 small{display:block;margin-top:8px;overflow-wrap:anywhere}
+.next29 progress{accent-color:#ffd960;max-width:100px;height:9px}
+.effects29{position:absolute;inset:0;pointer-events:none;background:radial-gradient(circle,#fff8 1px,transparent 2px) 0 0/76px 55px}
+[data-scene=summerBanner] .effects29,[data-scene=city] .effects29{background:radial-gradient(circle at 75% 15%,#ffec8777,transparent 25%)}
+@media(prefers-reduced-motion:no-preference){
+ .effects29{animation:drift29 10s linear infinite}
+ [data-scene=summerBanner] .effects29,[data-scene=city] .effects29{animation:glow29 4s ease-in-out infinite alternate}
+ .ring29,.countdown,.next29 progress{animation:glow29 .65s ease-out}
+}
+@keyframes drift29{to{background-position:76px 110px}}
+@keyframes glow29{from{opacity:.52}to{opacity:1}}
+[data-power=low] *,[data-power=low] *::before,[data-power=low] *::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}
+.ring29{float:left;width:32px;aspect-ratio:1;border-radius:100%;margin-right:9px;background:conic-gradient(var(--accent) var(--pct),var(--line) 0);mask:radial-gradient(transparent 46%,black 49%)}
+.metrics>div .size29{display:block;margin-left:auto;font-size:18px;padding:4px 10px;border-radius:10px;background:var(--paper);color:var(--ink)}
+@media(min-width:650px){#overview .metrics>.wide29{grid-column:span 2}}
+#dialog:has(.lab29){width:min(1140px,96vw)}
+#dialog:has(#design29){width:min(710px,96vw)}
+.grid29,.plans29,.gallery29{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,205px),1fr));gap:14px;align-items:end;margin:16px 0}
+.plans29,.gallery29{align-items:stretch}
+.plans29>article,#kit29 article,.lab29 details{background:var(--bg);border:1px solid var(--line);border-radius:16px;padding:16px;min-width:0;margin-block:10px;overflow-wrap:anywhere}
+.lab29 details details,.plans29 details{padding:9px;background:var(--paper)}
+.lab29 summary{font-weight:700;cursor:pointer}
+.lab29 p,.lab29 output,#design29 p{font-size:14px;line-height:1.55;overflow-wrap:anywhere}
+.lab29 strong{font-size:1.25rem}
+.lab29 meter,.lab29 input:not([type=checkbox]),.lab29 select,#design29 select,#design29 input[type=file]{min-width:0;width:100%;max-width:100%}
+.lab29 .grid29 label,#design29 label{min-width:0}
+.lab29 .quickline{flex-wrap:wrap;gap:8px;margin-block:10px}
+.lab29 [role=alert]{color:var(--ink);font-weight:bold;background:var(--soft);border-radius:10px}
+.lab29 [role=alert]:not(:empty){padding:12px}
+#map29 svg{width:100%;max-height:380px;background:var(--soft);border-radius:16px}
+.gallery29 figure{margin:0}
+.gallery29 img{display:block;width:100%;height:180px;object-fit:contain;background:var(--bg);border-radius:12px}
+#text29{white-space:pre-wrap}
+#planning .months{overflow:auto}
+@media print {
+ .months,.weekly,.gantt>div{zoom:1!important;overflow:visible!important}
+ #tools,#overview,#compare,#travel,#agenda,#downloads,.privacy-note,.move-controls,#intro,#source{display:none!important}
+ #planning .months{display:grid!important;grid-template-columns:repeat(4,1fr)!important;gap:3mm}
+ #planning .month{break-inside:avoid;padding:1mm}
+ #planning .day{min-height:0;height:5mm;font-size:8pt}
+ #planning .month h3{margin:0}
+ #planning{container-type:normal}
+}
+.scroll29{max-height:384px;overflow:auto;overscroll-behavior:contain}
+.expense29{display:flex;gap:8px;align-items:center;height:64px;border-bottom:1px solid var(--line);font-size:14px}
+.expense29 span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+#kit29 .expense29 button{padding:6px}
+@media(max-width:600px){
+ #tools{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:7px}
+ #tools button{padding:8px 6px;min-width:0;font-size:12px;line-height:1.35;white-space:normal}
+ #tools .countdown{grid-column:1/-1}
+ #tools button svg{flex-shrink:0}
+ #toast{right:74px}
+}

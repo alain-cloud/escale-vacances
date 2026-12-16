@@ -1,4 +1,4 @@
-import {button,e,h,t,icon} from '../ui.js?v=26';
+import {button,e,h,t,icon} from '../ui.js?v=29';
 import {today} from '../modules/dates.js';
 import {totals,currencies} from '../modules/finance.js';
 import {clashes} from '../modules/allowance.js';
@@ -58,7 +58,7 @@ export function help(){
   return `<div class="finances">${button('wizard','setup','sparkle','primary')}
     ${[['calendar','calendarHelp','create-leave','newPlan'],['annualPlan','simHelp','annual','dashboard'],['finance','splitHelp','finance','finance'],['copies','backupHelp','backups','copies']].map(([key,info,action,label])=>
     `<details><summary>${h(key)}</summary><p>${h(info)}</p>${button(action,label,'arrow','secondary')}</details>`).join('')}
-    <details open><summary>${h('changes')}</summary>${['26','25','24','23','22','21','20'].map(n=>`<p><b>v${n[0]}.${n[1]}</b> · ${h('history'+n)}</p>`).join('')}</details></div>`;
+    <details open><summary>${h('changes')}</summary>${['29','28','27','26','25','24','23','22','21','20'].map(n=>`<p><b>v${n[0]}.${n[1]}</b> · ${h('history'+n)}</p>`).join('')}</details></div>`;
 }
 export function wizard(state,open,done){
   let i=0;
@@ -105,7 +105,13 @@ export function widgets(root,preference){
   };
   items.forEach((item,i)=>{
     item.draggable=true;
+    const wide='wide'+i;
+    item.classList.toggle('wide29',preference(wide)==='1');
     item.insertAdjacentHTML('beforeend',`<button class="widget-handle" title="${h('reorder')}" aria-label="${h('reorder')}">⠿</button>`);
+    const size=document.createElement('button');
+    size.className='size29';size.textContent='↔';size.setAttribute('aria-label',t('resize'));
+    size.onclick=()=>preference(wide,item.classList.toggle('wide29')?'1':'0');
+    item.append(size);
     item.querySelector('button').onclick=()=>{
       const visible=order.filter(j=>!hidden.has(j));
       move(i,visible[(visible.indexOf(i)+1)%visible.length]);

@@ -20,4 +20,5 @@ export const includes = (range, date) => range.start <= date && date <= range.en
 /** Bound dates to a single calendar year. */
 export const bounds = year => ({start: year + '-01-01', end: year + '-12-31'});
 /** Format dates in Paris for today's date, independent of host timezone. */
-export const today = () => new Intl.DateTimeFormat('sv-SE', {timeZone:'Europe/Paris'}).format(new Date());
+const parisClock=new Intl.DateTimeFormat('sv-SE',{timeZone:'Europe/Paris'});
+export const today=()=>parisClock.format(new Date());

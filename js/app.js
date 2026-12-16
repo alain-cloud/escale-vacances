@@ -1,7 +1,7 @@
 import {account} from './modules/allowance.js';
 import {tools,help,wizard,widgets} from './components/workspace.js';
 import {financePanel,bindFinance,exportExpenses,party} from './components/finance.js';
-import {comparison} from './components/insights.js?v=26';
+import {comparison} from './components/insights.js?v=29';
 import {native,shareFile} from './modules/mobile.js';
 import {religiousDates,fetchJewishDates,traditions} from './modules/religious.js';
 import {add,bounds,overlaps,today,valid,weekday} from './modules/dates.js';
@@ -9,16 +9,17 @@ import {fetchHolidays,holidays} from './modules/holidays.js';
 import {fetchSchool} from './modules/school.js';
 import {optimize} from './modules/optimizer.js';
 import {download,readCache,toCSV,toICS,validate,writeCache} from './modules/storage.js';
-import {calendar, dayIndex,layers} from './components/calendar.js?v=26';
-import {balances,recommendations} from './components/recommendations.js?v=26';
-import {timeline} from './components/timeline.js?v=26';
-import {collections,eventForm,preview,readEvent} from './components/eventForm.js?v=26';
-import {memberForm,readSettings,settings,zoneName} from './components/settings.js?v=26';
-import {button,e,format,h,icon,locale,officialName,range,t,uid} from './ui.js?v=26';
+import {calendar, dayIndex,layers} from './components/calendar.js?v=29';
+import {balances,recommendations} from './components/recommendations.js?v=29';
+import {timeline} from './components/timeline.js?v=29';
+import {collections,eventForm,preview,readEvent} from './components/eventForm.js?v=29';
+import {memberForm,readSettings,settings,zoneName} from './components/settings.js?v=29';
+import {button,e,format,h,icon,locale,officialName,range,t,uid} from './ui.js?v=29';
 
 import {calculate} from './modules/runPlans.js';
 import * as vault from './modules/vault.js';
 import {privacy,startVault,lockTimer} from './components/privacy.js';
+import {decorate,design,zoom} from './components/design.js';
 import {hero,mini,shortcuts} from './components/studio.js';
 let introContext,initial,planRequest=0,lastState,lastLocale,loadTime=0,renderTime=0;
 const snapshots=()=>vault.current().copies;
@@ -29,11 +30,11 @@ function archive(plan){
 const stop=()=>{sync?.abort();sync=null;ui.loading=false;};
 const withZones=plan=>({...plan,zones:localData.schoolHolidays?.[plan.year]??{}});
 
-import {dashboard,comparisons} from './components/dashboard.js?v=26';
+import {dashboard,comparisons} from './components/dashboard.js?v=29';
 let plans,planState,problems=[];
-import {journal,atlas,travelBoard,travelRow} from './components/travel.js?v=26';
-import {calendarDialog,reminderCenter} from './components/integrations.js?v=26';
-import {mobileNav,searchDialog} from './components/explore.js?v=26';
+import {journal,atlas,travelBoard,travelRow} from './components/travel.js?v=29';
+import {calendarDialog,reminderCenter} from './components/integrations.js?v=29';
+import {mobileNav,searchDialog} from './components/explore.js?v=29';
 import {reschedule} from './modules/explore.js';
 let searchable;
 function reportFailure(){
@@ -157,7 +158,7 @@ function render() {
   }
   index = dayIndex(calendarState);
   const zone = state.customArea||zoneName(state.zone,state.territory);
-  $('#header').innerHTML = `<div class="topbar"><a class="brand" href="#main"><img class="brand-icon" src="./assets/escale.svg?v=14" width="43" height="43" alt=""><span>Escale<small>${h('brandSubtitle')} · v2.6.0</small></span></a>
+  $('#header').innerHTML = `<div class="topbar"><a class="brand" href="#main"><img class="brand-icon" src="./assets/escale.svg?v=14" width="43" height="43" alt=""><span>Escale<small>${h('brandSubtitle')} · v2.9.0</small></span></a>
   <nav aria-label="${h('navigation')}"><a href="#planning" class="nav-current">${icon('calendar')}${h('calendar')}</a><a href="#overview" id="overview-link">${icon('compass')}${h('dashboard')}</a><a href="#ponts">${icon('sparkle')}${h('navBridges')}</a><a href="#travel">${h('travel')}</a><a href="#agenda">${icon('list')}${h('agenda')}</a>${native?'':`<a href="#downloads">${icon('download')}${h('downloads')}</a>`}</nav>
   <div class="header-actions">${button('search','search','search','icon-button desktop-search',true)}<div class="language-switch" role="group" aria-label="${h('language')}">${['fr','en','es'].map(code=>`<button type="button" lang="${code}" data-action="language-${code}" aria-pressed="${code===language}">${code.toUpperCase()}</button>`).join('')}</div><button type="button" data-action="export" class="secondary" aria-label="${h('export')}" title="${h('export')}">${icon('download')}${h('export')}</button>${button('settings','settings','settings','icon-button',true)}</div></div>`;
   const mobile=$('#mobile-nav');
@@ -181,8 +182,22 @@ function render() {
   const overview=$('#overview');
   const expanded=$('#overview>details')?.open ?? location.hash==='#overview';
   const draft=overview.dataset.year===String(state.year) && overview.dataset.dirty ? new FormData($('#annual-form')) : null;
-  overview.innerHTML=dashboard(calendarState,expanded);
-  widgets(overview,preference);
+  const fillOverview=()=>{
+    overview.innerHTML=dashboard(calendarState,true);
+    widgets(overview,preference);
+  };
+  if(expanded||draft||planState===state&&plans){
+    fillOverview();
+    overview.firstElementChild.open=expanded;
+  }else{
+    overview.innerHTML=`<details><summary><span>${icon('compass')} ${h('dashboard')} · ${state.year}</span><span>${h('annualPlan')} ↓</span></summary></details>`;
+    overview.firstElementChild.ontoggle=ev=>{
+      if(!ev.target.isConnected||!ev.target.open)return;
+      const focus=ev.target.contains(document.activeElement);
+      fillOverview();
+      if(focus)overview.querySelector('summary').focus({preventScroll:true});
+    };
+  }
   overview.dataset.year=state.year;
   $('#overview-link').onclick=()=>$('#overview>details').open=true;
   if (draft) {
@@ -215,6 +230,7 @@ function render() {
     const anchor=id==='sidebar'?'ponts':id;
     document.querySelectorAll('nav a[href="#'+anchor+'"]').forEach(a=>a.hidden=!!hidden);
   }
+  decorate(state,preference);
   $('#source').innerHTML = `<div class="source-copy"><span class="sync-light ${ui.loading?'pulse':''}"></span><div role="status">${ui.loading ? h('loading') : h('sourceLine',{holidays:t(state.sources?.holidays ?? state.mode ?? 'manual'),school:t(state.sources?.schoolHolidays ?? state.mode ?? 'manual')})}
   ${state.synced && !ui.loading ? '<small>'+h('synced',{date:new Intl.DateTimeFormat(document.documentElement.lang,{dateStyle:'medium',timeStyle:'short',timeZone:'Europe/Paris'}).format(state.synced)})+'</small>' : ''}</div></div>
   <div class="source-actions">${state.mode==='manual' ? button('manage','manageDates',null,'secondary') : state.mode==='file' ? button('import','import','download','secondary') : button('refresh','refresh','refresh','secondary')}
@@ -235,6 +251,7 @@ function drawCalendar(calendarState=searchable,regional=state.mode==='file'?null
     <button class="secondary" type="button" data-action="move" aria-pressed="${!!ui.moving}">${icon('move')}${h('moveLeave')}</button>
     ${button('focusCalendar',document.body.classList.contains('calendar-focus')?'exitFocus':'focusCalendar','grid','secondary')}
     <small>${h(ui.moving?'moveHelp':'moveHint')}</small></div>`);
+  zoom(preference);
   if (regional) {
     const links = regional.sources.map((url,i)=>`<a href="${e(url)}" target="_blank" rel="noopener">${h('officialSource',{number:i+1})}</a>`).join('');
     const message = regional.pending ? h('schoolPendingNotice',{year:state.year}) : h('schoolVerified');
@@ -336,7 +353,8 @@ async function refresh(force=false,track=false) {
   const controller = new AbortController();
   sync=controller;
   ui.loading=true;
-  render();
+  if(force||track)render();
+  else if($('[data-action=refresh]'))$('[data-action=refresh]').disabled=true;
   const timeout = setTimeout(()=>controller.abort('timeout'),6500);
   try {
     const results = await calendarData(state,controller.signal,force);
@@ -413,7 +431,10 @@ function changeSettings(values) {
 }
 function shiftYear(step) {
   const year=state.year+step;
-  if (year>=1900&&year<=2199) changeSettings({year});
+  if(year<1900||year>2199)return;
+  if(document.startViewTransition&&!matchMedia('(prefers-reduced-motion: reduce)').matches&&preference('power')!=='1')
+    document.startViewTransition(()=>changeSettings({year}));
+  else changeSettings({year});
 }
 function importDialog() {
   open(t('import'),`<form id="import-form"><p>${h('importHelp')}</p><label><span>${h('file')}</span><input type="file" name="file" accept=".json,application/json" required></label><p class="form-error" role="alert"></p><div class="form-actions"><button class="primary" type="submit">${h('import')}</button></div></form>`);
@@ -475,7 +496,35 @@ function updateNav(){
   });
 }
 window.addEventListener('hashchange',updateNav);
+function context29(){
+  const home=vault.current();
+  return {state,open,edit,pref:preference,paint:render,print:actions.print,
+    save:(patch,close=true)=>{
+      if(home!==vault.current()||!dialog.open)return;
+      stop();commit({...state,...patch});
+      if(close)dialog.close();
+      notice(t('saved'));
+    },
+    forYear:year=>{
+      const plan=withZones({...state,year});
+      if(year!==state.year){
+        Object.assign(plan,baseline(plan));
+        if(plan.mode!=='internet')for(const section of ['holidays','schoolHolidays']){
+          const stored=plan.calendars?.[section]?.[calendarKey(plan,section)];
+          if(stored)plan[section]=stored;
+        }
+      }
+      plan.schoolPending=regionalSchool(plan)?.pending;
+      delete plan.kit;delete plan.banner;delete plan.calendars;
+      return plan;
+    }};
+}
 const actions = {
+  lab:async()=> (await import('./components/lab.js')).lab(context29()),
+  periodTool:async()=> (await import('./components/lab.js')).periods(context29()),
+  kit29:async()=> (await import('./components/kit.js')).kitPanel(context29()),
+  docs:async()=> (await import('./components/kit.js')).kitPanel(context29(),'docs'),
+  design:()=>design(context29()),
   privacy:()=>privacy({open,commit,notice,initial,exportFile,stop}),
   careDesk:async()=>{
     const {care,configure}=await import('./components/care.js');
@@ -484,9 +533,9 @@ const actions = {
   performance:()=>open(t('performance'),`<p>${h('bootTime')} · ${loadTime} ms</p><p>${h('renderTime')} · ${Math.round(renderTime)} ms</p><p>Web Worker · ${typeof Worker!=='undefined'?'✓':'—'}</p><p>IndexedDB · ${new Blob([JSON.stringify(vault.workspace)]).size} B</p>`),
   prevWeek:()=>weekStep(-1),'nextWeek':()=>weekStep(1),
 
-  side:()=>{preference('side',preference('side')==='1'?'0':'1');tools(state,preference);shortcuts(state,preference);updateNav();},
+  side:()=>{preference('side',preference('side')==='1'?'0':'1');tools(state,preference);shortcuts(state,preference);decorate(state,preference);updateNav();},
   guide:()=>open(t('guide'),help()),
-  annual:()=>{dialog.close();$('#overview>details').open=true;$('#annual-form').scrollIntoView();},
+  annual:()=>{dialog.close();$('#overview>details').open=true;render();$('#annual-form').scrollIntoView();},
   wizard:()=>wizard(state,open,values=>{
     preference('guided','1');changeSettings(values);dialog.close();actions.settings();
   }),
@@ -721,7 +770,7 @@ document.addEventListener('submit',async event=>{
       dialog.close();
     } else if (form.id==='import-form') {
       const file=new FormData(form).get('file');
-      if (file.size>5*1024*1024) throw Error('fileSize');
+      if (file.size>100*1024*1024) throw Error('fileSize');
       const submit=form.querySelector('[type=submit]');
       submit.disabled=true;
       submit.textContent=t('loading');
@@ -881,21 +930,20 @@ async function watchUpdates() {
 
 async function boot() {
   document.documentElement.classList.toggle('native-app',native);
-  if (!native && 'serviceWorker' in navigator) watchUpdates().catch(()=>{});
+  const datasets=Object.entries({holidays:'ferie-france',schoolHolidays:'vacations-zone-c',regionalSchool:'vacances-regionales',events:'evenements',exclusions:'exclusions'}).map(async ([section,file])=>{
+    try {
+      const response=await fetch('./data/'+file+'.json',{signal:AbortSignal.timeout(4000)});
+      if (!response.ok) throw Error(response.status);
+      return [section,await response.json()];
+    } catch {return [section,null];}
+  });
   try {await changeLanguage(['fr','en','es'].includes(preference('language'))?preference('language'):({'es':'es','en':'en'}[navigator.language.slice(0,2)]??'fr'));}
   catch {await changeLanguage('fr');}
   const savedLayers=preference('layers');
   if(savedLayers!=null)ui.layers=new Set(layers.filter(k=>savedLayers.split(',').includes(k)));
   const religious=preference('religious')?.split(',') ?? [];
   traditions.filter(key=>religious.includes(key)).forEach(key=>ui.layers.add(key));
-  const sources={holidays:'ferie-france',schoolHolidays:'vacations-zone-c',regionalSchool:'vacances-regionales',events:'evenements',exclusions:'exclusions'};
-  const data = await Promise.all(Object.entries(sources).map(async ([section,file])=>{
-    try {
-      const response=await fetch('./data/'+file+'.json',{signal:AbortSignal.timeout(4000)});
-      if (!response.ok) throw Error(response.status);
-      return [section,await response.json()];
-    } catch {return [section,null];}
-  }));
+  const data=await Promise.all(datasets);
   localData=Object.fromEntries(data);
   {
     initial={version:'1.0',year:2027,zone:'C',mode:'internet',theme:'system',region:'metropole',territory:'guadeloupe',weekStart:1,dateFormat:'short',
@@ -907,6 +955,7 @@ async function boot() {
   }
   await startVault(initial);
   state=vault.current().plan;
+  if (!native && 'serviceWorker' in navigator) watchUpdates().catch(()=>{});
   lockTimer();
   render();
   loadTime=Math.round(performance.now());

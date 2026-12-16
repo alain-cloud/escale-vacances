@@ -1,1 +1,4 @@
 android/gradlew.bat text eol=crlf
+assets/ocr/*.js -diff linguist-vendored
+assets/ocr/*.map -diff linguist-vendored
+data/world.json -diff linguist-generated

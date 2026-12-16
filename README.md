@@ -73,7 +73,7 @@ The annual cap includes existing and proposed trip amounts. The combined estimat
 
 ### 2.8 · Appearance and calendars
 
-- Open **Customize** for seven palettes, compact, comfort or immersive layout, navigation visibility, optional sky effects, low-power mode and a private banner photo. The banner varies with the local hour, season and destination. The time-of-day effect is illustrative. Add a trip savings balance and target to see progress. The next family event appears under the headline.
+- Open **Customize** for seven palettes, compact, comfort or immersive layout, navigation visibility, sky effects (on by default), low-power mode and a private banner photo. The banner varies with the local hour, season and destination. The time-of-day effect is illustrative. Add a trip savings balance and target to see progress. The next family event appears under the headline.
 - Expand **Dashboard** to load charts. Drag cards or use the dotted handle to reorder them. The double arrow toggles a wider card on larger screens. Select a monthly bar to see its figures. Use the calendar zoom buttons for 80–140%, focus mode for a larger calendar, or Gantt for a horizontal timeline.
 - **Calendars and copies** compares parents by date. Select one or several leave periods and paste them relative to a new date. Alternatively, select all and duplicate into a target year. Escale aligns each start to a nearby matching weekday, including leap years. Stops move with the trip. Payments, due dates and bookings are omitted and packing checks reset. Inspect conflicts, local holidays and balances before saving.
 - **Customize → Print** requests A4 or A3 landscape. Check the paper size in the system print dialog. Some browsers override page settings.

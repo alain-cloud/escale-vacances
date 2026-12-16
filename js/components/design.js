@@ -2,6 +2,7 @@ import { h, t, e, button } from '../ui.js?v=31';
 import { today, add } from '../modules/dates.js';
 
 const $ = (s) => document.querySelector(s);
+const skyEnabled = (pref) => pref('motion') !== '0';
 const colors = {
   ocean: '#1554af',
   sunset: '#ae3e24',
@@ -58,7 +59,7 @@ export function decorate(plan, pref) {
   }
   const hour = new Date().getHours();
   intro.dataset.light = hour < 6 || hour >= 21 ? 'night' : hour < 9 || hour >= 18 ? 'gold' : 'day';
-  if (root.dataset.power === 'normal' && pref('motion') === '1') {
+  if (root.dataset.power === 'normal' && skyEnabled(pref)) {
     const effect = document.createElement('span');
     effect.className = 'effects29';
     intro.append(effect);
@@ -87,7 +88,7 @@ export function design({ state, save, open, pref, paint, print }) {
   open(
     t('design'),
     `<form id="design29"><div class="grid29">${options('skin', ['default29', ...Object.keys(colors)])}${options('density', ['comfort', 'compact', 'immersive'])}
-    ${check('motion')}${check('power')}</div><h3>${h('navigation')}</h3>
+    ${check('motion', 'motion', skyEnabled(pref))}${check('power')}</div><h3>${h('navigation')}</h3>
     <div class="grid29">${links.map((id, i) => check('nav-' + id, names[i], pref('nav-' + id) !== '0')).join('')}</div>
     <p>${h('photoHelp')}</p><label>${h('photo29')}<input type="file" name="picture" accept="image/*"></label>
     ${state.banner ? check('clear29') : ''}<p role="alert"></p>

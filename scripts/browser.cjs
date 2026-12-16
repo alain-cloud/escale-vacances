@@ -83,9 +83,16 @@ s.listen(0, '127.0.0.1', async () => {
     await p.waitForSelector('#copyPreview p');
     console.log('copy ok');
     await close();
+    assert.equal(await p.locator('#intro .effects29').count(), 1);
     await click('design');
+    assert(await p.isChecked('[name=motion]'));
+    await p.uncheck('[name=motion]');
     await p.selectOption('[name=skin]', 'sunset');
     await c('#design29 button.primary');
+    assert.equal(await p.locator('#intro .effects29').count(), 0);
+    await click('design');
+    assert(!(await p.isChecked('[name=motion]')));
+    await close();
     await click('kit29');
     await p.waitForSelector('#map29 svg');
     await c('#kit29 summary');

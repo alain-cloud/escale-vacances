@@ -25,6 +25,8 @@ export async function scan(file) {
     workerPath: url + 'worker.min.js',
     corePath: url + 'tesseract-core-lstm.wasm.js',
     langPath: url,
+    // Android's asset packager expands .gz resources and removes the suffix.
+    gzip: globalThis.Capacitor?.getPlatform?.() !== 'android',
     workerBlobURL: false,
     cacheMethod: 'none',
   });

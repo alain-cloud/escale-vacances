@@ -4,15 +4,15 @@
 
 Escale helps families find time off together. Start with school breaks and working days, compare possible dates, check childcare and leave balances, then plan the trip and its budget. The planner runs on one static page. Your household stays in this browser or app unless you choose to share or export data.
 
-**Web and PWA 3.9.0** · [Android and iOS Simulator 3.6.0](https://github.com/alain-cloud/escale-vacances/releases/tag/v3.6.0) · English, French and Spanish · No account or application server
+**Web and PWA 3.9.0** · [Android and iOS Simulator 3.9.0](https://github.com/alain-cloud/escale-vacances/releases/tag/v3.9.0) · English, French and Spanish · No account or application server
 
 ## Features
 
 | What you want to do | Where to start | Available on |
 | --- | --- | --- |
-| Reorder stops, estimate costs, prepare for departure and print a photo album | [Travel Assistant](#travel-assistant) | Web and PWA since 3.7 |
-| Block external services, compare encrypted backups and restore a stay | [Privacy center](#privacy-center) | Web and PWA since 3.8 |
-| Ask for affordable destinations, shift dates and review monthly habits | [Escale AI 2.0](#escale-ai-20) | Web and PWA since 3.9 |
+| Reorder stops, estimate costs, prepare for departure and print a photo album | [Travel Assistant](#travel-assistant) | Web and native |
+| Block external services, compare encrypted backups and restore a stay | [Privacy center](#privacy-center) | Web and native |
+| Ask for affordable destinations, shift dates and review monthly habits | [Escale AI 2.0](#escale-ai-20) | Web and native |
 | Choose widgets, favorites and shortcuts | [My space and Commands](#my-space-and-commands) | Web and native |
 | Compare leave variants, project balances, import calendars or draft a request | [Smart calendar](#smart-calendar) | Web and native |
 | See who is free, resolve childcare gaps and exchange selected changes | [Family Hub](#family-hub) and [encrypted sharing](#encrypted-family-exchange) | Web and native |
@@ -23,7 +23,7 @@ Escale helps families find time off together. Start with school breaks and worki
 | Save for a trip, split bills and scan receipts | [Wallet](#escale-wallet) and [expenses](#budget-and-expenses) | Web and native |
 | Send calendar entries, schedule reminders or restore a plan | [Google Calendar and Outlook](#google-calendar-and-outlook), [reminders](#browser-reminders) and [backups](#backups-and-exports) | Web and native, subject to platform support |
 
-The installed PWA uses the web version. The native downloads contain a separate copy of the site. See [platform differences](#installation) before moving data between them.
+Photo album printing, directory selection, voice input and local model support depend on the browser or WebView. The installed PWA uses the web version. The native downloads contain a separate copy of the site. See [platform differences](#installation) before moving data between them.
 
 ## Architecture
 
@@ -69,13 +69,13 @@ GitHub Pages delivers the application files. The browser does the calculations a
 | Platform | How to get started |
 | --- | --- |
 | Desktop or mobile browser | Open [Escale](https://escale.alaeddinenajjar.com/) and let the first online load finish so the browser can cache the app for offline use. |
-| Android 7 or later | Download the [Android test APK](https://github.com/alain-cloud/escale-vacances/releases/download/v3.6.0/Escale-Android.apk), open it and follow the Android installation prompts. This build uses a debug signature. If you grant temporary installation permission to your browser or file manager, revoke it afterward. |
+| Android 7 or later | Download the [Android test APK](https://github.com/alain-cloud/escale-vacances/releases/download/v3.9.0/Escale-Android.apk), open it and follow the Android installation prompts. This build uses a debug signature. If you grant temporary installation permission to your browser or file manager, revoke it afterward. |
 | iPhone or iPad | Open [Escale in Safari](https://escale.alaeddinenajjar.com/), tap **Share → Add to Home Screen**, enable **Open as Web App** if offered, then tap **Add**. Launch the home-screen app once while online. |
-| iOS Simulator on an Apple Silicon Mac | Download the [arm64 simulator ZIP](https://github.com/alain-cloud/escale-vacances/releases/download/v3.6.0/Escale-iOS-Simulator-arm64.zip), unzip it, start an iPhone simulator in Xcode 26 or later and drag `App.app` onto the simulator. |
+| iOS Simulator on an Apple Silicon Mac | Download the [arm64 simulator ZIP](https://github.com/alain-cloud/escale-vacances/releases/download/v3.9.0/Escale-iOS-Simulator-arm64.zip), unzip it, start an iPhone simulator in Xcode 26 or later and drag `App.app` onto the simulator. |
 
 **Physical iPhones and iPads** can use the home-screen web app. The ZIP runs only in the simulator. A native device release requires Apple signing and a distribution channel such as TestFlight or the App Store.
 
-The [published packages](https://github.com/alain-cloud/escale-vacances/releases/tag/v3.6.0) use **3.6.0, build 13**. The [Android](android/app/build.gradle) and [iOS](ios/App/App.xcodeproj/project.pbxproj) source projects target 3.9.0, build 14. Use the web planner or PWA for the new features. Both packages include My space, Smart calendar and Family Hub. Export an encrypted backup first. On Android, install over the previous official APK to retain local data. Scanning a family QR link opens the web planner in your browser. Use the encrypted family file to import directly in the native app.
+The [published packages](https://github.com/alain-cloud/escale-vacances/releases/tag/v3.9.0) use **3.9.0, build 14** for [Android](android/app/build.gradle) and [iOS Simulator](ios/App/App.xcodeproj/project.pbxproj). Both include Travel Assistant, Privacy center and Escale AI 2.0. Week and Gantt use the full width without a duplicate month. The [release notes](https://github.com/alain-cloud/escale-vacances/releases/tag/v3.9.0) include SHA-256 checksums for both files. Export an encrypted backup first. On Android, install over the previous official APK to retain local data. Scanning a family QR link opens the web planner in your browser. Use the encrypted family file to import directly in the native app.
 
 The browser language selects French, English or Spanish, with French as the fallback. The language switch stores your choice on the device.
 
@@ -179,7 +179,7 @@ On screens up to 900 pixels wide, use the fixed bottom bar to reach **Calendar**
 
 ## Global search and filters
 
-Open **Search** using the magnifying glass or the bottom bar. Press **/** outside a text field. In 3.6, **Ctrl + K** or **Command + K** opens the command palette. Search runs locally and works offline after the first successful load.
+Open **Search** using the magnifying glass or the bottom bar. Press **/** outside a text field. **Ctrl + K** or **Command + K** opens the command palette. Search runs locally and works offline after the first successful load.
 
 - Combine words from titles, family member names, notes, dates, destinations, itinerary stops, booking references and packing items. Matching ignores case and accents. For example, entering `evian hotel` can find a trip to Évian with a Hôtel booking.
 - Select the active year or **All saved years**. Public and school holidays come from the loaded calendar. Religious observances appear when their layer is enabled. The year view lists recurring occurrences. All saved years lists each series once unless you specify a bounded range of up to 366 days.
@@ -435,11 +435,11 @@ The heatmap asks how much shared time off one additional leave date would create
 - Grey marks dates already free. Pink marks blackouts. Stripes indicate insufficient allowance or no parent.
 - Each date is evaluated independently, including past dates for comparison. The map does not book leave or apply the annual planner’s optional budget and reserve targets.
 
-The comparison runs in the browser and works with cached or bundled data offline. Both v3.6.0 apps include year comparison and the heatmap.
+The comparison runs in the browser and works with cached or bundled data offline. Both v3.9.0 apps include year comparison and the heatmap.
 
 ## Escale AI
 
-Use the [web planner](https://escale.alaeddinenajjar.com/), the installed PWA or either [mobile build](https://github.com/alain-cloud/escale-vacances/releases/tag/v3.6.0). **Animate sky** is on by default. Escale respects a saved opt-out, low-power mode and reduced-motion preferences. The optional on-device AI model depends on browser or WebView support. The built-in assistant works offline. No sign-in, API key or application server is required.
+Use the [web planner](https://escale.alaeddinenajjar.com/), the installed PWA or either [mobile build](https://github.com/alain-cloud/escale-vacances/releases/tag/v3.9.0). **Animate sky** is on by default. Escale respects a saved opt-out, low-power mode and reduced-motion preferences. The optional on-device AI model depends on browser or WebView support. The built-in assistant works offline. No sign-in, API key or application server is required.
 
 Select **Escale AI** below the banner. Use a suggestion or type a question in English, French or Spanish. The selected year is the default. Specify another year to inspect it. You can refine a leave search in the same dialog on web and mobile.
 

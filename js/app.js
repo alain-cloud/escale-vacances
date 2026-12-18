@@ -158,7 +158,7 @@ function render() {
   }
   index = dayIndex(calendarState);
   const zone = state.customArea||zoneName(state.zone,state.territory);
-  $('#header').innerHTML = `<div class="topbar"><a class="brand" href="#main"><img class="brand-icon" src="./assets/escale.svg?v=14" width="43" height="43" alt=""><span>Escale<small>${h('brandSubtitle')} · v3.0.0</small></span></a>
+  $('#header').innerHTML = `<div class="topbar"><a class="brand" href="#main"><img class="brand-icon" src="./assets/escale.svg?v=14" width="43" height="43" alt=""><span>Escale<small>${h('brandSubtitle')} · v3.0.1</small></span></a>
   <nav aria-label="${h('navigation')}"><a href="#planning" class="nav-current">${icon('calendar')}${h('calendar')}</a><a href="#overview" id="overview-link">${icon('compass')}${h('dashboard')}</a><a href="#ponts">${icon('sparkle')}${h('navBridges')}</a><a href="#travel">${h('travel')}</a><a href="#agenda">${icon('list')}${h('agenda')}</a>${native?'':`<a href="#downloads">${icon('download')}${h('downloads')}</a>`}</nav>
   <div class="header-actions">${button('search','search','search','icon-button desktop-search',true)}<div class="language-switch" role="group" aria-label="${h('language')}">${['fr','en','es'].map(code=>`<button type="button" lang="${code}" data-action="language-${code}" aria-pressed="${code===language}">${code.toUpperCase()}</button>`).join('')}</div><button type="button" data-action="export" class="secondary" aria-label="${h('export')}" title="${h('export')}">${icon('download')}${h('export')}</button>${button('settings','settings','settings','icon-button',true)}</div></div>`;
   const mobile=$('#mobile-nav');
@@ -215,10 +215,10 @@ function render() {
   $('#travel').innerHTML=travelBoard(state,false);
   renderTime=performance.now()-started;
   if (!native) {
-    const release = 'https://github.com/alain-cloud/escale-vacances/releases/download/v3.0.0/';
+    const release = 'https://github.com/alain-cloud/escale-vacances/releases/download/v3.0.1/';
     const downloads = $('#downloads');
     downloads.hidden=false;
-    downloads.innerHTML = `<div class="section-head"><h2 id="downloads-title">${h('downloads')} · v3.0.0</h2></div>
+    downloads.innerHTML = `<div class="section-head"><h2 id="downloads-title">${h('downloads')} · v3.0.1</h2></div>
       <div class="download-grid">
         <article class="download-card"><h3>Android</h3><p>${h('downloadAndroidHelp')}</p><a class="primary" href="${release}Escale-Android.apk">${icon('download')}${h('downloadApk')}</a></article>
         <article class="download-card"><h3>iPhone / iPad</h3><p>${h('installIosHelp')}</p><a class="secondary" href="${release}Escale-iOS-Simulator-arm64.zip">${icon('download')}${h('downloadIosSimulator')}</a><small>${h('iosSimulatorHelp')}</small></article>
@@ -500,7 +500,7 @@ window.addEventListener('hashchange',updateNav);
 function revealGuide() {
   const target = document.getElementById(location.hash.slice(1));
   const section = target?.closest('.public-guides details');
-  if (!section || native) return;
+  if (!section) return;
   section.open = true;
   target.scrollIntoView();
 }

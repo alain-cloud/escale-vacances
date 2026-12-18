@@ -3,7 +3,7 @@ import {traditions} from '../modules/religious.js';
 import {occurrences} from '../modules/optimizer.js';
 import {button,e,h,format,t} from '../ui.js?v=31';
 import {works,atHome} from '../modules/rhythm.js';
-import {extraViews} from './studio.js';
+import {extraViews} from './studio.js?v=46';
 export const layers = ['holidays','schoolHolidays','vacations','events','weekends','exclusions','custody','partTime'];
 /** Build the date index used by the calendar and day details. */
 export function dayIndex(state) {
@@ -70,7 +70,6 @@ export function calendar(state,ui,index,incremental=false) {
     ${sources.muslim ? '<small>'+h('muslimEstimate')+'</small>' : ''}
     ${sources.jewish ? '<small>'+h(ui.religiousRequest?.year===state.year?'loading':sources.jewish.offline?'jewishOffline':'jewishSource',{source:t(sources.jewish.source)})+'</small>' : ''}</div></div>`;
   return `<div class="section-head"><div><h2 id="calendar-title">${h('calendar')}</h2><p>${h('calendarHelp')}</p><span id="calendar-keys" class="sr-only">${h('calendarKeys')}</span></div><div class="segment" aria-label="${h('view')}"><button data-view="year" type="button" aria-pressed="${ui.view==='year'}">${h('annual')}</button><button data-view="month" type="button" aria-pressed="${ui.view==='month'}">${h('monthly')}</button>${['week','gantt'].map(k=>`<button data-view="${k}" aria-pressed="${ui.view===k}">${h(k)}</button>`).join('')}</div></div>
-  ${['week','gantt'].includes(ui.view) ? '<div id="mini"></div>' : ''}
   <div class="legend">${layers.map(layer=>`<button type="button" data-layer="${layer}" aria-pressed="${ui.layers.has(layer)}"><i class="dot ${layer}"></i>${h(layer)}</button>`).join('')}</div>
   ${religionControls}
   ${ui.view==='month' ? '<div class="month-nav">'+button('previous-month','previousMonth','left','icon-button',true)+button('next-month','nextMonth','right','icon-button',true)+'</div>' : ''}

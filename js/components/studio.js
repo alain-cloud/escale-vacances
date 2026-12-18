@@ -51,22 +51,6 @@ export function shortcuts(state,preference){
     }
   };
 }
-export function mini(state,ui,index,go){
-  const m=ui.month,start=state.year+'-'+String(m+1).padStart(2,'0')+'-01';
-  const offset=(weekday(start)-(state.weekStart??1)+7)%7;
-  const root=$('#mini');
-  root.innerHTML=`<div><button aria-label="${h('previousMonth')}" data-step="-1">‹</button><b>${e(monthName(state.year,m))} ${state.year}</b><button aria-label="${h('nextMonth')}" data-step="1">›</button></div>
-    <section>${Array.from({length:42},(_,i)=>{
-      const d=add(start,i-offset);
-      return d.slice(0,7)===start.slice(0,7)?`<button data-mini="${d}" class="${index.get(d)?.vacations.length?'booked':''}" aria-label="${e(format(d,state,true))}" aria-pressed="${d===(ui.focus??today())}">${Number(d.slice(8))}</button>`:'<span></span>';
-    }).join('')}</section>`;
-  root.onclick=ev=>{
-    const {mini:date,step}=ev.target.dataset;
-    if(step){ui.month=(m+12+Number(step))%12;mini(state,ui,index,go);}
-    if(date)go(date);
-  };
-}
-
 export function extraViews(state,ui,index){
   const focus=ui.focus?.startsWith(state.year+'-')?ui.focus:today().startsWith(state.year+'-')?today():state.year+'-01-01';
   const first=add(focus,-((weekday(focus)-(state.weekStart??1)+7)%7));

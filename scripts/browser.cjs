@@ -73,6 +73,12 @@ s.listen(0, '127.0.0.1', async () => {
       await p.waitForSelector('#intro h1');
       if (process.env.SCREENSHOTS)
         await p.screenshot({ path: process.env.SCREENSHOTS + '/' + width + '.png' });
+      for (const [view, selector] of [['week', '.weekly'], ['gantt', '.gantt'], ['month', '.months.single'], ['year', '.months']]) {
+        await c('#planning [data-view="' + view + '"]');
+        await p.waitForSelector('#planning ' + selector);
+        assert.equal(await p.locator('#mini, [data-mini]').count(), 0);
+      }
+      await p.evaluate(() => window.scrollTo(0, 0));
     }
     await p.setViewportSize({ width: 1366, height: 840 });
     await c('#overview>details>summary');

@@ -10,7 +10,7 @@ import {fetchHolidays,holidays} from './modules/holidays.js';
 import {fetchSchool} from './modules/school.js';
 import {optimize} from './modules/optimizer.js';
 import {download,readCache,toCSV,toICS,validate,writeCache} from './modules/storage.js';
-import {calendar, dayIndex,layers} from './components/calendar.js?v=38';
+import {calendar, dayIndex,layers} from './components/calendar.js?v=46';
 import {balances,recommendations} from './components/recommendations.js?v=31';
 import {timeline} from './components/timeline.js?v=31';
 import {collections,eventForm,preview,readEvent} from './components/eventForm.js?v=31';
@@ -21,7 +21,7 @@ import {calculate} from './modules/runPlans.js';
 import * as vault from './modules/vault.js';
 import {privacy,startVault,lockTimer} from './components/privacy.js';
 import {decorate,design,zoom} from './components/design.js';
-import {hero,mini,shortcuts} from './components/studio.js';
+import {hero,shortcuts} from './components/studio.js?v=46';
 let introContext,initial,planRequest=0,lastState,lastLocale,loadTime=0,renderTime=0;
 import {offline,restrict} from './modules/network39.js';
 const snapshots=()=>vault.current().copies;
@@ -308,10 +308,6 @@ function drawCalendar(calendarState=searchable,regional=state.mode==='file'?null
     while(grid.previousSibling)grid.previousSibling.remove();
     grid.before(template.content);
   }else planning.innerHTML=html;
-  if ($('#mini')) mini(state,ui,index,date=>{
-    ui.focus=date;ui.view='month';drawCalendar();
-    document.querySelector('[data-date="'+date+'"]')?.focus();
-  });
   $('#planning').classList.toggle('moving',!!ui.moving);
   $('#planning .section-head').insertAdjacentHTML('afterend',`<div class="move-controls">
     <button class="secondary" type="button" data-action="move" aria-pressed="${!!ui.moving}">${icon('move')}${h('moveLeave')}</button>

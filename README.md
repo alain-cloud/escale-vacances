@@ -46,7 +46,7 @@ GitHub Pages delivers the application files. The browser does the calculations a
 | --- | --- |
 | Header and banner | Change the language, export a plan, open settings or switch years. A blue sailing logo and seasonal illustration identify the planner. The next trip can replace the default headline. |
 | Tools | **My space**, **Smart calendar**, **Family Hub** and **Commands** sit below the banner. Tools open in the current page. Close a dialog with its close button or Escape. |
-| Calendar | Use Year, Month, Week or Gantt. The mini calendar appears in Week and Gantt. On wider screens, the left rail and resizable sidebar leave room for the annual grid. |
+| Calendar | Use Year, Month, Week or Gantt. Week and Gantt use the full calendar width. On wider screens, the left rail and resizable sidebar leave room for the annual grid. |
 | Small screens | The bottom bar links to Calendar, Overview, Search, Travel and Agenda. The floating plus offers a contextual shortcut. Wide comparison tables scroll horizontally. |
 | Personalization | Choose colors, display size, density and visible sections. Sky motion respects reduced-motion and low-power settings. [Appearance controls](#appearance-and-calendars) also cover printing and custom photos. |
 | Guides and downloads | The [school holiday guide](https://escale.alaeddinenajjar.com/#vacances-scolaires-2026-2027) and [long weekend guide](https://escale.alaeddinenajjar.com/#ponts-jours-feries-2027) open inline. [Downloads](https://escale.alaeddinenajjar.com/#downloads) is the last section. |

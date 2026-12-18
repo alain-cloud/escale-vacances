@@ -663,13 +663,6 @@ main,.topbar {max-width:1780px;padding-inline:clamp(12px,2.7vw,46px)}
 #quick>div {display:grid;gap:5px;background:var(--paper);padding:10px;border:1px solid var(--line);border-radius:18px;box-shadow:0 10px 24px #102e5840}
 #quick>div button {justify-content:start}
 #split {display:none}
-#mini {background:var(--bg);border:1px solid var(--line);border-radius:14px;padding:8px;max-width:240px;margin:12px auto}
-#mini>div {display:flex;justify-content:space-between;align-items:center;font-size:13px;text-transform:capitalize}
-#mini button {min-width:24px;min-height:25px;border-radius:8px;font-size:12px}
-#mini>div button {font-size:22px}
-#mini section {display:grid;grid-template-columns:repeat(7,1fr)}
-#mini .booked {background:var(--leave);color:var(--leave-ink)}
-#mini [aria-pressed=true],#mini button:hover {background:var(--accent);color:var(--button-text,#fff)}
 #planning .segment {flex-wrap:wrap}
 #planning .section-head {flex-wrap:wrap}
 #planning {container-type:inline-size}
@@ -717,15 +710,7 @@ body:has(#startup) :is(#rail,#main,#mobile-nav,#quick,#header),.locking body,.lo
   .dashboard:not(:has(#sidebar[hidden])) {grid-template-columns:minmax(0,1fr) 18px var(--side-width);gap:0}
   .dashboard:not(:has(#sidebar[hidden])) #split {display:block;cursor:col-resize;touch-action:none;background:linear-gradient(var(--line),var(--line)) center/3px 96px no-repeat}
   #rail {inset:15px auto 15px 7px;border-radius:20px;box-shadow:0 6px 22px #14326712;border:1px solid var(--line)}
-  #mini {position:sticky;top:12px;float:right;z-index:4;width:218px;margin:12px 0 12px 12px}
-  .months,.weekly,.gantt,.period-actions {clear:both}
   #planning .legend {padding-top:10px}
-  #mini:has(+.months) {float:none}
-}
-@media(max-width:999px){
-  #mini {width:100%;max-width:none;padding:6px 10px}
-  #mini section {display:flex;overflow:auto}
-  #mini button {min-width:32px}
 }
 @media(max-width:900px){
   #mobile-nav {inset:auto 10px calc(8px + env(safe-area-inset-bottom,0px));border-radius:20px;box-shadow:0 6px 20px #122c5640;border:1px solid var(--line);padding:6px}
@@ -739,13 +724,8 @@ body:has(#startup) :is(#rail,#main,#mobile-nav,#quick,#header),.locking body,.lo
   .weekly {grid-template-columns:1fr}
   .week-card {min-height:90px}
 }
-@media print {#mini,#split,#quick,#rail {display:none!important}}
+@media print {#split,#quick,#rail {display:none!important}}
 body:not(.ready):has(#startup) #main {display:none}
-@media(min-width:1000px){#mini {position:relative;top:auto}}
-@container (min-width:1100px){
-  #mini {position:sticky;top:16px}
-  #planning:has(> #mini)>:is(.weekly,.gantt,.period-actions,.legend,.religion-controls,.religious-notes){margin-right:236px}
-}
 #emergency {position:fixed;inset:10vh 5vw auto;margin:auto;max-width:400px;padding:24px;background:var(--paper);border-radius:16px}
 
 /* Web 2.8 • display preferences and 2.9 workspaces */

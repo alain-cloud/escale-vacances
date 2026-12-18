@@ -147,10 +147,27 @@ async function store(data,config){
     tx.oncomplete=()=>{revision++;resolve();};
   });
 }
+// Compression happens before optional encryption. Portable exports retain their format.
+export async function compressWorkspace(snapshot){
+  if(!globalThis.CompressionStream||!globalThis.DecompressionStream)return snapshot;
+  const raw=text.encode(JSON.stringify(snapshot));
+  if(raw.length<65536)return snapshot;
+  try{
+    const zipped=await new Response(new Blob([raw]).stream().pipeThrough(new CompressionStream('gzip'))).arrayBuffer();
+    if(zipped.byteLength*4/3<raw.length)return {format:'gzip36',data:encode(zipped)};
+  }catch{ /* Keep the uncompressed snapshot when the codec is unavailable. */ }
+  return snapshot;
+}
+export async function decompressWorkspace(snapshot){
+  if(snapshot?.format!=='gzip36')return snapshot;
+  const stream=new Blob([decode(snapshot.data)]).stream().pipeThrough(new DecompressionStream('gzip'));
+  return new Response(stream).json();
+}
 export function persist(){
   const snapshot=compact(workspace),key=rawKey,config=protection;
   const job=queue.then(async()=>{
-    const data=key?await seal(snapshot,await keyFrom(key),'escale-local-1'):snapshot;
+    const compressed=await compressWorkspace(snapshot);
+    const data=key?await seal(compressed,await keyFrom(key),'escale-local-1'):compressed;
     await store(data,config);
     failure=null;
   });
@@ -162,7 +179,7 @@ export async function initialize(row,initial,name,secret){
   if(row){
     const key=secured()?(typeof secret==='string'?await derive(secret,protection.salt):secret):null;
     if(row.digest&&await checksum(row.data)!==row.digest)throw Error('format');
-    workspace=checkWorkspace(expand(key?await unseal(row.data,await keyFrom(key),'escale-local-1'):row.data));
+    workspace=checkWorkspace(expand(await decompressWorkspace(key?await unseal(row.data,await keyFrom(key),'escale-local-1'):row.data)));
     rawKey=key;
     return;
   }
@@ -186,7 +203,8 @@ export async function protect(secret,minutes){
   const config=key?{salt,minutes}:{};
   await flush();
   const snapshot=compact(workspace);
-  const data=key?await seal(snapshot,await keyFrom(key),'escale-local-1'):snapshot;
+  const compressed=await compressWorkspace(snapshot);
+  const data=key?await seal(compressed,await keyFrom(key),'escale-local-1'):compressed;
   await store(data,config);
   rawKey=key;
   protection=config;

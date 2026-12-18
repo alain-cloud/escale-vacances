@@ -26,22 +26,31 @@ export function account(state,member){
     busy.set(d,r|c);if((r|c)===3)off.add(d);
   }
   const sum=b=>[...b.values()].reduce((s,m)=>s+units(m),0);
-  const usedCP=sum(mask.cp),usedRTT=sum(mask.rtt);
-  const carry=member.carry?.[state.year]??0;
-  const expiry=member.expiry?.[state.year]??year.end;
-  const earned=m=>round(carry+Math.min(member.cp??25,member.accrual==null?Infinity:member.accrual*m));
-  const credit=Array.from({length:12},(_,i)=>round(earned(i+1)-[...mask.cp].reduce((n,[d,m])=>n+(month(d)<=i+1?units(m):0),0)));
-  const late=[...mask.rtt.keys()].some(d=>d>expiry);
-  return {mask,busy,off,usedCP,usedRTT,credit,expiry,late,cp:credit[11],rtt:round((member.rtt??10)-usedRTT)};
+  const rules=state.smart36?.rules?.filter(x=>x.member===member.id&&x.year===state.year);
+  const cpRule=rules?.find(x=>x.type==='CP'),rttRule=rules?.find(x=>x.type==='RTT');
+  const extra=state.smart36?.debits?.filter(x=>x.member===member.id&&x.day.startsWith(state.year))||[];
+  const hours=(type,m=12)=>extra.reduce((n,x)=>n+(x.type===type&&month(x.day)<=m?x.hours/(member.hours36||7):0),0);
+  const usedCP=round(sum(mask.cp)+hours('CP')),usedRTT=round(sum(mask.rtt)+hours('RTT'));
+  const carry=cpRule?.carry??member.carry?.[state.year]??0;
+  const expiry=rttRule?.expiry??member.expiry?.[state.year]??year.end;
+  const rate=cpRule?cpRule.rate:member.accrual;
+  const earned=m=>round(carry+Math.min(cpRule?.max??member.cp??25,rate==null?Infinity:rate*m));
+  const credit=Array.from({length:12},(_,i)=>round(earned(i+1)-hours('CP',i+1)-[...mask.cp].reduce((n,[d,m])=>n+(month(d)<=i+1?units(m):0),0)));
+  const late=[...mask.rtt.keys()].some(d=>d>expiry)||extra.some(x=>x.type==='RTT'&&x.day>expiry);
+  const rttMax=rttRule?.max??member.rtt??10;
+  const rttCredit=rttRule&&Array.from({length:12},(_,i)=>round(rttRule.carry+Math.min(rttMax,rttRule.rate==null?Infinity:rttRule.rate*(i+1))-hours('RTT',i+1)-[...mask.rtt].reduce((n,[d,m])=>n+(month(d)<=i+1?units(m):0),0)));
+  return {mask,busy,off,usedCP,usedRTT,credit,expiry,late,cpExpiry:cpRule?.expiry,cp:credit[11],rttCredit,rtt:rttCredit?.[11]??round(rttMax-usedRTT)};
 }
 
 // Reserve enough credit for later bookings, including out-of-order simulations.
 export function canUse(p,type,d,amount=1){
-  if(type==='rtt')return d<=p.expiry&&p.rtt>=amount;
+  if(type==='rtt')return d<=p.expiry&&p.rtt>=amount&&(!p.rttCredit||p.rttCredit.slice(month(d)-1).every(n=>n>=amount));
+  if(p.cpExpiry&&d>p.cpExpiry)return false;
   return p.credit.slice(month(d)-1).every(n=>n>=amount);
 }
 export function spend(p,type,d,amount=1){
   p[type]=round(p[type]-amount);
+  if(type==='rtt'&&p.rttCredit)p.rttCredit=p.rttCredit.map((n,i)=>i<month(d)-1?n:round(n-amount));
   if(type==='cp')for(let i=month(d)-1;i<12;i++)p.credit[i]=round(p.credit[i]-amount);
 }
 

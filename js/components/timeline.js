@@ -12,7 +12,7 @@ export function timeline(state) {
     const warnings = section === 'vacations' && item.status!=='rejected' ? conflicts(item,state) : null;
     const total = section === 'vacations' ? Object.values(item.budget ?? {}).reduce((a,b)=>a+b,0) : item.budget;
     return `<article class="agenda-row"><div class="agenda-main"><span class="dot ${section}" ${item.color ? 'style="background:'+e(item.color)+'"' : ''}></span><div><h3>${e([item.icon,item.title].filter(Boolean).join(' '))}</h3><p>${e(range(item,state))}${item.slot&&item.slot!=='full'?' · '+h(item.slot):''} · ${h(item.type ?? section)}${item.repeat && item.repeat !== 'none' ? ' · '+h(item.repeat) : ''}</p>
-    ${item.members ? '<p><strong>'+h(item.status??'approved')+'</strong>'+(item.actual!=null?' · '+h('actual')+' '+money(item.actual):'')+(item.due?' · '+h('due')+' '+e(item.due):'')+'</p>':''}
+    ${item.members ? '<p><strong>'+h(item.status??'approved')+'</strong>'+(item.label36?' · '+e(item.label36):'')+(item.actual!=null?' · '+h('actual')+' '+money(item.actual):'')+(item.due?' · '+h('due')+' '+e(item.due):'')+'</p>':''}
     ${item.members ? '<p>'+e(item.members.map(id=>state.family.find(member=>member.id===id)?.name).filter(Boolean).join(', '))+'</p>' : ''}${item.notes?'<p>'+e(item.notes)+'</p>':''}
     ${total ? '<p>'+h(section==='vacations'?'budgetLine':'eventBudgetLine',{total:money(total),person:money(total/(item.members?.length || 1))})+'</p>' : ''}
     ${warnings ? '<div class="warning">'+warnings.exclusion.map(conflict=>'<p>'+h('conflictExclusion',{title:conflict.title})+'</p>').join('')+

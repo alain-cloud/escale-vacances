@@ -16,9 +16,9 @@ export function balances(state) {
     const a=account(state,member);
     const counts=[{type:'cp',used:a.usedCP,total:a.cp+a.usedCP},{type:'rtt',used:a.usedRTT,total:a.rtt+a.usedRTT}];
     const now=today(),m=state.year===Number(now.slice(0,4))?month(now):12;
-    return `<div class="balance"><div class="person"><span class="avatar" style="--member:${e(member.color)}">${e(member.name.trim().slice(0,1).toUpperCase())}</span><strong>${e(member.name)}</strong></div>${counts.map(({type,used,total})=>`<div class="balance-row ${used>total?'over':''}"><span>${h(type==='cp'?'cpShort':'rtt')}</span><progress max="${total || 1}" value="${Math.min(used,total)}" aria-label="${h(type)}"></progress><span>${h('balanceCount',{left:total-used,total})}</span></div>`).join('')}${member.accrual!=null?`<small>${h('earnedBalance')} · ${a.credit[m-1]}</small>`:''}
-    ${member.expiry?.[state.year]?`<p class="${a.late||now>a.expiry?'warning':''}">RTT · ${h('expires')} ${a.expiry}</p>`:''}
-    ${a.late||a.credit.some(n=>n<0)?'<p class="warning">'+h('invalidCredit')+'</p>':''}
+    return `<div class="balance"><div class="person"><span class="avatar" style="--member:${e(member.color)}">${e(member.profile36?.avatar||member.name.trim().slice(0,1).toUpperCase())}</span><strong>${e(member.name)}</strong></div>${counts.map(({type,used,total})=>`<div class="balance-row ${used>total?'over':''}"><span>${h(type==='cp'?'cpShort':'rtt')}</span><progress max="${total || 1}" value="${Math.min(used,total)}" aria-label="${h(type)}"></progress><span>${h('balanceCount',{left:total-used,total})}</span></div>`).join('')}${member.accrual!=null?`<small>${h('earnedBalance')} · ${a.credit[m-1]}</small>`:''}
+    ${member.expiry?.[state.year]||a.rttCredit?`<p class="${a.late||now>a.expiry?'warning':''}">RTT · ${h('expires')} ${a.expiry}</p>`:''}
+    ${a.late||a.credit.some(n=>n<0)||a.rttCredit?.some(n=>n<0)?'<p class="warning">'+h('invalidCredit')+'</p>':''}
     ${counts.some(item=>item.used>item.total)?'<p class="warning">'+h('quotaExceeded')+'</p>':''}</div>`;
   }).join('') || '<p class="empty">'+h('emptyParents')+'</p>'}</section>`;
 }

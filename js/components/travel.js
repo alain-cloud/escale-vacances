@@ -62,7 +62,7 @@ async function query(url,params){
   return response.json();
 }
 
-export async function atlas(destination,open,title){
+export async function atlas(destination,open,title,onWeather){
   open(title,`<div id="atlas"><p>${h('loading')}</p></div>`);
   const root=document.querySelector('#atlas');
   const credit='<small><a target="_blank" rel="noopener noreferrer" href="https://open-meteo.com/">Open-Meteo</a> · GeoNames · © OpenStreetMap</small>';
@@ -84,6 +84,7 @@ export async function atlas(destination,open,title){
         const {daily:d}=await query('https://api.open-meteo.com/v1/forecast',{latitude,longitude,timezone:'auto',forecast_days:7,daily:'temperature_2m_max,temperature_2m_min,precipitation_probability_max'});
         const sky=document.querySelector('#intro .sky');
         const high=d.temperature_2m_max[0];
+        if(status.isConnected&&Number.isFinite(high))onWeather?.({place:places[choice.value].name,day:d.time[0],temp:Math.round(high)});
         if(sky&&status.isConnected&&sky.dataset.place===destination&&Number.isFinite(high)){
           sky.textContent=t('atlas')+' · '+d.time[0]+' ↑ '+Math.round(high)+'°C ↗';
         }

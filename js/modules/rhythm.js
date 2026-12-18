@@ -27,7 +27,8 @@ export function breaks(state,p){
   if(!p?.schoolZone)return state.schoolHolidays;
   return p.schoolZone==='custom'?p.periods??[]:state.zones?.[p.schoolZone]??[];
 }
-export const onBreak=(state,p,d)=>breaks(state,p).some(row=>includes(row,d));
+export const onBreak=(state,p,d)=>breaks(state,p).some(row=>includes(row,d))||
+  !!state.smart36?.activities?.some(x=>x.kind==='closure'&&(!x.member||x.member===p?.id)&&includes(x,d));
 export function provider(state,d){
   return (state.helpers??[]).filter(p=>d>=p.start&&d<=p.end&&p.week.includes(weekday(d))).sort((a,b)=>a.price-b.price)[0];
 }

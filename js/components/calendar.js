@@ -51,8 +51,18 @@ function monthGrid(state, month, ui, index) {
   return `<article class="month"><h3><button data-month="${month}" title="${h('openMonth')}" type="button">${e(monthName)}</button></h3><div role="grid" aria-describedby="calendar-keys" aria-label="${e(monthName+' '+state.year)}"><div class="week days-head" role="row">${names.map(name=>'<span role="columnheader" aria-label="'+e(name)+'">'+e(name.slice(0,2))+'</span>').join('')}</div>${rows}</div></article>`;
 }
 /** Render annual or monthly calendar with visibility controls. */
-export function calendar(state,ui,index) {
+export function calendar(state,ui,index,incremental=false) {
   ui.today = today();
+  // Compare only the fields displayed in the grid, never photos or documents.
+  const signature=[state.year,state.weekStart,state.dateFormat,ui.today,document.documentElement.lang,...ui.layers].join('|');
+  const keys=Array.from({length:12},()=>[signature]);
+  for(const [date,info] of index){
+    const labels=Object.entries(info).filter(([,items])=>items.length)
+      .map(([layer,items])=>[layer,...items.map(x=>x.title??x.name)]);
+    if(labels.length||date===ui.focus)keys[Number(date.slice(5,7))-1].push([date,date===ui.focus,labels]);
+  }
+  const previous=ui.monthKeys;
+  ui.monthKeys=keys.map(x=>JSON.stringify(x));
   const sources = state.religious ?? {};
   const religionControls = `<div class="religion-controls"><span>${h('religiousDays')}</span><div class="legend">${traditions.map(layer=>`<button type="button" data-layer="${layer}" aria-pressed="${ui.layers.has(layer)}"><i class="dot ${layer}"></i>${h(layer)}</button>`).join('')}</div>
     ${Object.keys(sources).length ? button('refresh-religious','refreshReligious','refresh','secondary') : ''}
@@ -64,5 +74,5 @@ export function calendar(state,ui,index) {
   <div class="legend">${layers.map(layer=>`<button type="button" data-layer="${layer}" aria-pressed="${ui.layers.has(layer)}"><i class="dot ${layer}"></i>${h(layer)}</button>`).join('')}</div>
   ${religionControls}
   ${ui.view==='month' ? '<div class="month-nav">'+button('previous-month','previousMonth','left','icon-button',true)+button('next-month','nextMonth','right','icon-button',true)+'</div>' : ''}
-  ${['week','gantt'].includes(ui.view)?extraViews(state,ui,index):`<div class="months ${ui.view==='month' ? 'single' : ''}">${(ui.view==='year' ? Array.from({length:12},(_,i)=>i) : [ui.month]).map(month => monthGrid(state,month,ui,index)).join('')}</div>`}`;
+  ${['week','gantt'].includes(ui.view)?extraViews(state,ui,index):`<div class="months ${ui.view==='month' ? 'single' : ''}">${(ui.view==='year' ? Array.from({length:12},(_,i)=>i) : [ui.month]).map(month => incremental && previous?.[month]===ui.monthKeys[month]?'':monthGrid(state,month,ui,index)).join('')}</div>`}`;
 }

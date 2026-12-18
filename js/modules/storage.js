@@ -21,9 +21,22 @@ const travel = (trip,item) => isObject(trip) && string(trip.destination) &&
     isObject(row) && label(row.description) && (key==='packing'?typeof row.done==='boolean':
       valid(row.when) && row.when>=item.start && row.when<=item.end && string(row.hour) &&
       (!row.hour || /^(?:[01]\d|2[0-3]):[0-5]\d$/.test(row.hour)) && (key!=='bookings'||string(row.reference)))));
+function validSmart36(value) {
+  const list=(key,check)=>optional(value[key],xs=>Array.isArray(xs)&&xs.every(x=>isObject(x)&&check(x)));
+  const bucket=x=>label(x.member)&&['CP','RTT','REC','CET'].includes(x.type);
+  return isObject(value)&&optional(value.author,string)
+    &&optional(value.weather,x=>isObject(x)&&label(x.place)&&valid(x.day)&&Number.isFinite(x.temp))
+    &&list('rules',x=>bucket(x)&&amount(x.max)&&amount(x.carry)&&(x.rate===null||amount(x.rate))&&valid(x.expiry)&&Number.isInteger(x.year)&&x.expiry.startsWith(String(x.year)))
+    &&list('debits',x=>bucket(x)&&valid(x.day)&&amount(x.hours)&&x.hours>0&&x.hours<=24&&string(x.status))
+    &&list('activities',x=>id(x)&&valid(x.start)&&valid(x.end)&&x.start<=x.end&&string(x.member)&&label(x.title)&&string(x.time)&&['closure','activity'].includes(x.kind))
+    &&list('history',x=>amount(x.time)&&string(x.author)&&label(x.title)&&string(x.action))
+    &&list('checkpoint',x=>id(x)&&label(x.title)&&dateRange(x)&&string(x.repeat));
+}
+
 /** Validate the full state and report the first invalid section. */
 export function validate(state) {
   if (!isObject(state) || state.version !== '1.0') throw Error('version');
+  if(!optional(state.smart36,validSmart36))throw Error('settings');
   if(state.studio33!==undefined && !validStudio(state.studio33))throw Error('settings');
   if(!optional(state.kit,validKit)||!optional(state.banner,validImage))throw Error('settings');
   if (!Number.isInteger(state.year) || state.year < 1900 || state.year > 2199) throw Error('year');
@@ -42,7 +55,8 @@ export function validate(state) {
     !optional(state.hiddenSections,v=>Array.isArray(v)&&v.every(oneOf(['compare','travel','downloads','agenda','sidebar']))))throw Error('settings');
   if(!optional(state.careRate,amount)||!optional(state.helpers,v=>Array.isArray(v)&&v.every(validHelper)))throw Error('family');
   const checks = {
-    family: item => id(item) && validRhythm(item) && label(item.name) && ['parent','child'].includes(item.role) && color(item.color) && optional(item.cp,amount) && optional(item.rtt,amount) && optional(item.custody,valid)
+    family: item => id(item) && optional(item.hours36,x=>amount(x)&&x>0&&x<=24) &&
+      optional(item.profile36,x=>isObject(x)&&Object.values(x).every(string))&&validRhythm(item) && label(item.name) && ['parent','child'].includes(item.role) && color(item.color) && optional(item.cp,amount) && optional(item.rtt,amount) && optional(item.custody,valid)
       && optional(item.accrual,amount)
       && optional(item.carry,v=>isObject(v)&&Object.entries(v).every(([y,n])=>/^\d{4}$/.test(y)&&amount(n)))
       && optional(item.expiry,v=>isObject(v)&&Object.entries(v).every(([y,d])=>valid(d)&&d.slice(0,4)===y))

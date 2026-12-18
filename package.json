@@ -1,13 +1,14 @@
 {
   "name": "escale-vacances",
-  "version": "3.3.0",
+  "version": "3.6.0",
   "private": true,
   "type": "module",
   "engines": {
     "node": ">=22"
   },
   "scripts": {
-    "test": "node scripts/test.mjs && node scripts/test-offline.mjs && node scripts/test-26.mjs && node scripts/test-29.mjs && node scripts/test-30.mjs && node scripts/test-33.mjs",
+    "optimize": "node scripts/optimize.mjs",
+    "test": "node scripts/test.mjs && node scripts/test-offline.mjs && node scripts/test-26.mjs && node scripts/test-29.mjs && node scripts/test-30.mjs && node scripts/test-33.mjs && node scripts/test-36.mjs",
     "mobile:prepare": "node scripts/prepare-mobile.mjs",
     "mobile:sync": "npm run mobile:prepare && cap sync",
     "ios:open": "npm run mobile:prepare && cap sync ios && cap open ios",
@@ -21,6 +22,8 @@
     "@capacitor/share": "8.0.3"
   },
   "devDependencies": {
-    "@capacitor/cli": "8.7.1"
+    "@capacitor/cli": "8.7.1",
+    "esbuild": "0.28.2",
+    "qrcode-generator": "2.0.4"
   }
 }

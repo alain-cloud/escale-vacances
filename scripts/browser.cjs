@@ -6,7 +6,9 @@ const s = http.createServer((req, res) => {
   let f = '.' + new URL(req.url, 'http://localhost').pathname;
   if (f === './') f = './index.html';
   if (
-    !/^\.\/(?:favicon\.ico|apple-touch-icon\.png|index\.html|service-worker\.js|manifest\.webmanifest|(?:assets|css|js|data)\/[^?]+)$/.test(f) ||
+    !/^\.\/(?:favicon\.ico|apple-touch-icon\.png|index\.html|service-worker\.js|manifest\.webmanifest|(?:assets|css|js|data)\/[^?]+)$/.test(
+      f,
+    ) ||
     !fs.existsSync(f) ||
     !fs.statSync(f).isFile()
   )
@@ -39,7 +41,13 @@ s.listen(0, '127.0.0.1', async () => {
       assert(await reader.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
       assert.equal(reader.url(), home + '/');
     }
-    assert(await reader.evaluate(() => [...document.querySelectorAll('.public-guides a[href^="#"]')].every(a => document.getElementById(a.hash.slice(1)))));
+    assert(
+      await reader.evaluate(() =>
+        [...document.querySelectorAll('.public-guides a[href^="#"]')].every((a) =>
+          document.getElementById(a.hash.slice(1)),
+        ),
+      ),
+    );
     assert.equal(await reader.locator('link[rel=icon]').getAttribute('href'), './assets/escale-blue.png');
     await reader.close();
     p = await b.newPage({ locale: 'fr-FR', viewport: { width: 1366, height: 844 } });
@@ -74,15 +82,17 @@ s.listen(0, '127.0.0.1', async () => {
     await c('#overview>details>summary');
     await click('intelligence31');
     await p.waitForSelector('#audit33 strong');
-    if (process.env.SCREENSHOTS) await p.screenshot({animations:'disabled',path:process.env.SCREENSHOTS+'/intelligence.png'});
+    if (process.env.SCREENSHOTS)
+      await p.screenshot({ animations: 'disabled', path: process.env.SCREENSHOTS + '/intelligence.png' });
     await p.check('#learn33');
-    await p.selectOption('#rank33 [name=goal]','economy');
+    await p.selectOption('#rank33 [name=goal]', 'economy');
     await c('#rank33 button');
     await p.waitForSelector('#choices33 article');
     await close();
     await click('explorer32');
     await p.waitForSelector('#daily32');
-    if (process.env.SCREENSHOTS) await p.screenshot({animations:'disabled',path:process.env.SCREENSHOTS+'/explorer.png'});
+    if (process.env.SCREENSHOTS)
+      await p.screenshot({ animations: 'disabled', path: process.env.SCREENSHOTS + '/explorer.png' });
     await c('[data-do=zoomIn]');
     await c('[data-do=surprise]');
     await c('#wish32 button');
@@ -90,7 +100,7 @@ s.listen(0, '127.0.0.1', async () => {
     await c('[data-do=pack]');
     await p.check('[data-bag33="0"]');
     await c('#pin32 summary');
-    await p.fill('#marker32 [name=label]','Port');
+    await p.fill('#marker32 [name=label]', 'Port');
     await c('#marker32 button');
     await p.waitForSelector('[data-do="showPin:0"]');
     await c('[data-do=draft32]');
@@ -99,24 +109,25 @@ s.listen(0, '127.0.0.1', async () => {
     await close();
     await click('wallet33');
     await p.waitForSelector('#goal33');
-    if (process.env.SCREENSHOTS) await p.screenshot({animations:'disabled',path:process.env.SCREENSHOTS+'/wallet.png'});
-    await p.fill('#goal33 input','500');
+    if (process.env.SCREENSHOTS)
+      await p.screenshot({ animations: 'disabled', path: process.env.SCREENSHOTS + '/wallet.png' });
+    await p.fill('#goal33 input', '500');
     await c('#goal33 button');
-    await p.fill('#deposit33 [name=amount]','125');
+    await p.fill('#deposit33 [name=amount]', '125');
     await c('#deposit33 button');
-    assert.equal(await p.locator('#fund33 progress').getAttribute('value'),'125');
-    await p.fill('#voucher33 [name=name]','Test');
-    await p.fill('#voucher33 [name=value]','100');
+    assert.equal(await p.locator('#fund33 progress').getAttribute('value'), '125');
+    await p.fill('#voucher33 [name=name]', 'Test');
+    await p.fill('#voucher33 [name=value]', '100');
     await c('#voucher33 button');
-    await p.fill('#use33_0 [name=amount]','25');
+    await p.fill('#use33_0 [name=amount]', '25');
     await c('#use33_0 button');
-    assert.equal(await p.locator('#use33_0 [name=amount]').getAttribute('max'),'75');
+    assert.equal(await p.locator('#use33_0 [name=amount]').getAttribute('max'), '75');
     await close();
     console.log('Intelligence, Explorer and Wallet OK');
     await click('assistant30');
-    await p.fill('#ask30 input','7 jours en août');
+    await p.fill('#ask30 input', '7 jours en août');
     await c('#ask30 button');
-    await p.fill('#ask30 input','Et en septembre ?');
+    await p.fill('#ask30 input', 'Et en septembre ?');
     await c('#ask30 button');
     assert((await p.innerText('#chat30 article:last-child')).includes('2027-09-'));
     await c('#clear30');
@@ -239,17 +250,157 @@ s.listen(0, '127.0.0.1', async () => {
     await p.locator('[data-text=guideSchool]').click();
     await p.locator('.public-guides a[href="#ascension"]').click();
     await p.waitForSelector('#ascension');
-    assert.equal(p.url(),home + '/#ascension');
-    assert.equal(await p.locator('.public-guides details[open]').count(),2);
-    for (const [action, ready] of [['wallet33','#goal33'],['explorer32','#wish32'],['intelligence31','#audit33 strong']]) {
+    assert.equal(p.url(), home + '/#ascension');
+    assert.equal(await p.locator('.public-guides details[open]').count(), 2);
+    for (const [action, ready] of [
+      ['wallet33', '#goal33'],
+      ['explorer32', '#wish32'],
+      ['intelligence31', '#audit33 strong'],
+    ]) {
       await click(action);
       await p.waitForSelector(ready);
-      assert(await p.evaluate(()=>{const d=document.querySelector('#dialog');return d.scrollWidth<=d.clientWidth+1}),action);
-      if(action==='wallet33') assert.equal(await p.locator('#fund33 progress').getAttribute('value'),'125');
-      if(action==='explorer32') assert(await p.isChecked('[data-bag33="0"]'));
-      if(action==='intelligence31') assert(await p.isChecked('#learn33'));
+      assert(
+        await p.evaluate(() => {
+          const d = document.querySelector('#dialog');
+          return d.scrollWidth <= d.clientWidth + 1;
+        }),
+        action,
+      );
+      if (action === 'wallet33')
+        assert.equal(await p.locator('#fund33 progress').getAttribute('value'), '125');
+      if (action === 'explorer32') assert(await p.isChecked('[data-bag33="0"]'));
+      if (action === 'intelligence31') assert(await p.isChecked('#learn33'));
       await close();
     }
+    // The new panels must work on a phone after an offline reload.
+    const run36 = (k) => c('[data-run36="' + k + '"]');
+    const submit36 = (id) => c('#' + id + ' button[type=submit]');
+    const snap36 = async (id) => {
+      if (process.env.SCREENSHOTS)
+        await p.screenshot({ path: process.env.SCREENSHOTS + '/' + id + '.png', animations: 'disabled' });
+      assert(
+        await p.evaluate(() => {
+          const d = document.querySelector('#dialog');
+          return d.scrollWidth <= d.clientWidth + 1;
+        }),
+        id,
+      );
+    };
+    await p.keyboard.press('Control+k');
+    await p.fill('[name=query36]', 'wallet');
+    await p.keyboard.press('Enter');
+    await p.waitForSelector('#goal33');
+    await close();
+    await click('space36');
+    await p.check('[name=v0]');
+    await p.check('[name=l0]');
+    await run36('up1');
+    await snap36('layout');
+    await submit36('layout36');
+    await p.waitForSelector('.tiles36 strong');
+    await click('smart36');
+    await run36('clone');
+    await run36('new');
+    await p.fill('#period36 [name=title]', 'Trial36');
+    await submit36('period36');
+    await p.waitForSelector('[data-run36^=remove]');
+    await snap36('scenario');
+    await run36('tab1');
+    await p.selectOption('#range36 select', '36');
+    await submit36('range36');
+    await p.waitForSelector('#months36 article:nth-child(36)');
+    await snap36('months');
+    await run36('tab2');
+    await run36('rule3');
+    await p.fill('#ruleForm36 [name=max]', '12');
+    await submit36('ruleForm36');
+    await p.waitForSelector('#dialog', { state: 'hidden' });
+    await click('smart36');
+    await run36('tab3');
+    await p.setInputFiles('#file36 input', {
+      name: 'escale.csv',
+      mimeType: 'text/csv',
+      buffer: Buffer.from('Titre;Début;Fin\nExemple36;2027-06-11;2027-06-12'),
+    });
+    await submit36('file36');
+    await p.waitForSelector('#merge36');
+    await snap36('import');
+    await submit36('merge36');
+    await p.waitForSelector('#dialog', { state: 'hidden' });
+    await click('smart36');
+    await run36('tab4');
+    await submit36('letter36');
+    await p.waitForSelector('#copy36 textarea');
+    await close();
+    await click('family36');
+    await p.waitForSelector('#gridFamily table');
+    await snap36('family');
+    await run36('tab1');
+    await p.fill('#profile36_0 [name=avatar]', '🌞');
+    await submit36('profile36_0');
+    await click('family36');
+    await run36('tab2');
+    await p.fill('#activity36 [name=title]', 'Sport36');
+    await submit36('activity36');
+    await click('family36');
+    await run36('tab3');
+    await p.fill('#send36 [name=pass]', 'local-test-36-xyz');
+    await submit36('send36');
+    await p.waitForSelector('[data-run36=download]');
+    const [download36] = await Promise.all([p.waitForEvent('download'), run36('download')]);
+    await p.setInputFiles('#receive36 [name=file]', await download36.path());
+    await p.fill('#receive36 [name=pass]', 'local-test-36-xyz');
+    await submit36('receive36');
+    await p.waitForSelector('#diff36 table');
+    assert(!(await p.locator('[data-run36=accept]').count()));
+    await snap36('share');
+    await close();
+    await p.reload();
+    await p.waitForSelector('.tiles36 strong');
+    await click('family36');
+    await p.waitForSelector('#gridFamily table');
+    assert((await p.innerText('#gridFamily')).includes('Sport36'));
+    await close();
+    console.log('Offline widgets, scenarios, balances, imports, family and encrypted sharing OK');
+
+    await click('family36');
+    await run36('tab3');
+    const secret = 'fixture 36 local transfer';
+    await p.fill('#send36 [name=pass]', secret);
+    await submit36('send36');
+    await run36('mark');
+    await click('family36');
+    await run36('tab2');
+    await p.fill('#activity36 [name=title]', 'Swim36');
+    await submit36('activity36');
+    await click('family36');
+    await run36('tab3');
+    await p.fill('#send36 [name=pass]', secret);
+    await p.uncheck('#send36 [name=readonly]');
+    await p.check('#send36 [name=delta]');
+    await submit36('send36');
+    await p.waitForSelector('#qr36 svg');
+    const [delta] = await Promise.all([p.waitForEvent('download'), run36('download')]);
+    const encrypted = fs.readFileSync(await delta.path());
+    assert(!encrypted.toString().includes('Swim36'));
+    const peer = await b.newPage({ locale: 'en-GB', viewport: { width: 375, height: 815 } });
+    peer.setDefaultTimeout(12500);
+    await peer.route('https://**/*', (r) => r.abort());
+    await peer.goto(home + '/#family36=' + encrypted.toString('base64'));
+    await peer.fill('#receive36 [name=pass]', secret);
+    await peer.click('#receive36 button[type=submit]');
+    await peer.waitForSelector('[data-run36=accept]');
+    assert.equal(await peer.locator('#diff36 tbody tr').count(), 1);
+    assert((await peer.innerText('#diff36')).includes('Swim36'));
+    assert.equal(await peer.evaluate(() => location.hash), '');
+    await peer.click('[data-run36=accept]');
+    await peer.waitForSelector('#dialog', { state: 'hidden' });
+    await peer.click('[data-action=family36]');
+    await peer.click('[data-run36=tab3]');
+    assert((await peer.textContent('#dialog details')).includes('Swim36'));
+    await peer.close();
+    console.log('Encrypted QR delta, new browser profile and merge history OK');
+
     assert.deepEqual(errors, []);
   } catch (e) {
     console.error(e);

@@ -1,3 +1,4 @@
+import {deck,enhancements} from './components/deck36.js';
 import {account} from './modules/allowance.js';
 import {tools,help,wizard,widgets} from './components/workspace.js';
 import {financePanel,bindFinance,exportExpenses,party} from './components/finance.js';
@@ -164,6 +165,27 @@ function scheduleTips(plan) {
     }catch{tipWorker?.terminate()}
   },800);
 }
+let suggestionWorker;
+function suggestions(plan) {
+  suggestionWorker?.terminate();
+  if(!globalThis.Worker)return optimize(plan);
+  const {kit,banner,calendars,...input}=plan;
+  try {
+    const worker=suggestionWorker=new Worker(new URL('./modules/suggestions36.js',import.meta.url),{type:'module'});
+    const finish=result=>{
+      worker.terminate();
+      if(worker!==suggestionWorker||!document.querySelector('#sidebar')||!state)return;
+      options=result;
+      $('#sidebar').innerHTML=recommendations(state,options,ui.expanded)+balances(state);
+      deck(searchable,preference,options);
+    };
+    worker.onmessage=event=>finish(event.data);
+    worker.onerror=event=>{event.preventDefault();finish(optimize(input))};
+    worker.postMessage(input);
+    return [];
+  }catch{return optimize(plan)}
+}
+
 function render() {
   if(!$('#planning'))return;
   const started=performance.now();
@@ -182,11 +204,11 @@ function render() {
   searchable=calendarState;
   if(state!==lastState||language!==lastLocale){
     lastState=state;lastLocale=language;
-    options=optimize(calendarState);
+    options=suggestions(calendarState);
   }
   index = dayIndex(calendarState);
   const zone = state.customArea||zoneName(state.zone,state.territory);
-  $('#header').innerHTML = `<div class="topbar"><a class="brand" href="#main"><img class="brand-icon" src="./assets/escale.svg?v=14" width="43" height="43" alt=""><span>Escale<small>${h('brandSubtitle')} · v3.3.0</small></span></a>
+  $('#header').innerHTML = `<div class="topbar"><a class="brand" href="#main"><img class="brand-icon" src="./assets/escale.svg?v=14" width="43" height="43" alt=""><span>Escale<small>${h('brandSubtitle')} · v3.6.0</small></span></a>
   <nav aria-label="${h('navigation')}"><a href="#planning" class="nav-current">${icon('calendar')}${h('calendar')}</a><a href="#overview" id="overview-link">${icon('compass')}${h('dashboard')}</a><a href="#ponts">${icon('sparkle')}${h('navBridges')}</a><a href="#travel">${h('travel')}</a><a href="#agenda">${icon('list')}${h('agenda')}</a>${native?'':`<a href="#downloads">${icon('download')}${h('downloads')}</a>`}</nav>
   <div class="header-actions">${button('search','search','search','icon-button desktop-search',true)}<div class="language-switch" role="group" aria-label="${h('language')}">${['fr','en','es'].map(code=>`<button type="button" lang="${code}" data-action="language-${code}" aria-pressed="${code===language}">${code.toUpperCase()}</button>`).join('')}</div><button type="button" data-action="export" class="secondary" aria-label="${h('export')}" title="${h('export')}">${icon('download')}${h('export')}</button>${button('settings','settings','settings','icon-button',true)}</div></div>`;
   const mobile=$('#mobile-nav');
@@ -259,6 +281,7 @@ function render() {
     document.querySelectorAll('nav a[href="#'+anchor+'"]').forEach(a=>a.hidden=!!hidden);
   }
   decorate(state,preference);
+  deck(calendarState,preference,options);
   scheduleTips(calendarState);
   $('#source').innerHTML = `<div class="source-copy"><span class="sync-light ${ui.loading?'pulse':''}"></span><div role="status">${ui.loading ? h('loading') : h('sourceLine',{holidays:t(state.sources?.holidays ?? state.mode ?? 'manual'),school:t(state.sources?.schoolHolidays ?? state.mode ?? 'manual')})}
   ${state.synced && !ui.loading ? '<small>'+h('synced',{date:new Intl.DateTimeFormat(document.documentElement.lang,{dateStyle:'medium',timeStyle:'short',timeZone:'Europe/Paris'}).format(state.synced)})+'</small>' : ''}</div></div>
@@ -270,7 +293,20 @@ function render() {
   if (focusKey && !dialog.open && !focus.isConnected) $(focusKey)?.focus({preventScroll:true});
 }
 function drawCalendar(calendarState=searchable,regional=state.mode==='file'?null:regionalSchool(state)){
-  $('#planning').innerHTML=calendar(calendarState,ui,index);
+  const planning=$('#planning'),old=planning.querySelectorAll('.months .month');
+  const incremental=ui.view==='year'&&old.length===12;
+  const html=calendar(calendarState,ui,index,incremental);
+  // Retain unchanged month nodes and keyboard focus while editing the annual grid.
+  if(incremental){
+    const template=document.createElement('template');template.innerHTML=html;
+    template.content.querySelectorAll('.months .month').forEach(m=>{
+      old[+m.querySelector('[data-month]').dataset.month].replaceWith(m);
+    });
+    const grid=planning.querySelector('.months');
+    template.content.querySelector('.months').remove();
+    while(grid.previousSibling)grid.previousSibling.remove();
+    grid.before(template.content);
+  }else planning.innerHTML=html;
   if ($('#mini')) mini(state,ui,index,date=>{
     ui.focus=date;ui.view='month';drawCalendar();
     document.querySelector('[data-date="'+date+'"]')?.focus();
@@ -415,6 +451,8 @@ function edit(section, item={}, rowId=null) {
   const value = {start:date,end:date,date,...item};
   open(t(rowId===null?'createTitle':'editTitle',{kind:t(section)}),eventForm(section,value,state,rowId!==null),{section,rowId});
   if(rowId!=null)$('#item-form').dataset.rowId=rowId;
+  if(item.origin36)$('#item-form').insertAdjacentHTML('afterbegin','<small>'+e(item.origin36)+'</small>');
+  if(section==='vacations')$('#item-form .form-actions').insertAdjacentHTML('beforebegin','<label>'+({fr:'Statut personnalisé',en:'Custom status',es:'Estado personalizado'}[language])+'<input name="label36" maxlength="80" value="'+e(item.label36)+'"></label>');
   if (section==='vacations') preview($('#item-form'),{...withZones(state),schoolPending:state.mode==='file'?null:regionalSchool(state)?.pending});
 }
 function details(date) {
@@ -562,7 +600,13 @@ async function launch33(panel){
   const module=await import('./components/hub33.js');
   if(home===vault.current())module.hub({...context29(),live:()=>home===vault.current()?state:null},panel);
 }
+async function launch36(mode,fragment){
+  const home=vault.current();
+  const {panels}=await import('./components/panels36.js');
+  if(home===vault.current())panels({...context29(),exportFile,go:id=>{const target=document.querySelector('#tools [data-action="'+CSS.escape(id)+'"]');if(target)target.click();else actions[id]?.()}},mode,fragment);
+}
 const actions = {
+  space36:()=>launch36(0),smart36:()=>launch36(1),family36:()=>launch36(2),commands36:()=>launch36(3),
   intelligence31:()=>launch33('intelligence'),
   explorer32:()=>launch33('explorer'),
   wallet33:()=>launch33('wallet'),
@@ -631,7 +675,9 @@ const actions = {
     vault.current().copies=[];await vault.persist();backups();
   }},
   'share-plan':sharePlan,
-  atlas:btn=>atlas(state.vacations.find(v=>v.id===btn.dataset.id).travel.destination,open,t('atlas')),
+  atlas:btn=>atlas(state.vacations.find(v=>v.id===btn.dataset.id).travel.destination,open,t('atlas'),weather=>{
+    if(dialog.open)commit({...state,smart36:{...state.smart36,weather}});
+  }),
   journal:btn=>{
     const paper=document.createElement('article');
     paper.id='journal';
@@ -691,6 +737,10 @@ const actions = {
     commit(next);
     if (['holidays','schoolHolidays'].includes(section)) manage(); else dialog.close();
     notice(t('deleted'));
+    const undo=document.createElement('button');
+    undo.textContent=t('undo');undo.className='secondary';
+    undo.onclick=()=>{if(state===next)actions.undo();$('#toast').replaceChildren()};
+    $('#toast').append(' ',undo);
   },
   'alert-settings':()=>open(t('alertSettings'),reminders.settings()),
   'single-ics':()=>{
@@ -842,6 +892,9 @@ document.addEventListener('submit',async event=>{
       const {section,rowId}=active;
       const official=['holidays','schoolHolidays'].includes(section);
       const record=readEvent(form,section,official?undefined:rowId);
+      const prior=state[section].find(x=>x.id===rowId);
+      if(prior?.origin36)record.origin36=prior.origin36;
+      if(section==='vacations')record.label36=form.elements.label36.value;
       if (record.end && record.start>record.end) throw Error('dateOrder');
       if (section==='holidays' && !record.date.startsWith(state.year+'-') ||
           section==='schoolHolidays' && !overlaps(record,bounds(state.year))) throw Error('dateYear');
@@ -920,7 +973,7 @@ $('#planning').addEventListener('focusin',event=>{
 });
 document.addEventListener('keydown',event=>{
   if(!dialog.open&&state&&((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==='k'||event.key==='/'&&!event.target.closest('input,textarea,select'))){
-    event.preventDefault();actions.search();return;
+    event.preventDefault();if(event.key==='/')actions.search();else actions.commands36();return;
   }
   if(event.key==='Escape'&&!dialog.open){if(document.body.classList.contains('calendar-focus'))actions.focusCalendar();drag=null;highlight('','');if(ui.moving)actions.move();}
   if ((event.ctrlKey||event.metaKey)&&event.key.toLowerCase()==='z'&&!event.target.closest('input,textarea,select')&&!dialog.open) {
@@ -1014,7 +1067,16 @@ async function boot() {
   state=vault.current().plan;
   if (!native && 'serviceWorker' in navigator) watchUpdates().catch(()=>{});
   lockTimer();
+  enhancements(actions,()=>ui.view);
   render();
+  const incoming=()=>{
+    if(location.hash.startsWith('#family36=')&&location.hash.length<2200&&state&&!dialog.open){
+      const fragment=location.hash.slice(10);
+      window.history.replaceState(null,'',location.pathname+location.search);
+      launch36(2,fragment);
+    }
+  };
+  incoming();window.addEventListener('hashchange',incoming);
   loadTime=Math.round(performance.now());
   $('#startup').remove();
   document.body.classList.add('ready');

@@ -8,13 +8,55 @@ Escale helps families in France plan a year of time off. Compare public holidays
 
 French planning guides · [School holidays by zone and academy](https://escale.alaeddinenajjar.com/#vacances-scolaires-2026-2027) · [Public holidays and long weekends in 2027](https://escale.alaeddinenajjar.com/#ponts-jours-feries-2027)
 
-**Escale web 3.3.0** runs on one static page. Open the tools below the banner to review time off, explore destinations and manage travel spending. The guides and downloads remain on the same page. Plans stay on the device with no account or automatic sync. Export an encrypted backup before upgrading or switching devices.
+**Escale web 3.6.0** runs on one static page. Open the tools below the banner to review time off, explore destinations and manage travel spending. The guides and downloads remain on the same page. Plans stay on the device with no account or automatic sync. Export an encrypted backup before upgrading or switching devices.
 
-**Mobile 3.3.0 (build 12).** The Android debug APK and the arm64 iOS Simulator app include Leave review, Escale Explorer and Escale Wallet. [Download the packages](#installation) or [view the release](https://github.com/alain-cloud/escale-vacances/releases/tag/v3.3.0). Export an encrypted backup before upgrading. On Android, install the APK over the previous version to retain the local workspace. Uninstalling first can erase local plans.
+**Published mobile apps · 3.3.0 (build 12).** Use the web app or install the PWA for all features through 3.6. The native source projects target 3.6.0 (build 13). The Android debug APK and the arm64 iOS Simulator app include Leave review, Escale Explorer and Escale Wallet. [Download the packages](#installation) or [view the release](https://github.com/alain-cloud/escale-vacances/releases/tag/v3.3.0). Export an encrypted backup before upgrading. On Android, install the APK over the previous version to retain the local workspace. Uninstalling first can erase local plans.
 
 Escale uses French, English or Spanish based on your browser language, with French as the fallback. Your selection is saved on this device. Choose **EN** to follow the English instructions below. Escale saves your plans on the device you use. Export a JSON backup before changing devices or clearing browser data.
 
 [Compare years](#compare-two-years) · [Heatmap](#leave-heatmap) · [Installation](#installation) · [Planning](#plan-your-year) · [Search](#global-search-and-filters) · [Rescheduling](#move-leave-and-trips) · [Calendars](#google-calendar-and-outlook) · [Notifications](#browser-reminders) · [Travel](#travel-planning) · [Sharing](#share-a-plan-with-family) · [Dashboard](#dashboard) · [Annual planner](#annual-planner) · [Leave calculations](#how-leave-is-counted) · [Calendar data](#calendar-data) · [Backups](#backups-and-exports) · [Architecture](#architecture) · [Development](#local-development) · [Mobile builds](#mobile-builds) · [Deployment](#github-pages-deployment) · [Troubleshooting](#troubleshooting)
+
+## Web 3.4 · My space and performance
+
+Use **My space** below the banner to choose compact, comfortable or panoramic spacing. Select widgets for the next departure, first parent's CP and RTT balance, upcoming holiday, annual trip budget, savings, next suggested long weekend, last viewed weather and packing progress. Check **Wide** for extra room. Move a row with the arrows or drag it, select favorite tools and save. These display settings apply in this browser. The weather widget uses the last forecast viewed in the trip map and shows its date.
+
+- Open **Commands** with **Ctrl + K** or **Command + K**. Filter by tool name, then use the arrow keys and Enter. Press **/** outside an input to search calendar entries.
+- Swipe horizontally to change the year, month or week. The floating **+** menu offers a shortcut based on the visible section. After deleting an entry, use **Undo** in the confirmation message or the toolbar.
+- The annual view retains unchanged months. Background workers rank long weekends and calculate scenario, family and multi-year results. Offscreen panels can defer painting. Sky animation pauses when the banner is offscreen or the device reports limited resources. The browser can select AVIF or WebP for the coast image.
+- Browsers with gzip stream support compress larger workspaces before optional encryption when doing so saves space. Existing uncompressed workspaces still load. Export a separate backup before opening a plan in an older client. The service worker retires obsolete app and OCR caches after a successful update.
+
+## Web 3.5 · Smart calendar
+
+Open **Smart calendar** and select a tab.
+
+| Tab | How to use it |
+| --- | --- |
+| Scenarios | Start with **Current** and create up to four variants. Adjust weekday schedules, the reserve per parent, dates, participants and costs. Recalculate before comparing charged days, calendar days covered by leave, budget, score, uncovered care and remaining balance. Existing shift cycles take precedence over weekday settings. |
+| Multi-year | Pick a starting month and a 12, 18, 24 or 36 month window. The blue grid shows leave, school breaks, public holidays and weekends. Select a date to start a leave draft. Check partial school coverage before committing. |
+| Balances | Choose a parent and a projection date. Select CP, RTT, REC (time off in lieu) or CET (time savings). Set the year's entitlement, monthly accrual, carry, expiry and hours per day. A blank accrual grants the full amount immediately. |
+| Import | Open an ICS export from Google Calendar, Outlook or Apple Calendar, or a CSV with a header. Verify title and date columns, review each row, deselect anything unwanted and apply. The original filename is visible in the event editor. |
+| Request | Choose an existing leave period or enter dates. Generate a formal or short draft in English, French or Spanish. Edit it and copy it to your email client. Escale sends no email. |
+
+**Scenario scope.** Variants exist only in the open comparison. Confirming replaces the leave list, weekday schedules and selected year's reserve. Moving a trip also shifts its recorded stops and bookings. Escale does not change external reservations. Leave the comparison without confirming to discard the drafts.
+
+**Balances.** Rules apply to one year and take precedence over member defaults. Enter carry manually. Scheduled CP, trips and RTT already count, including half-days. Additional hourly debits are separate ledger entries with a custom status label. For example, 3.5 hours on a seven-hour day uses half a day. Avoid entering the same period twice. REC and CET are tracked separately from the CP and RTT optimizer. Check expiry warnings and projections against your employer's rules.
+
+**Import limits.** Import reads up to 2 MB and 2,500 entries locally. CSV supports comma, semicolon or tab separators and ISO or day-first dates. ICS uses event dates, treats all-day end dates as exclusive and does not expand recurrence rules or convert time zones. Matching titles and date ranges are marked as duplicates. Imports add events without changing leave balances or subscribing to a calendar.
+
+## Web 3.6 · Family Hub
+
+1. Open **Family Hub → Profiles**. Choose an avatar and color, and record a school, school zone, work hours, constraints and travel preferences. Use **Members and leave** for member settings and **Shifts, custody and helpers** for rotations, custody and care arrangements. Free-text notes describe preferences. Calculations use the configured schedules.
+2. Add extracurricular activities or exceptional school closures in **Activities**. Choose a child or the whole family, a date range and an optional time.
+3. In **Schedule**, compare 7, 14 or 31 days. Review uncovered dates, common days off, helpers and costs. The planner assigns full days to an available parent with the fewest assignments in the displayed year segment. Complementary half-days can cover a day together. Suggestions do not change custody. Use **Print** for a paper copy or the browser's PDF option.
+
+### Encrypted family exchange
+
+- In **Sharing**, enter the author's name and a passphrase of at least 12 characters. Choose read-only preview or editable exchange, then encrypt. Download the file or scan the QR code for small exchanges. Communicate the passphrase separately.
+- A full exchange includes calendar titles, identifiers, dates and repeat flags for events, non-rejected leave and activities. It excludes budgets, document images, booking references and profile notes. A recipient imports shared periods as events, so the transfer cannot charge leave to a parent.
+- After sending a file, save a checkpoint. Select **Changes since the last checkpoint** next time to include additions, edits and deletions. The checkpoint belongs to this plan. Keep a separate backup before merging.
+- The recipient opens the file or QR link and enters the passphrase locally. The QR carries encrypted data in a URL fragment which the page removes on opening. Compare local and incoming entries. Conflicts and deletions require explicit selection. Review the latest 100 recorded changes in **History by author**. Names are self-reported.
+- Read-only mode disables merging in the interface. A recipient who knows the passphrase can still copy what they read. This is manual exchange without a relay server, account or live synchronization. A new device needs an initial online visit to load Escale.
+
 
 ## Web 3.1 · Leave review and Escale AI
 
@@ -280,7 +322,7 @@ On screens up to 900 pixels wide, use the fixed bottom bar to reach **Calendar**
 
 ## Global search and filters
 
-Open **Search** using the magnifying glass or the bottom bar. Keyboard shortcuts are **Ctrl + K**, **Command + K** or **/** outside a text field. Search runs locally and works offline after the first successful load.
+Open **Search** using the magnifying glass or the bottom bar. Press **/** outside a text field. On web 3.6, **Ctrl + K** or **Command + K** opens the command palette. Search runs locally and works offline after the first successful load.
 
 - Combine words from titles, family member names, notes, dates, destinations, itinerary stops, booking references and packing items. Matching ignores case and accents. For example, entering `evian hotel` can find a trip to Évian with a Hôtel booking.
 - Select the active year or **All saved years**. Public and school holidays come from the loaded calendar. Religious observances appear when their layer is enabled. The year view lists recurring occurrences. All saved years lists each series once unless you specify a bounded range of up to 366 days.
@@ -580,6 +622,10 @@ python3 -m http.server 8765 --bind 127.0.0.1
 
 Open the [local planner](http://127.0.0.1:8765/) and run `npm test` in a separate terminal. Press **Ctrl + C** in the terminal to stop the server.
 
+### Static asset preparation
+
+The committed files work directly on GitHub Pages. After editing [js/app.js](js/app.js) or [css/styles.css](css/styles.css), run `npm ci` and `npm run optimize` to refresh the minified entries. This also bundles the [QR generator](docs/qr-license.txt) locally. Commit the generated files with the sources. The web workflow checks them with `node scripts/optimize.mjs --check`. The [smart calendar](js/modules/smart36.js) runs [worker tasks](js/modules/worker36.js) on demand, while a [separate worker](js/modules/suggestions36.js) computes bridge suggestions. [My space](js/components/deck36.js), [Smart calendar](js/components/panels36.js) and [Family Hub](js/components/family36.js) share the same page and local vault.
+
 ### Tests
 
 With Node.js 22 or later, run these commands from the repository root in another terminal.
@@ -654,7 +700,7 @@ The production [CNAME](CNAME) is `escale.alaeddinenajjar.com`. In Cloudflare, th
 
 The browser checks for updates on registration, when returning to the tab, on reconnection and every five minutes while visible. The [service worker](service-worker.js) activates after caching the complete release and checking its HTML entry point. Open tabs reload automatically once edits are finished. A failed download leaves the previous offline release usable.
 
-For every site release, increment `VERSION` in the worker and set the matching `js/app.js?v=` number in `index.html`. Keep other versioned asset URLs in sync with their imports. Run the tests, push the changes and check the Pages deployment in Actions. Verify HTTPS, calendar rendering, language switching, offline reload and downloads on the public domain.
+For every site release, increment `VERSION` in the worker and set the matching `js/app.min.js?v=` number in `index.html`. Keep other versioned asset URLs in sync with their imports. Run the tests, push the changes and check the Pages deployment in Actions. Verify HTTPS, calendar rendering, language switching, offline reload and downloads on the public domain.
 
 ## Troubleshooting
 

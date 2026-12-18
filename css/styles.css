@@ -885,3 +885,76 @@ body:not(.ready):has(#startup) #main {display:none}
 #hub33 .climate33 b{font-size:15px}
 #hub33 .climate33 [aria-pressed=true]{background:var(--accent);color:var(--button-text,#fff)}
 @media(max-width:600px){#hub33 article,#hub33 details{padding:11px}#hub33 .quickline{gap:5px}#hub33 .quickline button{flex:1;padding:9px;font-size:13px}}
+
+/* Escale 3.6 */
+#intro::before {background-image:image-set(url(../assets/riviera.avif) type("image/avif"),url(../assets/riviera.webp) type("image/webp"))}
+#intro.paused36 *, .lite36 #intro *, #intro.paused36::before,.lite36 #intro::before {animation-play-state:paused!important}
+#toast button{pointer-events:auto}
+#deck36{margin:12px 0}
+.bar36,.tabs36,.line36,.commands36{display:flex;align-items:center;gap:8px;flex-wrap:wrap}
+.bar36:not(:empty){margin-bottom:8px}
+.bar36>button{flex:1 1 auto;min-height:42px}
+.tiles36{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.tiles36 button{display:grid;text-align:left;justify-content:stretch;white-space:normal;overflow-wrap:anywhere;gap:5px;border-top:3px solid var(--accent)}
+.tiles36 [data-large=true]{grid-column:span 2}
+dialog:has(.panel36){width:min(960px,96vw);max-width:96vw}
+.panel36,.fields36>*,.panel36 label{min-width:0;overflow-wrap:anywhere}
+.panel36 input,.panel36 select,.panel36 textarea{max-width:100%;width:100%;min-width:0}
+.panel36 .tick36{display:flex;align-items:center;gap:7px;flex-direction:row;margin:0}
+.tick36 input[type=checkbox]{width:19px;height:19px;flex-shrink:0}
+.panel36 .tabs36,.panel36 .line36,.panel36 details{margin:10px 0;padding:10px 0;border-bottom:1px solid var(--line)}
+.line36{justify-content:space-between}
+.line36[draggable]{cursor:grab}
+.panel36 .fields36{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(185px,100%),1fr));gap:12px;align-items:end;background:var(--bg);padding:14px;border:1px solid var(--line);border-radius:16px;margin:12px 0}
+.panel36 :is(button,input,select){min-height:42px}
+.panel36 .wide36{grid-column:1/-1}
+.scroll36{max-width:100%;overflow:auto}
+.scroll36 table{width:100%;border-collapse:collapse;font-size:.92rem;margin:10px 0}
+.scroll36 th,.scroll36 td{text-align:left;padding:10px;white-space:nowrap;border-bottom:1px solid var(--line)}
+.scroll36 th{background:var(--bg)}
+.panel36 mark{background:#ffdfaa;color:#652b00;border-radius:6px;padding:3px}
+#months36{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(260px,100%),1fr));gap:12px}
+#months36 article{border:1px solid var(--line);border-radius:16px;padding:10px;text-align:center;content-visibility:auto;contain-intrinsic-size:auto 270px}
+.grid36{display:grid;grid-template-columns:repeat(7,1fr);margin-top:7px;gap:2px}
+.grid36 button{color:var(--ink);background:var(--paper);min-height:30px;border:0;border-radius:6px;padding:2px}
+.grid36 .school{background:#cee8ff;color:#113e72}
+.grid36 .weekend{background:var(--line)}
+.grid36 .holiday{background:#ffe0cc;color:#772d04}
+.grid36 .leave{background:#244fa9;color:white}
+.grid36 button:hover{outline:2px solid var(--accent)}
+.commands36{margin-top:16px}
+#qr36 svg{display:block;width:min(380px,100%);height:auto;margin:auto}
+@media screen{
+ #agenda,#travel,#downloads,.public-guides{content-visibility:auto;contain-intrinsic-size:auto 240px}
+ .lite36 #intro .effects29{display:none}
+}
+@media(max-width:680px){
+ .bar36,.tiles36,.tabs36{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}
+ .bar36:empty{display:none}
+ .bar36 button,.tabs36 button{padding:7px;font-size:.84rem;white-space:normal}
+ .panel36 .fields36{grid-template-columns:minmax(0,1fr)}
+ .panel36 .line36{gap:6px}
+ .tabs36{position:sticky;top:0;background:var(--paper);z-index:2}
+}
+@media print{
+ #deck36{display:none!important}
+ body:has(#gridFamily)>:not(dialog){display:none!important}
+ body:has(#gridFamily),body:has(#gridFamily) #dialog{display:block!important;position:static!important;overflow:visible!important;width:100%!important;max-width:none!important;height:auto!important;max-height:none!important;margin:0!important;padding:0!important}
+ #dialog:has(#gridFamily) :is(form,button,.tabs36,.line36){display:none!important}
+ #gridFamily .scroll36{overflow:visible}
+ #gridFamily table :is(th,td){white-space:normal;font-size:9pt;padding:4px}
+}
+
+#order36 .line36{display:grid;grid-template-columns:1fr auto auto auto;gap:6px}
+#order36 button{padding:5px 10px}
+#order36 .tick36{font-size:.875rem;gap:4px}
+#order36 input[type=checkbox]{min-height:0}
+.panel36 .tick36 input{min-height:0}
+.panel36 .tick36{min-height:36px}
+@media(max-width:440px){
+ #order36 .line36{grid-template-columns:1fr auto auto}
+ #order36 .tick36:nth-child(2){grid-column:1;grid-row:2}
+ #order36 button{grid-row:1/3}
+ #order36 button:last-child{grid-column:3}
+ #order36 button:not(:last-child){grid-column:2}
+}

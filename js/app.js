@@ -566,6 +566,11 @@ window.addEventListener('hashchange',updateNav);
 
 function revealGuide() {
   const target = document.getElementById(location.hash.slice(1));
+  if(target?.id==='downloads'&&!target.hidden){
+    // Deep links can arrive before the first render reveals the download cards.
+    requestAnimationFrame(()=>{if(location.hash==='#downloads')target.scrollIntoView({behavior:'instant'})});
+    return;
+  }
   const section = target?.closest('.public-guides details');
   if (!section) return;
   section.open = true;

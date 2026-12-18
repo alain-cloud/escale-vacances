@@ -398,6 +398,13 @@ s.listen(0, '127.0.0.1', async () => {
     await peer.click('[data-action=family36]');
     await peer.click('[data-run36=tab3]');
     assert((await peer.textContent('#dialog details')).includes('Swim36'));
+    await peer.goto(home + '/#downloads');
+    await peer.reload();
+    await peer.waitForFunction(() => {
+      const el = document.querySelector('#downloads-title');
+      return el && el.getBoundingClientRect().top < innerHeight;
+    });
+    assert.match(await peer.innerText('#downloads-title'), /v[0-9]+[.][0-9]+[.][0-9]+/);
     await peer.close();
     console.log('Encrypted QR delta, new browser profile and merge history OK');
 

@@ -1,7 +1,8 @@
+import {currencies,categories} from '../modules/finance.js';
 import { native, shareFile } from '../modules/mobile.js';
 import { h, t, e, money } from '../ui.js?v=31';
 import { today, add } from '../modules/dates.js';
-import { amounts, estimate, distance, csvRows, split, receiptTotal } from '../modules/tripKit.js';
+import { amounts, estimate, distance, csvRows, split, receiptDetails } from '../modules/tripKit.js';
 import { picture, scan } from './localMedia.js';
 import { pack, unpack } from '../modules/vault.js';
 
@@ -79,7 +80,7 @@ function expenses(j, root) {
       .slice(start, end)
       .map(
         (x, i) => `<div class="expense29">
-    <span title="${e(x.payer + ' · ' + x.name)}">${e(x.payer)} · ${e(x.name)}</span><b>${money(x.amount)}</b> ${btn('ledger', 'remove', start + i)}</div>`,
+    <span title="${e(x.payer + ' · ' + x.name)}">${e(x.payer)} · ${e(x.name)} ${e(x.date)} ${x.currency?e(x.original+' '+x.currency):''}</span><b>${money(x.amount)}</b> ${btn('ledger', 'remove', start + i)}</div>`,
       )
       .join('');
   if (j.ledger.length <= 40) {
@@ -127,7 +128,9 @@ function book(v, j, state) {
     <h3>${h('ledger')}</h3><p>${h('ledgerHelp')}</p>
     <p>${h('limit')} ${money(goal)} · ${h('actual')} ${money(bill.paid)} · ${h('monthlyGoal')} ${money(needed / months)}</p>
     ${bill.paid > goal ? `<p role="alert">${h('overCap')} +${money(bill.paid - goal)}</p>` : ''}
-    ${form('cost29', input('payer', 'text', names[0]) + input('name') + num('amount29'), 'add')}
+    ${form('cost29', input('payer', 'text', names[0]) + input('name') + num('amount29') + '<label>'+h('costs')+'<select name="category33">'+['otherCost',...categories.filter(k=>k!=='otherCost')].map(k=>'<option value="'+k+'">'+h(k)+'</option>').join('')+'</select></label>' +
+        input('date','date',today()) + '<label>'+h('currency')+'<select name="currency33">'+currencies.map(c=>'<option '+(c===(state.currency??'EUR')?'selected':'')+'>'+c+'</option>').join('')+'</select></label>' +
+        '<label>× → '+e(state.currency??'EUR')+'<input type="number" step="any" name="rate33" min="0.00000001" max="1000000" required value="1" readonly><small id="rateDate33"></small></label>', 'add')}
     ${section('ocr29', form('ocr', file('file', 'image/*'), 'scan29') + '<output id="text29"></output>')}
     ${section('csv29', '<p>' + h('csvHelp') + '</p>' + form('csv29', file('file', '.csv'), 'import'))}
     <div id="expenses29" aria-label="${h('ledger')}"></div>
@@ -171,7 +174,23 @@ export function kitPanel({ state, save, open, edit }, tab = 'places', index = 0)
     document.querySelectorAll('#kit29 details').forEach((el, i) => (el.open = opened[i]));
     document.querySelector('#dialog').scrollTop = pos;
   }
+  function rate33(){
+    const form=root.querySelector('#cost29'),c=form.elements.currency33.value,base=state.currency??'EUR';
+    const rate=form.elements.rate33;
+    rate.readOnly=c===base;
+    rate.value=rate.readOnly?'1':'';
+    root.querySelector('#rateDate33').textContent='';
+    if(!rate.readOnly)try{
+      const data=JSON.parse(localStorage.getItem('escale-rate:'+c+base));
+      const inverse=JSON.parse(localStorage.getItem('escale-rate:'+base+c));
+      if(data?.rate>0||inverse?.rate>0){
+        rate.value=data?.rate>0?data.rate:1/inverse.rate;
+        root.querySelector('#rateDate33').textContent=t('cache')+' · '+(data?.date??inverse.date);
+      }
+    }catch{}
+  }
   root.onchange = (ev) => {
+    if(ev.target.name==='currency33')rate33();
     const x = ev.target;
     if (x.id === 'bookSelect') again(tab, Number(x.value));
     if (x.dataset.checked) {
@@ -300,9 +319,15 @@ export function kitPanel({ state, save, open, edit }, tab = 'places', index = 0)
       } else if (id === 'ocr') {
         const text = await scan(d.file);
         root.querySelector('#text29').textContent = text;
-        root.querySelector('[name=amount29]').value = receiptTotal(text) ?? '';
+        const r=receiptDetails(text),cost=root.querySelector('#cost29');
+        cost.elements.amount29.value=r.amount??'';
+        cost.elements.name.value=r.merchant;
+        cost.elements.date.value=r.date;
+        cost.elements.currency33.value=r.code||state.currency||'EUR';
+        rate33();
+        cost.scrollIntoView({block:'center'});
         return;
-      } else if (id === 'cost29') j.ledger.push({ payer: d.payer, name: d.name, amount: Number(d.amount29) });
+      } else if (id === 'cost29') j.ledger.push({ payer: d.payer, name: d.name, date:d.date,category:d.category33,currency:d.currency33,original:+d.amount29,rate:+d.rate33,amount:Math.round(Number(d.amount29)*Number(d.rate33)*100)/100 });
       persist();
     } catch {
       error.textContent = t('kitError');

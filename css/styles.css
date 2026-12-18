@@ -858,3 +858,30 @@ body:not(.ready):has(#startup) #main {display:none}
 #story30 small{color:#e0f6ff;letter-spacing:.08em}
 #chat30 article>button{display:block;margin-top:10px}
 #status30:empty,#model30[hidden]{display:none}
+
+/* Escale Intelligence, Explorer and Wallet */
+#hub33{font-size:15px;line-height:1.55;overflow-wrap:anywhere;min-width:0}
+#hub33 :is(h3,h4){margin:1.3rem 0 .45rem}
+#hub33 small{color:var(--muted);font-size:.84rem;line-height:1.5}
+#hub33 .quickline{display:flex;align-items:center}
+#hub33 .quickline button{min-width:0;white-space:normal}
+#hub33 article{padding:16px;border:1px solid var(--line);border-radius:16px;margin-block:12px;background:var(--bg);min-width:0}
+#hub33 article strong{display:block;color:var(--soft-ink);font-size:clamp(20px,3vw,30px);letter-spacing:-.03em}
+#hub33 progress{width:100%;accent-color:var(--accent)}
+.cards33,.explorer33{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,310px),1fr));gap:12px}
+.line33{display:flex;gap:.45rem;align-items:center;justify-content:space-between;border-top:1px solid var(--line);padding:.55rem 0;flex-wrap:wrap;font-size:.91rem}
+#hub33 input[type=checkbox]{width:19px;height:19px;vertical-align:middle;accent-color:var(--accent)}
+#hub33 #pack32 label{justify-content:flex-start}
+#hub33 :is(button,input,select){min-height:42px}
+#hub33 .grid29{grid-template-columns:repeat(auto-fit,minmax(min(100%,160px),1fr));gap:12px}
+#hub33 :is(.grid29 label, .grid29 input, .grid29 select){display:block;font-size:.9rem}
+#hub33 .grid29 :is(input,select){margin-top:5px;font-size:16px;box-sizing:border-box}
+#hub33 :is(.grid29,.explorer33,.cards33)>*{min-width:0}
+#globe33{width:100%;max-width:380px;display:block;margin:auto;touch-action:none;cursor:grab;border-radius:50%;background:var(--soft)}
+#globe33:active{cursor:grabbing}
+#globe33+.quickline{justify-content:center}
+.climate33{display:grid;grid-template-columns:repeat(auto-fit,minmax(74px,1fr));gap:6px;margin-block:12px}
+#hub33 .climate33 button{display:grid;line-height:1.45;font-size:12px;padding:8px 3px}
+#hub33 .climate33 b{font-size:15px}
+#hub33 .climate33 [aria-pressed=true]{background:var(--accent);color:var(--button-text,#fff)}
+@media(max-width:600px){#hub33 article,#hub33 details{padding:11px}#hub33 .quickline{gap:5px}#hub33 .quickline button{flex:1;padding:9px;font-size:13px}}

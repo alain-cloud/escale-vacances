@@ -76,7 +76,7 @@ export function parse(text, current) {
   };
 }
 
-export function windows(plan, q, now = today()) {
+export function windows(plan, q, now = today(), rank = x=>x) {
   const { parents, entries } = summary(plan),
     kids = plan.family.filter((x) => x.role === 'child');
   if (!parents.length || q.duration > 31) return [];
@@ -118,7 +118,7 @@ export function windows(plan, q, now = today()) {
         break;
       if (q.duration ? n !== q.duration : n < 3) continue;
       const cost = Math.max(...people.map((p) => p.used));
-      out.push({ start: dates[i], end: d, n, cost, school, score: n / (cost + 1) + school / n });
+      out.push(rank({ start: dates[i], end: d, n, cost, school, score: n / (cost + 1) + school / n }));
     }
   }
   const best = [];
@@ -165,4 +165,18 @@ export function recap(plan) {
       .filter((j) => leaves.some((v) => v.id === j.id))
       .flatMap((j) => j.photos),
   };
+}
+
+// Only carry constraints between date searches. Never infer edits from a follow-up.
+export function followUp(text,current,previous){
+ const q=parse(text,current);
+ if(previous?.kind!=='window'||!['window','help'].includes(q.kind))return q;
+ const s=plain(text.trim()).replace(/^[¿¡]/,"");
+ if(/\b(supprim\w*|effac\w*|annul\w*|delete|remove|cancel|borr\w*|elimin\w*)\b/.test(s))return q;
+ if(!/^(et|and|y|mais|but|pero|plutot|instead|avec|with|con|en|in|seulement|only|solo)\b/.test(s)&&!(q.kind==='help'&&(q.month||q.years.length)))return q;
+ const limitOnly=/\b(pos\w*|using|con|avec|with|only|only using|seulement|solo)\s+(\d{1,2})\b/.exec(s);
+ return {...q,kind:'window',year:q.years.length?q.year:previous.year,month:q.month??previous.month,
+ family:/sans enfants|without children|sin ninos/.test(s)?false:q.family||previous.family,
+ duration:limitOnly&&!/\d+\s*(jours|days|dias).*?(avec|with|con|using|pos)/.test(s)?previous.duration:q.duration||previous.duration,
+ limit:limitOnly?Number(limitOnly[2]):q.limit===35?previous.limit:q.limit};
 }

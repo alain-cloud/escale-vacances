@@ -1,6 +1,6 @@
 import { valid } from './dates.js';
 import { round } from './allowance.js';
-import { fuel, categories, settle } from './finance.js';
+import { fuel, categories, settle, currencies } from './finance.js';
 export const amounts = [...categories, 'distance', 'litres29', 'gas29', 'tolls', 'parking'];
 const cash = (x) => Number.isFinite(x) && x >= 0 && x <= 1e9;
 const text = (x) => typeof x === 'string' && x.length <= 250;
@@ -33,7 +33,7 @@ export function validKit(k) {
         typeof j.id === 'string' &&
         j.photos.every(validImage) &&
         j.tasks.every((x) => text(x.label) && typeof x.done === 'boolean') &&
-        j.ledger.every((x) => text(x.payer) && text(x.name) && cash(x.amount)) &&
+        j.ledger.every((x) => text(x.payer) && text(x.name) && cash(x.amount) && (x.date==null||valid(x.date)) && (x.category==null||categories.includes(x.category)) && (x.currency==null||(currencies.includes(x.currency)&&cash(x.original)&&cash(x.rate)&&x.rate>0))) &&
         j.days.every((x) => valid(x.date) && text(x.name) && typeof x.done === 'boolean'),
     )
   );
@@ -114,4 +114,17 @@ export function receiptTotal(text) {
     if (match) return Number(match.replace(',', '.'));
   }
   return null;
+}
+
+export function receiptDetails(text){
+ const raw=text.match(/\b(?:\d{4}[-/.]\d{1,2}[-/.]\d{1,2}|\d{1,2}[-/.]\d{1,2}[-/.]\d{4})\b/)?.[0];
+ let date='';
+ if(raw){
+  const [a,b,c]=raw.split(/[-/.]/);
+  const candidate=[...(a.length===4?[a,b,c]:[c,b,a])].map(x=>x.padStart(2,'0')).join('-');
+  if(valid(candidate))date=candidate;
+ }
+ const code=text.toUpperCase().match(/\b(EUR|USD|GBP|CAD|CHF|MAD|TND|JPY|AUD)\b/)?.[1]??(text.includes('€')?'EUR':text.includes('£')?'GBP':'');
+ const merchant=text.split(/\r?\n/).map(x=>x.trim()).find(x=>/\p{L}{3}/u.test(x)&&!/receipt|ticket|facture|total|amount|tax|tva|invoice|montant|www\.|https?:|@/i.test(x))?.slice(0,100)??'';
+ return {merchant,date,code,amount:receiptTotal(text.replace(/(\d)[ .,'’](?=\d{3}[.,]\d{2}\b)/g,'$1'))};
 }

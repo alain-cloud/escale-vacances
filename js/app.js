@@ -136,6 +136,34 @@ function baseline(state) {
   return {holidays:holidayRows ?? holidays(state.year,territory),schoolHolidays:schoolRows ?? [],synced:0,
     sources:{holidays:holidayRows?'local':'computed',schoolHolidays:schoolRows?'local':'missing'}};
 }
+let tipWorker,tipTimer;
+function scheduleTips(plan) {
+  clearTimeout(tipTimer);
+  tipWorker?.terminate();
+  tipWorker=null;
+  if(preference('power')==='1'||!globalThis.Worker||(!plan.vacations.length&&!plan.studio33?.vouchers?.length))return;
+  const trigger=$('[data-action="intelligence31"]');
+  tipTimer=setTimeout(()=>{
+    if(!trigger?.isConnected||document.hidden)return;
+    try{
+      const worker=new Worker(new URL('./modules/worker33.js',import.meta.url),{type:'module'});
+      tipWorker=worker;
+      worker.onerror=ev=>{ev.preventDefault();worker.terminate()};
+      worker.onmessage=({data:{review,warnings}})=>{
+        worker.terminate();
+        if(!trigger.isConnected||tipWorker!==worker)return;
+        const move=review.moves[0];
+        if(move)trigger.append(' · +'+(move.after-move.before)+' '+t('daysLabel33'));
+        if(review.alerts.length)trigger.append(' · ⚠ '+review.alerts.length);
+        if(warnings)$('[data-action="wallet33"]')?.append(' · ⚠ '+warnings);
+      };
+      // Never send photos, documents, conversations or receipt images to the worker.
+      const {kit,banner,calendars,studio33,...base}=plan;
+      const journals=kit?.journals.map(j=>({id:j.id,ledger:j.ledger.map(x=>({amount:x.amount}))}))??[];
+      worker.postMessage({plan:base,background:{journals,vouchers:studio33?.vouchers??[]}});
+    }catch{tipWorker?.terminate()}
+  },800);
+}
 function render() {
   if(!$('#planning'))return;
   const started=performance.now();
@@ -158,7 +186,7 @@ function render() {
   }
   index = dayIndex(calendarState);
   const zone = state.customArea||zoneName(state.zone,state.territory);
-  $('#header').innerHTML = `<div class="topbar"><a class="brand" href="#main"><img class="brand-icon" src="./assets/escale.svg?v=14" width="43" height="43" alt=""><span>Escale<small>${h('brandSubtitle')} · v3.0.1</small></span></a>
+  $('#header').innerHTML = `<div class="topbar"><a class="brand" href="#main"><img class="brand-icon" src="./assets/escale.svg?v=14" width="43" height="43" alt=""><span>Escale<small>${h('brandSubtitle')} · v3.3.0</small></span></a>
   <nav aria-label="${h('navigation')}"><a href="#planning" class="nav-current">${icon('calendar')}${h('calendar')}</a><a href="#overview" id="overview-link">${icon('compass')}${h('dashboard')}</a><a href="#ponts">${icon('sparkle')}${h('navBridges')}</a><a href="#travel">${h('travel')}</a><a href="#agenda">${icon('list')}${h('agenda')}</a>${native?'':`<a href="#downloads">${icon('download')}${h('downloads')}</a>`}</nav>
   <div class="header-actions">${button('search','search','search','icon-button desktop-search',true)}<div class="language-switch" role="group" aria-label="${h('language')}">${['fr','en','es'].map(code=>`<button type="button" lang="${code}" data-action="language-${code}" aria-pressed="${code===language}">${code.toUpperCase()}</button>`).join('')}</div><button type="button" data-action="export" class="secondary" aria-label="${h('export')}" title="${h('export')}">${icon('download')}${h('export')}</button>${button('settings','settings','settings','icon-button',true)}</div></div>`;
   const mobile=$('#mobile-nav');
@@ -231,6 +259,7 @@ function render() {
     document.querySelectorAll('nav a[href="#'+anchor+'"]').forEach(a=>a.hidden=!!hidden);
   }
   decorate(state,preference);
+  scheduleTips(calendarState);
   $('#source').innerHTML = `<div class="source-copy"><span class="sync-light ${ui.loading?'pulse':''}"></span><div role="status">${ui.loading ? h('loading') : h('sourceLine',{holidays:t(state.sources?.holidays ?? state.mode ?? 'manual'),school:t(state.sources?.schoolHolidays ?? state.mode ?? 'manual')})}
   ${state.synced && !ui.loading ? '<small>'+h('synced',{date:new Intl.DateTimeFormat(document.documentElement.lang,{dateStyle:'medium',timeStyle:'short',timeZone:'Europe/Paris'}).format(state.synced)})+'</small>' : ''}</div></div>
   <div class="source-actions">${state.mode==='manual' ? button('manage','manageDates',null,'secondary') : state.mode==='file' ? button('import','import','download','secondary') : button('refresh','refresh','refresh','secondary')}
@@ -528,7 +557,15 @@ function context29(){
       return plan;
     }};
 }
+async function launch33(panel){
+  const home=vault.current();
+  const module=await import('./components/hub33.js');
+  if(home===vault.current())module.hub({...context29(),live:()=>home===vault.current()?state:null},panel);
+}
 const actions = {
+  intelligence31:()=>launch33('intelligence'),
+  explorer32:()=>launch33('explorer'),
+  wallet33:()=>launch33('wallet'),
   assistant30:async()=> (await import('./components/compass.js')).assistant({...context29(),exportFile,care:actions.careDesk,lab:actions.lab}),
   wrapped30:async()=> (await import('./components/compass.js')).wrapped({...context29(),exportFile}),
   lab:async()=> (await import('./components/lab.js')).lab(context29()),
@@ -541,7 +578,16 @@ const actions = {
     const {care,configure}=await import('./components/care.js');
     care(withZones(state),open,edit,()=>configure(state,open,commit,actions.careDesk));
   },
-  performance:()=>open(t('performance'),`<p>${h('bootTime')} · ${loadTime} ms</p><p>${h('renderTime')} · ${Math.round(renderTime)} ms</p><p>Web Worker · ${typeof Worker!=='undefined'?'✓':'—'}</p><p>IndexedDB · ${new Blob([JSON.stringify(vault.workspace)]).size} B</p>`),
+  performance:async()=>{open(t('performance'),`<p>${h('bootTime')} · ${loadTime} ms</p><p>${h('renderTime')} · ${Math.round(renderTime)} ms</p><p>Web Worker · ${typeof Worker!=='undefined'?'✓':'—'}</p><p>IndexedDB · ${new Blob([JSON.stringify(vault.workspace)]).size} B</p><p id="quota33"></p>`);
+    const status=$('#quota33');
+    try{
+      const info=await navigator.storage?.estimate?.();
+      if(info?.quota&&status?.isConnected){
+        const pct=Math.round(100*info.usage/info.quota);
+        status.textContent=t('storage33')+' · '+Math.round(info.usage/1048576)+' / '+Math.round(info.quota/1048576)+' MiB ('+pct+'%)'+(pct>=85?' ⚠ '+t('backup33'):'');
+      }
+    }catch{}
+  },
   prevWeek:()=>weekStep(-1),'nextWeek':()=>weekStep(1),
 
   side:()=>{preference('side',preference('side')==='1'?'0':'1');tools(state,preference);shortcuts(state,preference);decorate(state,preference);updateNav();},

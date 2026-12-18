@@ -24,6 +24,7 @@ const travel = (trip,item) => isObject(trip) && string(trip.destination) &&
 /** Validate the full state and report the first invalid section. */
 export function validate(state) {
   if (!isObject(state) || state.version !== '1.0') throw Error('version');
+  if(state.studio33!==undefined && !validStudio(state.studio33))throw Error('settings');
   if(!optional(state.kit,validKit)||!optional(state.banner,validImage))throw Error('settings');
   if (!Number.isInteger(state.year) || state.year < 1900 || state.year > 2199) throw Error('year');
   if (!['A','B','C','Corse','DROM'].includes(state.zone)) throw Error('zone');
@@ -148,3 +149,15 @@ export function archive(plan){
   localStorage.setItem(archiveKey,JSON.stringify(rows));
 }
 export function clearArchive(){localStorage.removeItem(archiveKey);}
+
+function validStudio(s){
+ const small=v=>string(v)&&v.length<=200;
+ const cash=v=>amount(v)&&v<=1e9;
+ const list=(a,check)=>Array.isArray(a)&&a.length<=2000&&a.every(x=>isObject(x)&&check(x));
+ return isObject(s)&&typeof s.learn==='boolean'&&list(s.wishes,x=>small(x.name)&&cash(x.target)&&[1,2,3].includes(x.priority))&&
+ list(s.pins,x=>small(x.name)&&Number.isFinite(x.lat)&&Math.abs(x.lat)<=90&&Number.isFinite(x.lon)&&Math.abs(x.lon)<=180)&&
+ list(s.pack,x=>small(x.label)&&typeof x.done==='boolean')&&
+ list(s.vouchers,x=>small(x.name)&&cash(x.value)&&valid(x.until)&&list(x.uses,u=>valid(u.date)&&cash(u.amount)&&u.date<=x.until)&&x.uses.reduce((n,u)=>n+Math.round(u.amount*100),0)<=Math.round(x.value*100))&&
+ cash(s.goal)&&list(s.deposits,x=>cash(x.amount)&&valid(x.date))&&
+ optional(s.daily,d=>isObject(d)&&Object.values(d).every(cash));
+}

@@ -8,11 +8,41 @@ Escale helps families in France plan a year of time off. Compare public holidays
 
 French planning guides · [School holidays by zone and academy](https://escale.alaeddinenajjar.com/#vacances-scolaires-2026-2027) · [Public holidays and long weekends in 2027](https://escale.alaeddinenajjar.com/#ponts-jours-feries-2027)
 
-**Escale 3.0.1** keeps the school holiday and long weekend guides on the same page as the planner, including offline on mobile. Year and month views show each month once. The date picker remains available in week and Gantt views. The website and mobile packages store plans locally. There are no accounts or automatic sync. Both native packages use version 3.0.1 (build 11). The Android APK is a debug build and the iOS archive targets the arm64 simulator. Export an encrypted backup before upgrading.
+**Escale web 3.3.0** runs on one static page. Open the tools below the banner to review time off, explore destinations and manage travel spending. The guides and downloads remain on the same page. Plans stay on the device with no account or automatic sync. Export an encrypted backup before upgrading or switching devices.
+
+**Mobile availability.** Use the web app or install the PWA for 3.3.0. The native projects target 3.3.0 (build 12). The published Android debug APK and arm64 iOS Simulator archive are still 3.0.1 (build 11). Older clients may discard newer fields when editing a backup.
 
 Escale uses French, English or Spanish based on your browser language, with French as the fallback. Your selection is saved on this device. Choose **EN** to follow the English instructions below. Escale saves your plans on the device you use. Export a JSON backup before changing devices or clearing browser data.
 
 [Compare years](#compare-two-years) · [Heatmap](#leave-heatmap) · [Installation](#installation) · [Planning](#plan-your-year) · [Search](#global-search-and-filters) · [Rescheduling](#move-leave-and-trips) · [Calendars](#google-calendar-and-outlook) · [Notifications](#browser-reminders) · [Travel](#travel-planning) · [Sharing](#share-a-plan-with-family) · [Dashboard](#dashboard) · [Annual planner](#annual-planner) · [Leave calculations](#how-leave-is-counted) · [Calendar data](#calendar-data) · [Backups](#backups-and-exports) · [Development](#local-development) · [Mobile builds](#mobile-builds) · [Deployment](#github-pages-deployment) · [Troubleshooting](#troubleshooting)
+
+## Web 3.1 · Leave review and Escale AI
+
+- Open **Leave review** for the selected year. The score out of 100 averages the available indicators for days off per day charged, childcare coverage, balance between parents and budget fit. Two calendar days off per charged day reach the efficiency ceiling. Check the breakdown and calendar coverage before acting on a score.
+- Review overlaps, outstanding payments and booking references. Escale checks nearby dates up to three days either side for eligible full-day leave. It skips approved leave and trips with bookings or itineraries. Open a suggestion in the editor and review it before saving.
+- Compare windows of 3 to 31 days within each parent’s allowance. Prioritize rest per charged day, family time during school breaks or estimated savings. The economy ranking uses childcare and estimated daily costs. The optional preference setting gives more weight to months used in your plan. It is off by default and calculated locally.
+- Ask **Escale AI** for a leave window, then refine it with “What about September?” in the same dialog. Clear the conversation to start over. Suggestions never change the calendar automatically.
+
+## Web 3.2 · Escale Explorer
+
+1. Rotate the globe by dragging or using the arrow keys. Inspect visited countries, planned destinations and saved pins. Prioritize a wish list or add a custom destination. Detailed comparisons cover the 20 cities bundled in [the local catalog](data/destinations.json).
+2. Choose an origin, date, duration, party size, budget and style. Compare matching cities or try a surprise pick. Change the departure month to compare climate and time differences. Monthly mean temperature (°C) and precipitation (mm/day) use [NASA POWER](https://power.larc.nasa.gov/docs/services/api/temporal/) T2M and PRECTOTCORR for 2001–2025. These averages describe historical conditions.
+3. Edit the illustrative daily prices, fares and fuel assumptions in your planning currency. Ground distance uses twice the straight-line distance times a detour factor unless you supply round-trip kilometres. Flight estimates use straight-line return distance. Carbon estimates use editable grams per vehicle-km for a car and per passenger-km for train and air. The car and high-speed train defaults draw on [ADEME Impact CO₂](https://impactco2.fr/outils/transport). The flight factor is illustrative. Check routes, fares and emissions before booking.
+4. Create a trip draft and review its dates and budget. Generate a packing list for the destination, season, length of stay and travellers. Check items as you pack. Generating a replacement list requires confirmation when prompted.
+
+## Web 3.3 · Escale Wallet
+
+- Set a savings goal and record deposits to track monthly progress. The spending forecast uses the daily average across earlier completed trips with recorded spending, preferring the same destination. It remains unavailable until there is history.
+- Review the daily allowance and pace warnings. Escale divides the unspent budget by remaining days including today. A populated journal takes precedence over the actual total, then recorded payments, to avoid double counting. Annual summaries group trips by departure year and show destinations and categories.
+- In the travel journal, scan a receipt or enter an expense manually. Check the merchant, date, amount, category and currency. Verify the exchange rate before saving. Cached rates can be used offline or replaced manually. Receipt recognition can misread dates and symbols.
+- Group settlements minimize the number of transfers for up to 12 nonzero balances. Larger groups use a faster greedy calculation. Payments are suggestions only.
+- Record holiday voucher values and expiry dates. Track partial uses, undo entries and check remaining balances and expiry warnings within 90 days. This is a local record. Escale does not redeem vouchers.
+
+### Offline use and performance
+
+Open the site online first and allow the service worker to finish installing. The browser caches the tools, globe and city data for offline use. The interface loads each tool on demand. A background worker computes planning hints when appropriate, and low-power mode skips background hints. Check estimated site storage in the performance panel. Browser storage can be cleared, so keep a separate backup. Optional weather, fresh exchange rates and the first OCR download require connectivity.
+
+Run `npm test` for the calculation and offline checks. Run `node scripts/browser.cjs` with Chrome and Playwright installed for desktop and mobile workflows, including a reload offline.
 
 ## Release 3.0 · Escale AI and Escale Wrapped
 
@@ -20,7 +50,7 @@ Use the [web planner](https://escale.alaeddinenajjar.com/), the installed PWA or
 
 ### Escale AI
 
-Select **Escale AI** below the banner. Use a suggestion or type a question in English, French or Spanish. The selected year is the default. Specify another year to inspect it. Each question should include its own constraints.
+Select **Escale AI** below the banner. Use a suggestion or type a question in English, French or Spanish. The selected year is the default. Specify another year to inspect it. On native 3.0.1, include the constraints in each question.
 
 | Example | What Escale does |
 | --- | --- |
@@ -97,7 +127,7 @@ Alex;Train;125.90
 Sam;Parking;18.50
 ~~~
 
-- **Read a receipt locally** runs Tesseract on the device. On the web, first use needs connectivity to load about 7 MB of static resources from the site. Subsequent use can work offline while the cache is retained. The model uses English text and recognizes decimal amounts. Review the suggested total and enter a label before saving. The receipt image is not uploaded or added to the journal.
+- **Read a receipt locally** runs Tesseract on the device. On the web, first use needs connectivity to load about 7 MB of static resources from the site. Subsequent use can work offline while the cache is retained. The model uses English text. Web 3.3 also suggests a merchant, date and currency when recognizable. Review each field before saving. The receipt image is not uploaded or added to the journal.
 
 **Documents** accepts a PDF, PNG or JPEG up to 3 MB each. Use a separate password of at least 12 characters. File contents are encrypted before storage. Names and expiry dates are visible in the planner, so use a neutral label. In-app warnings begin 90 days before expiry. Browser reminders require an open app and the appropriate permissions. Losing the document password makes the file inaccessible. On mobile, unlocking a document opens the system share sheet. A decrypted copy is written to the private app cache for sharing. Protect any copies you save or share.
 

@@ -22,13 +22,35 @@ export function settle(parties){
     return {...p,share:share/100,balance:payments[i]-share};
   });
   const transfers=[];
-  const credits=rows.filter(p=>p.balance>0);
-  for(const debtor of rows.filter(p=>p.balance<0)){
-    while(debtor.balance<0){
-      const creditor=credits[0],value=Math.min(creditor.balance,-debtor.balance);
-      transfers.push({from:debtor.name,to:creditor.name,amount:value/100});
-      creditor.balance-=value;debtor.balance+=value;
-      if(!creditor.balance)credits.shift();
+  // Every zero-sum group of k nonzero balances needs at most k-1 transfers.
+  // Maximize disjoint groups using subset DP; limit the exponential search.
+  const active=rows.filter(x=>x.balance!==0);
+  const groups=[];
+  if(active.length<=12){
+    const size=1<<active.length;
+    const sums=new Float64Array(size),count=new Uint8Array(size),last=new Uint8Array(size);
+    for(let mask=1;mask<size;mask++){
+      const bit=mask&-mask;
+      sums[mask]=sums[mask^bit]+active[Math.log2(bit)].balance;
+      for(let bits=mask;bits;bits&=bits-1){
+        const i=Math.log2(bits&-bits),score=count[mask^(1<<i)]+Number(!sums[mask]);
+        if(score>=count[mask]){count[mask]=score;last[mask]=i;}
+      }
+    }
+    for(let mask=size-1;mask;){
+      if(!sums[mask])groups.push([]);
+      const i=last[mask];groups.at(-1).push({...active[i]});mask^=1<<i;
+    }
+  }else groups.push(active.map(x=>({...x})));
+  for(const group of groups){
+    const credits=group.filter(p=>p.balance>0);
+    for(const debtor of group.filter(p=>p.balance<0)){
+      while(debtor.balance<0){
+        const creditor=credits[0],value=Math.min(creditor.balance,-debtor.balance);
+        transfers.push({from:debtor.name,to:creditor.name,amount:value/100});
+        creditor.balance-=value;debtor.balance+=value;
+        if(!creditor.balance)credits.shift();
+      }
     }
   }
   return {paid:sum/100,rows,transfers};

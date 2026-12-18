@@ -1,5 +1,5 @@
 import { e, t, h, money } from '../ui.js?v=31';
-import { parse, windows, recap } from '../modules/compass.js';
+import { followUp, windows, recap } from '../modules/compass.js';
 import { carePlan } from '../modules/care.js';
 import { canUse, spend } from '../modules/allowance.js';
 import { summary } from '../modules/annual.js';
@@ -45,6 +45,7 @@ export function assistant(ctx) {
   open(
     'Escale AI',
     `<section id="ai30"><small>${local()} · ${state.year}</small>
+ <button type="button" class="secondary" data-action="intelligence31">${tr('Score, alertes et optimisation','Score, alerts and optimization','Puntuación, avisos y optimización')}</button>
  <div id="chat30" role="log" aria-live="polite"><article><strong>${prompt}</strong><p>${tr('Essayez une de ces demandes ou précisez vos dates.', 'Try a suggestion or enter your own dates.', 'Prueba una sugerencia o indica fechas.')}</p></article></div>
  <div class="suggest30">${samples.map((x, i) => `<button type="button" class="secondary" data-ask="${i}">${e(x)}</button>`).join('')}</div>
  <form id="ask30"><input name="question" aria-label="${prompt}" placeholder="${prompt}" required maxlength="280" autocomplete="off"><button class="primary">${tr('Envoyer', 'Send', 'Enviar')}</button></form>
@@ -58,7 +59,7 @@ export function assistant(ctx) {
     input = form.elements.question,
     model = el('model30'),
     status = el('status30');
-  let session,
+  let previous, session,
     busy = false;
   const active = () => root.isConnected && root.closest('dialog')?.open;
   const api = globalThis.LanguageModel;
@@ -89,6 +90,7 @@ export function assistant(ctx) {
     if (!active()) {
       observer.disconnect();
       session?.destroy();
+      previous = null;
       chat.replaceChildren();
       input.value = '';
     }
@@ -235,6 +237,7 @@ export function assistant(ctx) {
         model.hidden = false;
         model.disabled = false;
       }
+      previous = null;
       chat.replaceChildren();
       input.value = '';
       input.focus();
@@ -256,7 +259,9 @@ export function assistant(ctx) {
     question.textContent = text;
     chat.append(question);
     try {
-      const q = parse(text, state.year);
+      const q = followUp(text,state.year,previous);
+      if(q.kind==='window')previous=q;
+      else previous=null;
       if (session && q.kind === 'help') {
         try {
           const intent = await session.prompt(

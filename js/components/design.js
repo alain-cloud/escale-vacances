@@ -37,6 +37,9 @@ export function decorate(plan, pref) {
     'afterbegin',
     '<button class="primary aiLaunch" data-action="assistant30">✦ Escale AI</button><button class="secondary wrapLaunch" data-action="wrapped30">Escale Wrapped</button>');
   control.insertAdjacentHTML('beforeend',
+    '<button class="secondary" data-action="intelligence31">✦ '+({fr:'Bilan des congés',en:'Leave review',es:'Análisis de permisos'}[document.documentElement.lang]||'Escale Intelligence')+'</button>'+
+    '<button class="secondary" data-action="explorer32">Escale Explorer</button>'+
+    '<button class="secondary" data-action="wallet33">Escale Wallet</button>'+
     button('lab', 'lab', 'sparkle', 'secondary') +
       button('periodTool', 'periodTool', 'calendar', 'secondary') +
       button('kit29', 'kit29', 'pin', 'secondary') +

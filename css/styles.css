@@ -744,7 +744,7 @@ body:not(.ready):has(#startup) #main {display:none}
 @media(min-width:1000px){#mini {position:relative;top:auto}}
 @container (min-width:1100px){
   #mini {position:sticky;top:16px}
-  #planning>:is(.months,.weekly,.gantt,.month-nav,.period-actions,.legend,.religion-controls,.religious-notes){margin-right:236px}
+  #planning:has(> #mini)>:is(.weekly,.gantt,.period-actions,.legend,.religion-controls,.religious-notes){margin-right:236px}
 }
 #emergency {position:fixed;inset:10vh 5vw auto;margin:auto;max-width:400px;padding:24px;background:var(--paper);border-radius:16px}
 

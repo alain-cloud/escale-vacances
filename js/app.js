@@ -9,7 +9,7 @@ import {fetchHolidays,holidays} from './modules/holidays.js';
 import {fetchSchool} from './modules/school.js';
 import {optimize} from './modules/optimizer.js';
 import {download,readCache,toCSV,toICS,validate,writeCache} from './modules/storage.js';
-import {calendar, dayIndex,layers} from './components/calendar.js?v=31';
+import {calendar, dayIndex,layers} from './components/calendar.js?v=38';
 import {balances,recommendations} from './components/recommendations.js?v=31';
 import {timeline} from './components/timeline.js?v=31';
 import {collections,eventForm,preview,readEvent} from './components/eventForm.js?v=31';
@@ -242,7 +242,7 @@ function render() {
 }
 function drawCalendar(calendarState=searchable,regional=state.mode==='file'?null:regionalSchool(state)){
   $('#planning').innerHTML=calendar(calendarState,ui,index);
-  mini(state,ui,index,date=>{
+  if ($('#mini')) mini(state,ui,index,date=>{
     ui.focus=date;ui.view='month';drawCalendar();
     document.querySelector('[data-date="'+date+'"]')?.focus();
   });

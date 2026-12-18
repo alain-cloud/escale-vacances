@@ -1,4 +1,4 @@
-const VERSION = 37;
+const VERSION = 38;
 const CACHE = 'escale-shell-v'+VERSION;
 const scope = self.registration.scope;
 const index = new URL('index.html',scope).href;
@@ -6,11 +6,11 @@ const shell = [
   'js/components/compass.js','js/modules/compass.js','data/world.json','js/components/design.js','js/components/localMedia.js','js/components/lab.js','js/components/kit.js',
   'js/modules/routes.js','js/modules/routesWorker.js','js/modules/tripKit.js',
   'assets/escale-blue.png','favicon.ico','apple-touch-icon.png',
-  'index.html','manifest.webmanifest','css/styles.css?v=31',
+  'index.html','manifest.webmanifest','css/styles.css?v=38',
   'assets/escale.svg?v=14','assets/riviera.webp',
   ...[180,192,512].map(size=>'assets/escale-icon-'+size+'.png'),
-  'js/app.js?v='+VERSION,'js/ui.js?v=31','js/components/eventForm.js','js/components/care.js','js/components/privacy.js','js/components/studio.js','js/components/landscape.js','js/components/finance.js','js/components/workspace.js',
-  ...['insights','explore','integrations','travel','dashboard','calendar','eventForm','recommendations','settings','timeline'].map(name=>'js/components/'+name+'.js?v=31'),
+  'js/components/calendar.js?v=38','js/app.js?v='+VERSION,'js/ui.js?v=31','js/components/eventForm.js','js/components/care.js','js/components/privacy.js','js/components/studio.js','js/components/landscape.js','js/components/finance.js','js/components/workspace.js',
+  ...['insights','explore','integrations','travel','dashboard','eventForm','recommendations','settings','timeline'].map(name=>'js/components/'+name+'.js?v=31'),
   ...['worker','care','runPlans','vault','finance','workbook','allowance','rhythm','insights','explore','integrations','annual','dates','holidays','mobile','optimizer','religious','school','storage'].map(name=>'js/modules/'+name+'.js'),
   ...['fr','en','es'].map(lang=>'js/i18n/'+lang+'.json?v=31'),
   ...['evenements','exclusions','ferie-france','vacances-regionales','vacations-zone-c'].map(name=>'data/'+name+'.json')

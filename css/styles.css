@@ -958,3 +958,17 @@ dialog:has(.panel36){width:min(960px,96vw);max-width:96vw}
  #order36 button:last-child{grid-column:3}
  #order36 button:not(:last-child){grid-column:2}
 }
+#trip37 img{display:block;width:min(100%,520px);border-radius:1rem;margin:1rem auto}
+#trip37 li{padding:.75rem;border-bottom:1px solid #aac3df;overflow-wrap:anywhere}
+#trip37 li[draggable=true]{cursor:grab}
+#trip37 details{break-inside:avoid}
+#trip37 svg{width:100%;max-height:300px}
+#security38,#trip37{overflow-wrap:anywhere}
+#security38 summary,#trip37 summary{padding:.75rem 0;font-weight:700;cursor:pointer}
+#trip37 [role=status],#security38 [role=alert]{font-weight:700}
+@media print{
+ body:has(#dialog[open] #trip37)>:not(dialog){display:none!important}
+ body:has(#dialog[open] #trip37),body #dialog[open]:has(#trip37){display:block!important;position:static!important;overflow:visible!important;width:100%!important;max-width:none!important;height:auto!important;max-height:none!important;margin:0!important;padding:0!important}
+ #dialog:has(#trip37) :is(form,button,.tabs36,.line36,.dialog-head){display:none!important}
+ #trip37 .tick36:not(:has(:checked)){display:none}
+}

@@ -33,7 +33,7 @@ export function validKit(k) {
         typeof j.id === 'string' &&
         j.photos.every(validImage) &&
         j.tasks.every((x) => text(x.label) && typeof x.done === 'boolean') &&
-        j.ledger.every((x) => text(x.payer) && text(x.name) && cash(x.amount) && (x.date==null||valid(x.date)) && (x.category==null||categories.includes(x.category)) && (x.currency==null||(currencies.includes(x.currency)&&cash(x.original)&&cash(x.rate)&&x.rate>0))) &&
+        j.ledger.every((x) => text(x.payer) && text(x.name) && cash(x.amount) && (x.fee37===undefined||cash(x.fee37)) && (x.cash37===undefined||typeof x.cash37==='boolean') && (x.date==null||valid(x.date)) && (x.category==null||categories.includes(x.category)) && (x.currency==null||(currencies.includes(x.currency)&&cash(x.original)&&cash(x.rate)&&x.rate>0))) &&
         j.days.every((x) => valid(x.date) && text(x.name) && typeof x.done === 'boolean'),
     )
   );

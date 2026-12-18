@@ -40,6 +40,8 @@ export function decorate(plan, pref) {
     '<button class="secondary" data-action="intelligence31">✦ '+({fr:'Bilan des congés',en:'Leave review',es:'Análisis de permisos'}[document.documentElement.lang]||'Escale Intelligence')+'</button>'+
     '<button class="secondary" data-action="explorer32">Escale Explorer</button>'+
     '<button class="secondary" data-action="wallet33">Escale Wallet</button>'+
+    '<button class="secondary" data-action="travel37">Travel Assistant</button>'+
+    '<button class="secondary" data-action="security38">'+({fr:'Centre de confidentialité',en:'Privacy center',es:'Centro de privacidad'}[document.documentElement.lang]||'Privacy')+'</button>'+
     button('lab', 'lab', 'sparkle', 'secondary') +
       button('periodTool', 'periodTool', 'calendar', 'secondary') +
       button('kit29', 'kit29', 'pin', 'secondary') +

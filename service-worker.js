@@ -1,8 +1,10 @@
-const VERSION = 44;
+const VERSION = 45;
 const CACHE = 'escale-shell-v'+VERSION;
 const scope = self.registration.scope;
 const index = new URL('index.html',scope).href;
 const shell = [
+  'js/components/travel37.js','js/components/security38.js','js/components/coach39.js',
+  'js/modules/expedition.js','js/modules/network39.js','js/modules/restore38.js','js/modules/advisor39.js','js/modules/worker39.js',
   'js/components/deck36.js','js/components/family36.js','js/components/panels36.js','js/components/qr36.js',
   'js/modules/suggestions36.js','js/modules/worker36.js','js/modules/smart36.js','assets/riviera.avif',
   'js/components/hub33.js','js/components/explorer33.js','js/components/wallet33.js','js/components/globe33.js',
@@ -10,7 +12,7 @@ const shell = [
   'js/components/compass.js','js/modules/compass.js','data/world.json','js/components/design.js','js/components/localMedia.js','js/components/lab.js','js/components/kit.js',
   'js/modules/routes.js','js/modules/routesWorker.js','js/modules/tripKit.js',
   'assets/escale-blue.png','favicon.ico','apple-touch-icon.png',
-  'index.html','manifest.webmanifest','css/styles.min.css?v=44',
+  'index.html','manifest.webmanifest','css/styles.min.css?v=45',
   'assets/escale.svg?v=14','assets/riviera.webp',
   ...[180,192,512].map(size=>'assets/escale-icon-'+size+'.png'),
   'js/components/calendar.js?v=38','js/app.min.js?v='+VERSION,'js/ui.js?v=31','js/components/eventForm.js','js/components/care.js','js/components/privacy.js','js/components/studio.js','js/components/landscape.js','js/components/finance.js','js/components/workspace.js',

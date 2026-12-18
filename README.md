@@ -4,12 +4,15 @@
 
 Escale helps families find time off together. Start with school breaks and working days, compare possible dates, check childcare and leave balances, then plan the trip and its budget. The planner runs on one static page. Your household stays in this browser or app unless you choose to share or export data.
 
-**Web and PWA 3.6.0** · [Android and iOS Simulator 3.6.0](https://github.com/alain-cloud/escale-vacances/releases/tag/v3.6.0) · English, French and Spanish · No account or application server
+**Web and PWA 3.9.0** · [Android and iOS Simulator 3.6.0](https://github.com/alain-cloud/escale-vacances/releases/tag/v3.6.0) · English, French and Spanish · No account or application server
 
 ## Features
 
 | What you want to do | Where to start | Available on |
 | --- | --- | --- |
+| Reorder stops, estimate costs, prepare for departure and print a photo album | [Travel Assistant](#travel-assistant) | Web and PWA since 3.7 |
+| Block external services, compare encrypted backups and restore a stay | [Privacy center](#privacy-center) | Web and PWA since 3.8 |
+| Ask for affordable destinations, shift dates and review monthly habits | [Escale AI 2.0](#escale-ai-20) | Web and PWA since 3.9 |
 | Choose widgets, favorites and shortcuts | [My space and Commands](#my-space-and-commands) | Web and native |
 | Compare leave variants, project balances, import calendars or draft a request | [Smart calendar](#smart-calendar) | Web and native |
 | See who is free, resolve childcare gaps and exchange selected changes | [Family Hub](#family-hub) and [encrypted sharing](#encrypted-family-exchange) | Web and native |
@@ -24,7 +27,7 @@ The installed PWA uses the web version. The native downloads contain a separate 
 
 ## Architecture
 
-[![Escale 3.6 architecture showing GitHub Pages, the browser, workers, three storage areas, manual sharing, external services and separate Capacitor builds.](docs/architecture.svg)](docs/architecture.svg)
+[![Escale 3.9 architecture showing GitHub Pages, the browser, workers, three storage areas, manual sharing, external services and separate Capacitor builds.](docs/architecture.svg)](docs/architecture.svg)
 
 [Open the full-size diagram](docs/architecture.svg) · [Follow a save](#what-happens-when-you-edit-a-plan) · [Inspect network requests](#what-leaves-the-device) · [Explore the code](#repository-guide)
 
@@ -37,7 +40,7 @@ GitHub Pages delivers the application files. The browser does the calculations a
   <a href="docs/mobile.png"><img src="docs/mobile.png" width="24%" alt="Mobile planner with two-column tool buttons, floating plus and bottom navigation"></a>
 </p>
 
-[Desktop view](docs/desktop.png) · [Mobile view](docs/mobile.png) · Captured in English on web 3.6.0 with a fresh workspace. The desktop example has four widgets enabled.
+[Desktop view](docs/desktop.png) · [Mobile view](docs/mobile.png) · Captured in English on web 3.9.0 with a fresh workspace. The desktop example has four widgets enabled.
 
 | Area | How it works |
 | --- | --- |
@@ -72,13 +75,53 @@ GitHub Pages delivers the application files. The browser does the calculations a
 
 **Physical iPhones and iPads** can use the home-screen web app. The ZIP runs only in the simulator. A native device release requires Apple signing and a distribution channel such as TestFlight or the App Store.
 
-The [published packages](https://github.com/alain-cloud/escale-vacances/releases/tag/v3.6.0) and both source projects ([Android](android/app/build.gradle) and [iOS](ios/App/App.xcodeproj/project.pbxproj)) use **3.6.0, build 13**. Both packages include My space, Smart calendar and Family Hub. Export an encrypted backup first. On Android, install over the previous official APK to retain local data. Scanning a family QR link opens the web planner in your browser. Use the encrypted family file to import directly in the native app.
+The [published packages](https://github.com/alain-cloud/escale-vacances/releases/tag/v3.6.0) use **3.6.0, build 13**. The [Android](android/app/build.gradle) and [iOS](ios/App/App.xcodeproj/project.pbxproj) source projects target 3.9.0, build 14. Use the web planner or PWA for the new features. Both packages include My space, Smart calendar and Family Hub. Export an encrypted backup first. On Android, install over the previous official APK to retain local data. Scanning a family QR link opens the web planner in your browser. Use the encrypted family file to import directly in the native app.
 
 The browser language selects French, English or Spanish, with French as the fallback. The language switch stores your choice on the device.
 
 ### Offline use and performance
 
 Open the site online first and allow the service worker to finish installing. The browser caches the tools, globe and city data for offline use. The interface loads each tool on demand. A background worker computes planning hints when appropriate, and low-power mode skips background hints. Check estimated site storage in the performance panel. Browser storage can be cleared, so keep a separate backup. Optional weather, fresh exchange rates and the first OCR download require connectivity.
+
+## Travel Assistant
+
+Select **Travel Assistant** in Tools. Create a trip first if the planner is empty. Choose a saved stay by title and start date. Rejected entries are excluded. The journal and Wallet use the same trip ID and ledger.
+
+1. **Route** accepts up to 200 timed stops. Enter a date, time, address and decimal coordinates. Use negative values for south and west. Stops appear in chronological order. Drag a location or use the arrows to move it to a different time slot. **Optimize intermediate stops** previews the distance before and after a bounded 2-opt search. It preserves the endpoints and timetable. Confirm the new order or cancel. Manual time slots do not include travel time.
+2. **Fuel and tolls** use the sum of rounded great-circle distances. Enter consumption per 100 km, price per litre and estimated tolls per 100 km. For 300 km at 6 L/100 km and 1.80 per litre, fuel costs 32.40 before tolls. Terrain, roads, traffic and actual toll tariffs can change the total. The estimate stays separate from the booked budget.
+3. **Memories** adds a dated note and coordinates, with an optional image up to 15 MB. The browser resizes the longest edge to 1,280 pixels or less and re-encodes the photo. Expand entries in the timeline, inspect markers across years, or open the visited-country map. The summary counts planned stays as well as past stays. **Album PDF** opens the print dialog. Choose Save as PDF where available and check the preview for private information.
+4. **Departure** calculates seven dates from the start of the selected stay. Review documents 90 days before departure, bookings at 60 days, insurance at 30, activities at 15, weather at 7, luggage at 2 and tickets the day before. Check off each item. Due items are flagged when you open the list.
+5. **Expenses** uses the trip budget divided evenly across inclusive dates. Set opening cash and card fees. Choose a currency and verify the conversion into the planner currency. The form looks for a cached direct or inverse rate. Enter a rate manually if necessary. Each entry keeps its original amount, rate, fee and converted total. Cash purchases deduct from cash without a card fee. The ledger takes precedence over a previously entered actual total. Undated purchases count toward the total only.
+6. **Offline folder** brings together the itinerary, booking and ticket references, checklist, remaining budget, latest saved weather reading and cached rates. Select documents and press **Prepare my trip offline**. Selection points to the existing encrypted documents. Keep their passwords available. Reopen this folder on the same device and check the destination and dates of cached readings. Test in airplane mode before departure. A printed copy includes selected document names and excludes file contents.
+
+## Privacy center
+
+**Privacy center** shows the active household, estimated uncompressed workspace size, browser storage use and quota where available, encryption, registered device credential, permission states and external providers. The warning threshold is 50 MiB of estimated free site storage. Other open tabs receive a revision notice when local storage is available. If two tabs edit together, the older revision cannot overwrite the newer one.
+
+- **100% offline** blocks third-party data requests, external link clicks and optional model activation. It preserves saved data and cached rates. Install the PWA and load optional resources such as OCR before disconnecting. Browser-managed service worker checks, same-origin files and operating system services remain under browser or device control.
+- Set a snapshot interval from 1 to 720 hours, a retention limit from 1 to 30 and a reminder from 1 to 365 days. Automatic snapshots run before the first eligible edit. They use differences between successive plans and optional compression. Retention applies when a new copy is created. Reminders appear when opening Escale. No background server runs while the app is closed.
+- The lock shortcut opens passphrase, idle timeout, platform credential, discreet and temporary read-only guest views. On supported devices the browser checks for a user-verifying platform authenticator. Keep the passphrase even after successful enrollment. Guest mode alone cannot prevent reloading an unlocked workspace.
+- Expand **All households**. Enter the same export password twice. Choose a directory on supported browsers or download the encrypted file. Directory exports are read back, authenticated and validated. Repeat the export manually to refresh an external copy.
+- **Test and compare** accepts encrypted full-workspace JSON files up to 100 MiB each. Enter the password for A and optionally for B. Escale authenticates the contents and validates each household and snapshot. Compare additions, changes and removals from A to B, or from the current plan to A. The comparison covers calendar entries, family, routes and journals.
+- To restore selectively, choose a stay or start year from the active household of A. Preview the merge and confirm. Matching IDs are replaced, unrelated entries remain, and the previous plan is archived. A year includes stays, events and exclusions starting in that year. Related routes and journals are merged by stay ID. Members must already exist. Settings, global document files and other households require a full restore.
+
+## Escale AI 2.0
+
+Open **Escale AI** and try the following prompts in English, French or Spanish. The built-in rules work offline.
+
+| Example | What to check |
+| --- | --- |
+| Two weeks in August using only eight days | Duration, school overlap and maximum leave per parent. A shorter alternative is labelled when necessary. |
+| Three destinations for four people under 1500 € | Up to three affordable bundled places ranked by daily estimate times group size and duration. Default duration is three days. Transport is extra. |
+| Save 500 € | A scenario reducing upcoming unspent budgets by up to 10% each, starting with the largest, plus possible childcare savings. |
+| Shift my vacation by three days | Review the selected title, new dates, scheduled person-days, annual childcare gaps and overlaps. Check reservations separately before saving the draft. |
+| Family time | Common availability respecting custody and school constraints. A suggested family window appears when opening the assistant unless power saving is on. |
+| Monthly report and habits | Monthly starts, forecast, care gaps and the most frequent departure month across saved years. Add a month to narrow the report. |
+
+The default parser runs locally. A worker searches dates and the main thread provides a fallback. Destination estimates use a small WebAssembly multiplication function or JavaScript. An optional WebGPU checkbox delegates the price calculation to a supported GPU and checks the result before displaying it. The optional browser language model requires activation. Dictation appears only when the browser reports local recognition available for the interface language. Review transcribed text before sending.
+
+Memory is off by default. Opting in retains up to 12 questions per household, including any personal details you typed, in the plan and its backups. Clear the conversation or disable memory to remove those questions from the current plan. Previously exported copies and older snapshots can retain them. Calendar changes always require review and saving in the editor.
+
 
 ## Plan your year
 
@@ -413,7 +456,7 @@ Select **Escale AI** below the banner. Use a suggestion or type a question in En
 
 The default assistant uses a multilingual command parser and local calendar calculations. It is designed for planning requests rather than open-ended conversation. Date searches consider future windows within the selected year, up to 31 days, and exclude occupied dates and periods away from home. The planner checks accrued credits and can combine CP and RTT when estimating feasibility. The trip editor needs a final review of the leave type. Check school coverage, custom schedules and rates before booking. Future years use bundled or saved calendar data where available.
 
-**Optional on-device model.** Browsers exposing a compatible LanguageModel API may show an enable button. The browser may need to download the model. Once enabled, only unrecognized questions are passed to that local model to classify the request. The model cannot create records or supply calculated totals. Unsupported devices keep the built-in parser. Escale sends no chat messages to an AI service and does not save conversations in the planner. Close the dialog or use **Clear** to discard the conversation.
+**Optional on-device model.** Browsers exposing a compatible LanguageModel API may show an enable button. The browser may need to download the model. Once enabled, only unrecognized questions are passed to that local model to classify the request. The model cannot create records or supply calculated totals. Unsupported devices keep the built-in parser. Escale sends no chat messages to an AI service. Questions are retained only if you enable [memory](#escale-ai-20).
 
 ## Escale Wrapped
 
@@ -550,7 +593,7 @@ The web and native apps store households in IndexedDB (`escale-vault`). On upgra
 
 To transfer a plan, select **Export** on the original device and save the JSON file. Back up any existing plan on the destination, then import the file there through **Export**. Check the year, family and balances. You can undo an import during the same session. Native builds use the system share sheet for JSON, ICS and CSV.
 
-Open **Export → Backups and sharing**. Create a snapshot immediately or enable backups before changes, at most once per 24 hours. Five snapshots fit in the rotating history, subject to browser storage limits. Restore a snapshot to replace the current planner. Undo is available in the same session. Clearing site data deletes these copies too. **Share full planner** uses the device share sheet when supported and otherwise downloads JSON. The recipient imports a separate copy. The file includes private details, including custody dates and booking references. It excludes the backup history.
+Open **Export → Backups and sharing**. Create a snapshot immediately or enable backups before changes, by default at most once per 24 hours. The default rotating history holds five snapshots, subject to browser storage limits. Restore a snapshot to replace the current planner. Undo is available in the same session. Clearing site data deletes these copies too. **Share full planner** uses the device share sheet when supported and otherwise downloads JSON. The recipient imports a separate copy. The file includes private details, including custody dates and booking references. It excludes the backup history.
 
 ### Choosing the correct importer
 
@@ -593,6 +636,8 @@ The application version and the JSON schema version are independent. Keep `versi
 | Field | Contents |
 | --- | --- |
 | `family[].profile36`, `family[].hours36` | Profile details and the day length used to convert hourly debits. |
+| `expedition37` | Trip IDs, timed stops, geotagged notes, compressed images, document references, preparation and cost settings. |
+| `chat39` | Optional history of up to twelve questions. |
 | `smart36.rules`, `smart36.debits` | Member, year and counter rules, plus dated additional hourly debits. |
 | `smart36.activities`, `smart36.weather` | Activities, exceptional school closures and the last saved weather reading. |
 | `smart36.checkpoint`, `smart36.history` | Shared calendar baseline and recent changes attributed to a declared author. |
@@ -602,6 +647,8 @@ The application version and the JSON schema version are independent. Keep `versi
 Use **Family Hub → Sharing** to open a family exchange. Use **Privacy and households** to restore a protected workspace. Neither file belongs in the plain plan importer.
 
 ## Technical design
+
+[Travel Assistant](js/components/travel37.js) uses [route calculations](js/modules/expedition.js) and the existing trip ledger. [Privacy center](js/components/security38.js) uses [selective recovery](js/modules/restore38.js) and the [network policy](js/modules/network39.js). [AI 2.0](js/components/coach39.js) combines [local estimates](js/modules/advisor39.js) and a [date search worker](js/modules/worker39.js). [Regression tests](scripts/test-39.mjs) cover these modules.
 
 [Architecture diagram](#architecture) · [Save sequence](#what-happens-when-you-edit-a-plan) · [Family exchange sequence](#family-exchange-flow) · [Storage](#data-boundaries-and-offline-behavior) · [Network](#what-leaves-the-device)
 

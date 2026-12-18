@@ -1,3 +1,4 @@
+import {remote,offline} from '../modules/network39.js';
 import {add, bounds, overlaps, valid} from './dates.js';
 export const territories = {
   guadeloupe:['Guadeloupe'], guyane:['Guyane'],
@@ -15,7 +16,7 @@ export async function fetchSchool(year, zone, territory, signal) {
   const records = [];
   for (let offset = 0; ; offset += 100) {
     const query = new URLSearchParams({where,limit:100,offset,order_by:'start_date asc'});
-    const response = await fetch('https://data.education.gouv.fr/api/explore/v2.1/catalog/datasets/fr-en-calendrier-scolaire/records?'+query, {signal});
+    const response = await remote('https://data.education.gouv.fr/api/explore/v2.1/catalog/datasets/fr-en-calendrier-scolaire/records?'+query, {signal});
     if (!response.ok) throw Error(response.status);
     const page = await response.json();
     records.push(...page.results);

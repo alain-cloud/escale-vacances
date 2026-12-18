@@ -230,10 +230,77 @@ s.listen(0, '127.0.0.1', async () => {
     assert(file.buffer.equals(fs.readFileSync(await dl.path())));
     console.log('encrypted document OK');
     await close();
+    await click('travel37');
+    for(const [name,lat] of [['Nice','43'],['Paris','48']]){
+      await p.fill('#stage37 [name=name]',name);
+      await p.fill('#stage37 [name=lat]',lat);
+      await p.fill('#stage37 [name=lon]','2');
+      await c('#stage37 button');
+    }
+    const run37=k=>c('#trip37 [data-run36="'+k+'"]');
+    await run37('down0');
+    assert((await p.innerText('[data-stage="0"]')).includes('Paris'));
+    await run37('page1');
+    await p.fill('#note37 [name=name]','Test');
+    await p.fill('#note37 [name=lat]','48');
+    await p.fill('#note37 [name=lon]','2');
+    await p.setInputFiles('#note37 [type=file]',file);
+    await c('#note37 button');
+    await p.waitForSelector('#trip37 details img');
+    await run37('page3');
+    await p.fill('#wallet37 [name=fee]', '2');
+    await c('#wallet37 button');
+    await p.fill('#bill37 [name=name]', 'Card');
+    await p.fill('#bill37 [name=payer]', 'A');
+    await p.selectOption('#bill37 [name=currency]', 'USD');
+    await p.fill('#bill37 [name=rate]', '0.95');
+    await p.fill('#bill37 [name=amount]', '123.45');
+    await c('#bill37 button');
+    assert((await p.innerText('#trip37')).includes('119,62'));
+    await run37('page2');
+    await run37('task90');
+    await run37('offline');
+    await p.check('#trip37 [name=doc0]');
+    await run37('prepare');
+    await p.waitForSelector('#trip37 [role=status]:not(:empty)');
+    await close();
+    await click('security38');
+    await p.check('#policy38 [name=offline]');
+    await c('#policy38 button');
+    await c('#security38 summary');
+    await p.fill('#folder38 [name=A]','test password 123');
+    await p.fill('#folder38 [name=B]','test password 123');
+    const [backup39]=await Promise.all([p.waitForEvent('download'),c('#folder38 button')]);
+    for(const k of ['A','B']){
+      await p.setInputFiles('#test38 [name='+k+']',await backup39.path());
+      await p.fill('#test38 [name=key'+k+']','test password 123');
+    }
+    await c('#test38 button');
+    await c('#merge38 button');
+    await p.waitForSelector('#delta38 table');
+    await c('#delta38 button');
+    await p.waitForSelector('#dialog',{state:'hidden'});
+    await close();
+    await click('assistant30');
+    await p.check('#memory39');
+    await p.fill('#ask30 input','3 destinations pour 4 personnes avec 1500 €');
+    await c('#ask30 button');
+    await p.waitForSelector('#chat30 article:nth-of-type(2)');
+    assert((await p.innerText('#chat30')).includes('4 × 3'));
+    await c('#clear30');
+    await p.uncheck('#memory39');
+    await close();
+    console.log('Route, photo, encrypted comparison, selective restore preview and AI OK');
+
     await p.context().setOffline(true);
     await p.setViewportSize({ width: 375, height: 812 });
     await p.reload();
     await p.waitForSelector('.month');
+    await click('travel37');
+    await run37('page4');
+    assert(await p.isChecked('#trip37 [name=doc0]'));
+    assert((await p.innerText('#trip37')).includes('Paris'));
+    await close();
     await click('kit29');
     await p.waitForSelector('#map29 svg');
     console.log(

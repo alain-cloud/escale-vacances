@@ -1,4 +1,5 @@
 import {add, bounds, overlaps, valid} from './dates.js';
+import {validTrips} from './expedition.js';
 import {validKit,validImage} from './tripKit.js';
 import {validFinance,currencies} from './finance.js';
 import {account,withSlot} from './allowance.js';
@@ -36,6 +37,7 @@ function validSmart36(value) {
 /** Validate the full state and report the first invalid section. */
 export function validate(state) {
   if (!isObject(state) || state.version !== '1.0') throw Error('version');
+  if(!optional(state.expedition37,validTrips)||!optional(state.chat39,x=>Array.isArray(x)&&x.length<=12&&x.every(q=>string(q)&&q.length<=280)))throw Error('settings');
   if(!optional(state.smart36,validSmart36))throw Error('settings');
   if(state.studio33!==undefined && !validStudio(state.studio33))throw Error('settings');
   if(!optional(state.kit,validKit)||!optional(state.banner,validImage))throw Error('settings');

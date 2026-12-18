@@ -1,3 +1,4 @@
+import {remote,offline} from '../modules/network39.js';
 import {native} from '../modules/mobile.js';
 import {e,h,t,range,icon} from '../ui.js?v=31';
 import {bounds,overlaps} from '../modules/dates.js';
@@ -57,7 +58,7 @@ export function journal(v,state){
 }
 
 async function query(url,params){
-  const response=await fetch(url+'?'+new URLSearchParams(params),{signal:AbortSignal.timeout(10000),referrerPolicy:'no-referrer'});
+  const response=await remote(url+'?'+new URLSearchParams(params),{signal:AbortSignal.timeout(10000),referrerPolicy:'no-referrer'});
   if(!response.ok)throw Error(response.status);
   return response.json();
 }
@@ -74,6 +75,7 @@ export async function atlas(destination,open,title,onWeather){
       <div class="map-frame"></div><h3>${h('forecastWeek')}</h3><div role="status"></div>${credit}`;
     const choice=root.querySelector('select');
     choice.onchange=async()=>{
+      if(offline()||!root.isConnected)return;
       const {latitude,longitude}=places[choice.value];
       const bbox=[longitude-.12,latitude-.08,longitude+.12,latitude+.08].join(',');
       root.querySelector('.map-frame').innerHTML=`<iframe title="${h('map')}" loading="lazy" referrerpolicy="no-referrer" src="https://www.openstreetmap.org/export/embed.html?bbox=${bbox}&amp;layer=mapnik&amp;marker=${latitude},${longitude}"></iframe>`;

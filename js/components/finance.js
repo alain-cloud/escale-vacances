@@ -1,3 +1,4 @@
+import {remote,offline} from '../modules/network39.js';
 import {currencies,categories,totals,fuel} from '../modules/finance.js';
 
 import {e,h,t,money,button} from '../ui.js?v=31';
@@ -78,7 +79,7 @@ export function bindFinance(root){
     rate.textContent=t('loading');
     if(a===b)data={rate:1,date:''};
     else try{
-      const res=await fetch('https://api.frankfurter.dev/v2/rate/'+a+'/'+b,{referrerPolicy:'no-referrer',signal:AbortSignal.timeout(6000)});
+      const res=await remote('https://api.frankfurter.dev/v2/rate/'+a+'/'+b,{referrerPolicy:'no-referrer',signal:AbortSignal.timeout(6000)});
       if(!res.ok)throw Error();
       data=await res.json();
       if(!(data.rate>0))throw Error();

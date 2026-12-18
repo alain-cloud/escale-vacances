@@ -92,7 +92,7 @@ export function privacy({open,commit,notice,initial,exportFile,stop}){
     ${line('household',home.name)}${line('encryption',secured?'AES-GCM':t('off'))}
     ${line('localSize',(new Blob([JSON.stringify(vault.workspace)]).size/1024).toFixed(1)+' KB')}
     ${line(backupTitle,recent?date(recent):'—')}${line('copiesCount',home.copies.length)}
-    <div class="quickline">${secured?action('lockNow','lock'):''}${action('discreet','discreet')}${secured?action('guest','guest'):''}</div>
+    <div class="quickline">${secured?action('lockNow','lock'):''}${action('discreet','discreet')}${action('guest','guest')}</div>
     ${details('households',`<form id="houseForm"><label>${h('household')}<select name="home">${vault.workspace.homes.map((x,i)=>`<option value="${i}" ${x===home?'selected':''}>${e(x.name)}</option>`).join('')}</select></label>
       <button class="secondary" value="switch">${h('switchHome')}</button>
       <label>${h('name')}<input maxlength="60" name="label"></label>
@@ -149,6 +149,10 @@ export function privacy({open,commit,notice,initial,exportFile,stop}){
     stop();await vault.protect(null);again();
   }));
   $('#enroll')?.addEventListener('click',run(async()=>{await vault.enroll();notice(t('saved'));}));
+  const enrollButton=$('#enroll');
+  if(enrollButton&&PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable){
+    PublicKeyCredential.isUserVerifyingPlatformAuthenticatorAvailable().then(ok=>{if(!ok)enrollButton.hidden=true}).catch(()=>{});
+  }
   $('#lockNow')?.addEventListener('click',lock);
   for(const id of ['guest','discreet'])$('#'+id)?.addEventListener('click',run(async()=>{
     stop();await vault.flush();reading(plan,id==='guest');

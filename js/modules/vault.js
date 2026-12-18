@@ -144,7 +144,7 @@ async function store(data,config){
       table.put({revision:revision+1,protection:config,data,digest},'account');
     };
     tx.onabort=()=>reject(tx.error??Error('concurrent change'));
-    tx.oncomplete=()=>{revision++;resolve();};
+    tx.oncomplete=()=>{revision++;try{localStorage.setItem('escale-revision38',String(revision))}catch{}resolve();};
   });
 }
 // Compression happens before optional encryption. Portable exports retain their format.

@@ -1,5 +1,5 @@
 <svg xmlns="http://www.w3.org/2000/svg" width="1120" height="814" viewBox="0 0 1120 814" role="img" aria-labelledby="title desc">
-  <title id="title">Escale 3.6 • Static delivery and local processing</title>
+  <title id="title">Escale 3.9 • Static delivery and local processing</title>
   <desc id="desc">GitHub Pages serves one page to the browser. The service worker caches files. The controller runs tools and calculations locally, stores plans in IndexedDB and preferences in localStorage. Public data requests and manual encrypted family exchanges are separate paths. Capacitor bundles assets for native builds.</desc>
   <defs>
     <style>
@@ -24,7 +24,7 @@
     <path d="M21 5L8 27 21 24ZM24 11V24L36 26Z M7 30H39L32 36H15Z" fill="white"/>
   </g>
   <text x="90" y="47" class="heading">Escale | Web architecture</text>
-  <text x="1092" y="43" text-anchor="end" class="label">3.6.0   /   SINGLE PAGE</text>
+  <text x="1092" y="43" text-anchor="end" class="label">3.9.0   /   SINGLE PAGE</text>
   <rect x="28" y="80" width="306" height="88" rx="14" class="box"/>
   <text x="48" y="114" class="name">GitHub Pages</text>
   <text x="48" y="143">Static files over HTTPS</text>
@@ -57,8 +57,8 @@
   <rect x="323" y="436" width="413" height="125" rx="12" class="box"/>
   <text x="341" y="469" class="name">Tools and domain logic</text>
   <text x="341" y="498">Smart calendar · Family Hub</text>
-  <text x="341" y="523">Leave review · Escale AI · Wrapped</text>
-  <text x="341" y="548">Explorer · Wallet · travel journal</text>
+  <text x="341" y="523">Leave review · Escale AI 2.0 · Wrapped</text>
+  <text x="341" y="548">Travel Assistant · Wallet · Privacy center</text>
   <path class="link both" d="M526 390V429"/>
   <path class="link both" d="M393 569V613"/>
   <path class="link both" d="M626 569V613"/>
@@ -67,11 +67,11 @@
   <text x="64" y="653" class="name">Web Workers</text>
   <text x="64" y="683">Suggestions · care</text>
   <text x="64" y="708">Scenarios · imports</text>
-  <text x="64" y="733">Multi-year grids</text>
+  <text x="64" y="733">AI date searches</text>
   <rect x="287" y="620" width="219" height="143" rx="12" class="box"/>
   <text x="303" y="653" class="name">localStorage</text>
-  <text x="303" y="683">Layout preferences</text>
-  <text x="303" y="708">Public calendar</text>
+  <text x="303" y="683">Layout · offline mode</text>
+  <text x="303" y="708">Rates · calendar</text>
   <text x="303" y="733">response cache</text>
   <rect x="522" y="620" width="214" height="143" rx="12" class="box"/>
   <text x="538" y="653" class="name">IndexedDB vault</text>

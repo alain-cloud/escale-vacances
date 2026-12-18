@@ -1,3 +1,4 @@
+import {remote,offline} from '../modules/network39.js';
 import {add, valid} from './dates.js';
 const fixed = {
   '01-01':'Jour de l’an','05-01':'Fête du Travail','05-08':'Victoire de 1945',
@@ -25,7 +26,7 @@ export function holidays(year, region = 'metropole') {
 }
 /** Fetch and validate public holidays for the requested year and region. */
 export async function fetchHolidays(year, region, signal) {
-  const response = await fetch('https://calendrier.api.gouv.fr/jours-feries/'+region+'/'+year+'.json', {signal});
+  const response = await remote('https://calendrier.api.gouv.fr/jours-feries/'+region+'/'+year+'.json', {signal});
   if (!response.ok) throw Error(response.status);
   const entries = Object.entries(await response.json());
   if (!entries.length || entries.some(([date,name]) => !valid(date) || !date.startsWith(year+'-') || typeof name !== 'string')) throw Error('holidays');

@@ -1,3 +1,6 @@
+import { coach, suggest, voice } from './coach39.js';
+import { offline } from '../modules/network39.js';
+import { normalize } from '../modules/advisor39.js';
 import { e, t, h, money } from '../ui.js?v=31';
 import { followUp, windows, recap } from '../modules/compass.js';
 import { carePlan } from '../modules/care.js';
@@ -8,12 +11,7 @@ import { today } from '../modules/dates.js';
 const tr = (fr, en, es) => ({ fr, en, es })[document.documentElement.lang] ?? fr;
 const el = (id) => document.getElementById(id);
 const labelDays = (n) => n + ' ' + tr('jours', 'days', 'días');
-const local = () =>
-  tr(
-    'Calculs locaux · aucune conversation enregistrée',
-    'Local calculations · no chat history saved',
-    'Cálculos locales · sin historial guardado',
-  );
+const local = () => tr('Calculs locaux', 'Local calculations', 'Cálculos locales');
 const examples = (year) => [
   tr('10 jours en posant 4 jours', '10 days using 4 days', '10 días con 4 días'),
   tr('Vacances en août', 'Holidays in August', 'Vacaciones en agosto'),
@@ -36,20 +34,43 @@ const intents = ['window', 'budget', 'care', 'balance', 'compare', 'wrapped'];
 
 export function assistant(ctx) {
   const { state, open, edit, forYear } = ctx;
-  const samples = examples(state.year);
+  const samples = [
+    ...examples(state.year),
+    tr(
+      'Deux semaines en août avec seulement huit jours de congés',
+      'Two weeks in August using only eight days',
+      'Dos semanas en agosto con solo ocho días',
+    ),
+    tr(
+      '3 destinations pour 4 personnes avec 1500 €',
+      '3 destinations for 4 people under 1500 €',
+      '3 destinos para 4 personas por 1500 €',
+    ),
+    tr(
+      'Décaler mes vacances de trois jours',
+      'Shift my vacation by three days',
+      'Retrasar mis vacaciones tres días',
+    ),
+    tr('Rapport mensuel et habitudes', 'Monthly report and habits', 'Informe mensual y hábitos'),
+    tr('Du temps en famille', 'Family time', 'Tiempo en familia'),
+  ];
+  let history = [...(state.chat39 || [])];
   const prompt = tr(
     'Posez une question sur votre planning',
     'Ask about your calendar',
     'Pregunta sobre tu calendario',
   );
   open(
-    'Escale AI',
+    'Escale AI 2.0',
     `<section id="ai30"><small>${local()} · ${state.year}</small>
- <button type="button" class="secondary" data-action="intelligence31">${tr('Score, alertes et optimisation','Score, alerts and optimization','Puntuación, avisos y optimización')}</button>
+ <button type="button" class="secondary" data-action="intelligence31">${tr('Score, alertes et optimisation', 'Score, alerts and optimization', 'Puntuación, avisos y optimización')}</button>
  <div id="chat30" role="log" aria-live="polite"><article><strong>${prompt}</strong><p>${tr('Essayez une de ces demandes ou précisez vos dates.', 'Try a suggestion or enter your own dates.', 'Prueba una sugerencia o indica fechas.')}</p></article></div>
  <div class="suggest30">${samples.map((x, i) => `<button type="button" class="secondary" data-ask="${i}">${e(x)}</button>`).join('')}</div>
  <form id="ask30"><input name="question" aria-label="${prompt}" placeholder="${prompt}" required maxlength="280" autocomplete="off"><button class="primary">${tr('Envoyer', 'Send', 'Enviar')}</button></form>
- <button class="secondary" id="clear30">${tr('Effacer', 'Clear', 'Borrar')}</button>
+ <label class="tick36"><input type="checkbox" id="memory39" ${state.chat39 ? 'checked' : ''}>${tr('Mémoriser mes 12 dernières questions dans ce foyer', 'Remember my last 12 questions in this household', 'Recordar mis últimas 12 preguntas en este hogar')}</label>
+ ${navigator.gpu ? '<label class="tick36"><input id="gpu39" type="checkbox"> WebGPU · ' + tr('Destinations', 'Destinations', 'Destinos') + '</label>' : ''}
+ <button hidden class="secondary" id="voice39">${tr('Dicter sur cet appareil', 'Dictate on device', 'Dictar en el dispositivo')}</button>
+ <button class="secondary" id="clear30" >${tr('Effacer', 'Clear', 'Borrar')}</button>
  <button class="secondary" id="model30" hidden>${tr('Activer le modèle local facultatif (téléchargement possible)', 'Enable optional on-device model (may download)', 'Activar modelo local opcional (posible descarga)')}</button>
  <small id="status30" role="status"></small></section>`,
   );
@@ -59,10 +80,41 @@ export function assistant(ctx) {
     input = form.elements.question,
     model = el('model30'),
     status = el('status30');
-  let previous, session,
+  let previous,
+    session,
     busy = false;
   const active = () => root.isConnected && root.closest('dialog')?.open;
-  const api = globalThis.LanguageModel;
+  const memory = el('memory39');
+  voice(root, input, status);
+  memory.onchange = () => {
+    history = [];
+    ctx.save({ chat39: memory.checked ? [] : undefined }, false);
+  };
+  for (const q of history) {
+    const p = document.createElement('p');
+    p.textContent = q;
+    chat.append(p);
+    const intent = followUp(normalize(q), state.year, previous);
+    previous = intent.kind === 'window' ? intent : null;
+  }
+  if (ctx.pref('power') !== '1')
+    suggest(forYear(state.year), { limit: 3, family: true })
+      .then((rows) => {
+        if (active() && rows.length && !busy && !input.value) {
+          const r = rows[0];
+          root.querySelector('small').textContent +=
+            ' · ' +
+            tr('En famille', 'Family time', 'En familia') +
+            ' ' +
+            r.start +
+            ' → ' +
+            r.end +
+            ' · ' +
+            t('reason', { cost: r.cost, duration: r.n });
+        }
+      })
+      .catch(() => {});
+  const api = offline() ? null : globalThis.LanguageModel;
   if (api?.availability)
     api
       .availability()
@@ -71,6 +123,7 @@ export function assistant(ctx) {
       })
       .catch(() => {});
   model.onclick = async () => {
+    if (offline()) return;
     model.disabled = true;
     status.textContent = t('loading');
     try {
@@ -109,7 +162,7 @@ export function assistant(ctx) {
     chat.append(box);
     chat.scrollTop = chat.scrollHeight;
   }
-  function answer(q) {
+  async function answer(q) {
     const plan = forYear(q.year);
     if (q.year !== state.year && !['compare', 'wrapped'].includes(q.kind)) reply(line(t('year'), q.year));
     if (q.kind === 'wrapped') return wrapped(ctx, q.year);
@@ -193,7 +246,8 @@ export function assistant(ctx) {
       );
     }
     if (q.kind === 'window') {
-      let rows = windows(plan, q);
+      let rows = await suggest(plan, q);
+      if (!active()) return;
       if (!rows.length && q.duration > 3 && q.duration <= 31) {
         for (let n = q.duration - 1; n >= 3 && !rows.length; n--) rows = windows(plan, { ...q, duration: n });
         if (rows.length)
@@ -230,6 +284,10 @@ export function assistant(ctx) {
   }
   el('clear30').onclick = () => {
     if (!busy) {
+      if (memory.checked) {
+        history = [];
+        ctx.save({ chat39: [] }, false);
+      }
       session?.destroy();
       session = null;
       status.textContent = '';
@@ -259,9 +317,33 @@ export function assistant(ctx) {
     question.textContent = text;
     chat.append(question);
     try {
-      const q = followUp(text,state.year,previous);
-      if(q.kind==='window')previous=q;
-      else previous=null;
+      if (memory.checked) {
+        history = [...history, text].slice(-12);
+        ctx.save({ chat39: history }, false);
+      }
+      const normalized = normalize(text);
+      const q = followUp(
+        /^(ajout|cree|add|create|planifi|anade|agrega|crear)/i.test(normalized) ? text : normalized,
+        state.year,
+        previous,
+      );
+      if (
+        await coach(
+          ctx,
+          text,
+          q,
+          (...a) => {
+            if (active()) reply(...a);
+          },
+          el('gpu39')?.checked,
+        )
+      ) {
+        previous = null;
+        return;
+      }
+      if (!active()) return;
+      if (q.kind === 'window') previous = q;
+      else previous = null;
       if (session && q.kind === 'help') {
         try {
           const intent = await session.prompt(
@@ -273,7 +355,7 @@ export function assistant(ctx) {
           status.textContent = t('actionError');
         }
       }
-      if (active()) answer(q);
+      if (active()) await answer(q);
     } catch {
       if (active()) reply(h('actionError'));
     } finally {

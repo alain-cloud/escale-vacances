@@ -23,10 +23,11 @@ import {privacy,startVault,lockTimer} from './components/privacy.js';
 import {decorate,design,zoom} from './components/design.js';
 import {hero,mini,shortcuts} from './components/studio.js';
 let introContext,initial,planRequest=0,lastState,lastLocale,loadTime=0,renderTime=0;
+import {offline,restrict} from './modules/network39.js';
 const snapshots=()=>vault.current().copies;
 function archive(plan){
   const home=vault.current();
-  home.copies=[{date:Date.now(),plan:structuredClone(plan)},...home.copies].slice(0,5);
+  home.copies=[{date:Date.now(),plan:structuredClone(plan)},...home.copies].slice(0,Math.max(1,Math.min(30,Number(preference('keep38'))||5)));
 }
 const stop=()=>{sync?.abort();sync=null;ui.loading=false;};
 const withZones=plan=>({...plan,zones:localData.schoolHolidays?.[plan.year]??{}});
@@ -208,7 +209,7 @@ function render() {
   }
   index = dayIndex(calendarState);
   const zone = state.customArea||zoneName(state.zone,state.territory);
-  $('#header').innerHTML = `<div class="topbar"><a class="brand" href="#main"><img class="brand-icon" src="./assets/escale.svg?v=14" width="43" height="43" alt=""><span>Escale<small>${h('brandSubtitle')} · v3.6.0</small></span></a>
+  $('#header').innerHTML = `<div class="topbar"><a class="brand" href="#main"><img class="brand-icon" src="./assets/escale.svg?v=14" width="43" height="43" alt=""><span>Escale<small>${h('brandSubtitle')} · v3.9.0</small></span></a>
   <nav aria-label="${h('navigation')}"><a href="#planning" class="nav-current">${icon('calendar')}${h('calendar')}</a><a href="#overview" id="overview-link">${icon('compass')}${h('dashboard')}</a><a href="#ponts">${icon('sparkle')}${h('navBridges')}</a><a href="#travel">${h('travel')}</a><a href="#agenda">${icon('list')}${h('agenda')}</a>${native?'':`<a href="#downloads">${icon('download')}${h('downloads')}</a>`}</nav>
   <div class="header-actions">${button('search','search','search','icon-button desktop-search',true)}<div class="language-switch" role="group" aria-label="${h('language')}">${['fr','en','es'].map(code=>`<button type="button" lang="${code}" data-action="language-${code}" aria-pressed="${code===language}">${code.toUpperCase()}</button>`).join('')}</div><button type="button" data-action="export" class="secondary" aria-label="${h('export')}" title="${h('export')}">${icon('download')}${h('export')}</button>${button('settings','settings','settings','icon-button',true)}</div></div>`;
   const mobile=$('#mobile-nav');
@@ -340,7 +341,7 @@ function commit(next) {
   if(preference('autoBackup')==='on'){
     try{
       const latest=snapshots()[0];
-      if(!latest||Date.now()-latest.date>=86400000)archive(state);
+      if(!latest||Date.now()-latest.date>=(Number(preference('hours38'))||24)*3600000)archive(state);
     }catch{notice(t('backupFailed'));}
   }
   vault.record(vault.current(),next);
@@ -596,7 +597,7 @@ function context29(){
         }
       }
       plan.schoolPending=regionalSchool(plan)?.pending;
-      delete plan.kit;delete plan.banner;delete plan.calendars;
+      delete plan.kit;delete plan.banner;delete plan.calendars;delete plan.expedition37;delete plan.chat39;
       return plan;
     }};
 }
@@ -615,6 +616,8 @@ const actions = {
   intelligence31:()=>launch33('intelligence'),
   explorer32:()=>launch33('explorer'),
   wallet33:()=>launch33('wallet'),
+  travel37:async()=>{const {travel37}=await import('./components/travel37.js');travel37({...context29(),live:()=>state})},
+  security38:async()=>{const {security38}=await import('./components/security38.js');security38({...context29(),live:()=>state,archive,exportFile,privacy:actions.privacy,copies:actions.backups})},
   assistant30:async()=> (await import('./components/compass.js')).assistant({...context29(),exportFile,care:actions.careDesk,lab:actions.lab}),
   wrapped30:async()=> (await import('./components/compass.js')).wrapped({...context29(),exportFile}),
   lab:async()=> (await import('./components/lab.js')).lab(context29()),
@@ -910,6 +913,11 @@ document.addEventListener('submit',async event=>{
       if (section==='holidays'&&rows.some(item=>item.date===record.date) ||
           ['schoolHolidays','exclusions'].includes(section)&&rows.some(item=>overlaps(item,record))) throw Error('overlap');
       const next={...state,[section]:[...rows,record]};
+      if(section==='vacations'&&prior&&prior.start!==record.start&&state.expedition37){
+        const delta=(Date.parse(record.start)-Date.parse(prior.start))/86400000;
+        if(add(prior.end,delta)===record.end)next.expedition37=state.expedition37.map(x=>x.id===rowId?
+          {...x,stages:x.stages.map(p=>({...p,date:add(p.date,delta)}))}:x);
+      }
       commit(next);
       if (official) manage(); else dialog.close();
     }
@@ -1035,7 +1043,7 @@ async function watchUpdates() {
   function check(){
     if(document.hidden)return;
     askVersion();
-    if(navigator.onLine && !registration.installing) registration.update().catch(()=>{});
+    if(!offline() && navigator.onLine && !registration.installing) registration.update().catch(()=>{});
   }
   window.addEventListener('online',check);
   window.addEventListener('pageshow',event=>{if(event.persisted)check();});
@@ -1072,6 +1080,19 @@ async function boot() {
   state=vault.current().plan;
   if (!native && 'serviceWorker' in navigator) watchUpdates().catch(()=>{});
   lockTimer();
+  const say=(fr,en,es)=>({fr,en,es}[document.documentElement.lang]||fr);
+  window.addEventListener('storage',ev=>{
+    if(ev.key==='escale-pref:offline38')restrict();
+    if(ev.key==='escale-revision38')notice(say('Modifications dans un autre onglet. Rechargez avant de modifier.','Changed in another tab. Reload before editing.','Cambios en otra pestaña. Recarga antes de editar.'));
+  });
+  for(const name of ['click','auxclick'])document.addEventListener(name,ev=>{
+    const a=ev.target.closest?.('a[href]');
+    if(offline()&&a&&a.origin!==location.origin&&!['blob:','data:'].includes(a.protocol)){
+      ev.preventDefault();ev.stopImmediatePropagation();notice(say('Mode hors ligne','Offline mode','Modo sin conexión'));
+    }
+  },true);
+  if(preference('remind38')&&Date.now()-(snapshots()[0]?.date||0)>Number(preference('remind38'))*86400000)notice(t('makeCopy'));
+  navigator.storage?.estimate?.().then(d=>{if(d.quota&&d.quota-d.usage<52428800)notice(say('Espace faible. Exportez une copie.','Low storage. Export a copy.','Poco espacio. Exporta una copia.'))}).catch(()=>{});
   enhancements(actions,()=>ui.view);
   render();
   const incoming=()=>{

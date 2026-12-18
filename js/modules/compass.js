@@ -68,7 +68,7 @@ export function parse(text, current) {
     kind,
     duration: Number(s.match(/\b(\d{1,2})\s*(?:jours?|days?|dias?)/)?.[1] ?? 0),
     limit: Number(
-      s.match(/(?:pos\w*|using|con|use|only|seulement|solo)\s+(?:seulement |only )?(\d{1,2})\b/)?.[1] ??
+      s.match(/(?:pos\w*|using|con|avec|with|use|only|seulement|solo)\s+(?:seulement |only )?(\d{1,2})\b/)?.[1] ??
         s.match(/(\d+)\s*(?:cp|rtt)/)?.[1] ??
         35,
     ),

@@ -1,3 +1,4 @@
+import {remote,offline} from '../modules/network39.js';
 import {add,bounds,days,valid} from './dates.js';
 import {easter} from './holidays.js';
 
@@ -50,7 +51,7 @@ const hebcalNames = [
 /** Fetch supported diaspora observances from Hebcal, using bilingual message keys. */
 export async function fetchJewishDates(year,signal) {
   const params=new URLSearchParams({v:'1',cfg:'json',year:String(year),maj:'on',min:'on',mf:'on',i:'off',c:'off'});
-  const response=await fetch('https://www.hebcal.com/hebcal?'+params,{signal});
+  const response=await remote('https://www.hebcal.com/hebcal?'+params,{signal});
   if (!response.ok) throw Error(response.status);
   const {items}=await response.json();
   if (!Array.isArray(items)) throw Error('Hebcal');

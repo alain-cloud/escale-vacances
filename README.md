@@ -14,7 +14,7 @@ French planning guides · [School holidays by zone and academy](https://escale.a
 
 Escale uses French, English or Spanish based on your browser language, with French as the fallback. Your selection is saved on this device. Choose **EN** to follow the English instructions below. Escale saves your plans on the device you use. Export a JSON backup before changing devices or clearing browser data.
 
-[Compare years](#compare-two-years) · [Heatmap](#leave-heatmap) · [Installation](#installation) · [Planning](#plan-your-year) · [Search](#global-search-and-filters) · [Rescheduling](#move-leave-and-trips) · [Calendars](#google-calendar-and-outlook) · [Notifications](#browser-reminders) · [Travel](#travel-planning) · [Sharing](#share-a-plan-with-family) · [Dashboard](#dashboard) · [Annual planner](#annual-planner) · [Leave calculations](#how-leave-is-counted) · [Calendar data](#calendar-data) · [Backups](#backups-and-exports) · [Development](#local-development) · [Mobile builds](#mobile-builds) · [Deployment](#github-pages-deployment) · [Troubleshooting](#troubleshooting)
+[Compare years](#compare-two-years) · [Heatmap](#leave-heatmap) · [Installation](#installation) · [Planning](#plan-your-year) · [Search](#global-search-and-filters) · [Rescheduling](#move-leave-and-trips) · [Calendars](#google-calendar-and-outlook) · [Notifications](#browser-reminders) · [Travel](#travel-planning) · [Sharing](#share-a-plan-with-family) · [Dashboard](#dashboard) · [Annual planner](#annual-planner) · [Leave calculations](#how-leave-is-counted) · [Calendar data](#calendar-data) · [Backups](#backups-and-exports) · [Architecture](#architecture) · [Development](#local-development) · [Mobile builds](#mobile-builds) · [Deployment](#github-pages-deployment) · [Troubleshooting](#troubleshooting)
 
 ## Web 3.1 · Leave review and Escale AI
 
@@ -503,6 +503,70 @@ The optional vacation object field `travel` contains `destination`, `stops`, `bo
 Optional vacation fields include `status` (requested, approved or rejected), `actual` (nonnegative total in the selected currency) and `due` (payment date). The optional `annual` object maps year strings to `cap` (amount or null), `daily`, `reserve` and three booleans named `priority`, `summer` and `care`. Optional `variants` store the three strategy overrides. Vacation records can also hold `slot` and `finance`. Parent records can specify `accrual`, `carry` and `expiry`. Existing version 1.0 files remain readable.
 
 All six collections are arrays. IDs must be unique within each collection that uses them. Allowances and budget amounts must be nonnegative. The validator reports the first invalid section.
+
+## Architecture
+
+Escale runs as a single page in the browser. GitHub Pages serves the same static files to everyone. Each browser profile keeps its own workspace, so opening the same URL on a second device starts a separate plan. To move a plan, [export and import a backup](#backups-and-exports).
+
+[![Escale web architecture. GitHub Pages delivers the app to the browser. The browser manages the interface, calculations, local storage and direct requests to external providers.](docs/architecture.svg)](docs/architecture.svg)
+
+[Open the full-size diagram](docs/architecture.svg) · [Browse the source files](#repository-guide)
+
+### How the parts fit together
+
+| Responsibility | Implementation | Design choice |
+| --- | --- | --- |
+| Delivery | [GitHub Pages](#github-pages-deployment), [index.html](index.html), [styles](css/styles.css) | A push to `main` publishes HTML, CSS, JavaScript and data from the repository root. No web build or application server is required. |
+| Interaction | [App controller](js/app.js), [components](js/components/), [translations](js/i18n/) | The controller coordinates the active plan, navigation and undo history. Panels open on the same page. [Leave review, Explorer and Wallet](js/components/hub33.js) load on demand. |
+| Calculations | [Planning rules](js/modules/planner33.js), [optimizer](js/modules/optimizer.js), [finance](js/modules/finance.js) | Browser modules calculate results locally. Web Workers handle [optimization](js/modules/worker.js), [route scenarios](js/modules/routesWorker.js) and [planning hints](js/modules/worker33.js) away from the interface thread. |
+| Offline delivery | [Service worker](service-worker.js), [bundled datasets](data/) | The service worker caches release files and serves them offline. It downloads the larger receipt recognition files on the first scan. |
+| Native packaging | [Capacitor](capacitor.config.json), [mobile preparation](scripts/prepare-mobile.mjs) | Android and iOS Simulator builds bundle a copy of the web files. Publishing the website does not replace an installed native build. |
+
+### What happens when you edit a plan
+
+The interface can display a change while the local write is still pending. If a save fails, Escale warns the user and defers automatic reloads to protect the open session.
+
+```mermaid
+sequenceDiagram
+    actor User
+    participant UI as Calendar
+    participant App as js/app.js
+    participant Vault as Local vault
+    participant DB as IndexedDB
+    User->>UI: Save a leave period
+    UI->>App: Submit the proposed plan
+    App->>App: Validate and update undo history
+    App->>Vault: Queue a workspace snapshot
+    App-->>UI: Render the updated calendar
+    Vault->>Vault: Compact and optionally encrypt
+    Vault->>DB: Check revision and write in one transaction
+    alt Write committed
+        DB-->>Vault: Confirm new revision
+        Vault-->>App: Save complete
+    else Revision conflict or storage error
+        DB-->>Vault: Abort transaction
+        Vault-->>App: Report failure
+        App-->>User: Show save warning
+    end
+```
+
+### Data boundaries and offline behavior
+
+| Browser storage | Contents | What to keep in mind |
+| --- | --- | --- |
+| IndexedDB | [Local vault](js/modules/vault.js) with household plans and recovery snapshots | Enabling protection encrypts the workspace with AES-GCM. A revision check prevents a stale tab from silently overwriting a newer save. |
+| localStorage | [Preferences](js/app.js) and [cached calendar responses](js/modules/storage.js) | These entries are outside the encrypted workspace. |
+| Cache Storage | Versioned site files, bundled data and a separate OCR cache | Updating the site replaces old release caches independently of the vault. Clearing all site data can erase every local copy of a plan. |
+
+On a new release, the service worker checks the entry point and fills the new cache before activation. The [update handler](js/app.js) waits for open editors and pending saves before reloading. An interrupted installation leaves the previous cached release available. A local snapshot shares the same device as the plan, so keep an exported backup elsewhere.
+
+### What leaves the device
+
+There is no Escale account server or automatic upload of the workspace. The browser can still contact external services directly.
+
+- **Calendar refresh** requests [school dates](js/modules/school.js), [public holidays](js/modules/holidays.js) and [religious dates](js/modules/religious.js) using the relevant calendar parameters. Offline coverage depends on the selected year, territory and available cached or bundled data.
+- **Travel and currency tools** can send a place name or coordinates to [geocoding, weather and map providers](js/components/travel.js) and a currency pair to [Frankfurter](js/components/finance.js). The Explorer globe and monthly climate comparisons use bundled data.
+- **Calendar handoff** opens [Google Calendar or Outlook](js/modules/integrations.js) with the selected event details in the link. The user completes the action at the provider. Receipt images are processed [locally](js/components/kit.js).
 
 ## Local development
 

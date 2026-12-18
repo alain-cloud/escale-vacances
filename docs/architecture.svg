@@ -1,0 +1,94 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1080" height="760" viewBox="0 0 1080 760" role="img" aria-labelledby="title description">
+  <title id="title">Escale | Web architecture</title>
+  <desc id="description">GitHub Pages delivers the static planner. Within the browser, the app coordinates the UI, planning modules and workers. IndexedDB stores plans, localStorage holds preferences and cached responses, and Cache Storage holds application files. The browser contacts external providers directly for selected features.</desc>
+  <defs>
+    <marker id="arrow" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto-start-reverse"><path fill="#2063bb" d="M0 0L7 3.5 0 7Z"/></marker>
+    <marker id="external" markerWidth="7" markerHeight="7" refX="6" refY="3.5" orient="auto-start-reverse"><path fill="#974910" d="M0 0L7 3.5 0 7Z"/></marker>
+    <style>
+      text {font:17px Arial,sans-serif;fill:#344e70}
+      .heading {font:bold 30px Georgia,serif;fill:#102d56}
+      .label {font:bold 15px Arial,sans-serif;letter-spacing:1.6px;fill:#1657a8}
+      .name {font:bold 20px Arial,sans-serif;fill:#102d56}
+      .white {fill:white}
+      .box {fill:white;stroke:#b7d1ef;stroke-width:1.5}
+      .link {fill:none;stroke:#2063bb;stroke-width:2.4;marker-end:url(#arrow)}
+      .both {marker-start:url(#arrow)}
+      .remote {fill:#89420d}
+    </style>
+  </defs>
+  <rect width="1080" height="760" rx="22" fill="#f7faff"/>
+  <g transform="translate(30 12)">
+    <circle cx="23" cy="23" r="23" fill="#0878ef"/>
+    <circle cx="34" cy="13" r="6" fill="#ffd45c"/>
+    <path d="M21 5L8 27 21 24ZM24 11V24L36 26Z M7 30H39L32 36H15Z" fill="white"/>
+  </g>
+  <text x="90" y="46" class="heading">Escale | Web architecture</text>
+  <text x="1048" y="43" text-anchor="end" class="label">SINGLE PAGE  /  LOCAL DATA</text>
+  <rect x="30" y="78" width="1020" height="82" rx="14" class="box"/>
+  <text x="52" y="111" class="name">GitHub repository</text>
+  <text x="52" y="138">main branch · site root</text>
+  <path class="link" d="M263 119H343"/>
+  <text x="370" y="111" class="name">GitHub Pages</text>
+  <text x="370" y="138">escale.alaeddinenajjar.com</text>
+  <path class="link" d="M612 119H683"/>
+  <text x="709" y="111" class="name">Static release</text>
+  <text x="709" y="138">HTML · CSS · JS · JSON · assets</text>
+  <rect x="30" y="206" width="742" height="526" rx="17" fill="#e7f1ff" stroke="#b7d1ef"/>
+  <text x="52" y="238" class="label">ON DEVICE  /  BROWSER OR INSTALLED PWA</text>
+  <path class="link" d="M881 160V182H645V258"/>
+  <text x="704" y="203" class="label">HTTPS</text>
+  <rect x="50" y="262" width="215" height="110" rx="12" class="box"/>
+  <text x="66" y="293" class="name">Single page</text>
+  <text x="66" y="321">Calendar · forms</text>
+  <text x="66" y="346">Tools · FR / EN / ES</text>
+  <path class="link both" d="M271 317H314"/>
+  <rect x="320" y="262" width="202" height="110" rx="12" fill="#115bb7"/>
+  <text x="336" y="293" class="name white">js/app.js</text>
+  <text x="336" y="321" class="white">Events · state</text>
+  <text x="336" y="346" class="white">Validation · undo</text>
+  <rect x="542" y="262" width="210" height="110" rx="12" class="box"/>
+  <text x="558" y="293" class="name">Service worker</text>
+  <text x="558" y="321">Offline loading</text>
+  <text x="558" y="346">Release updates</text>
+  <path class="link both" d="M420 378V411"/>
+  <rect x="50" y="417" width="472" height="128" rx="12" class="box"/>
+  <text x="66" y="448" class="name">Feature modules and Web Workers</text>
+  <text x="66" y="477">Leave review · Escale AI · Explorer · Wallet</text>
+  <text x="66" y="503">Calendar rules · trip planning · local OCR</text>
+  <text x="66" y="528">Background calculations and suggestions</text>
+  <path class="link both" d="M155 551V601"/>
+  <path class="link both" d="M402 551V601"/>
+  <path class="link both" d="M645 378V601"/>
+  <text x="167" y="582" class="label">VAULT</text>
+  <text x="415" y="582" class="label">SETTINGS</text>
+  <text x="659" y="582" class="label">FILES</text>
+  <rect x="50" y="607" width="215" height="104" rx="12" class="box"/>
+  <text x="66" y="638" class="name">IndexedDB</text>
+  <text x="66" y="665">Plans · snapshots</text>
+  <text x="66" y="690">Optional encryption</text>
+  <rect x="282" y="607" width="240" height="104" rx="12" class="box"/>
+  <text x="298" y="638" class="name">localStorage</text>
+  <text x="298" y="665">Preferences</text>
+  <text x="298" y="690">Cached calendar data</text>
+  <rect x="542" y="607" width="210" height="104" rx="12" class="box"/>
+  <text x="558" y="638" class="name">Cache Storage</text>
+  <text x="558" y="665">Site files · datasets</text>
+  <text x="558" y="690">OCR on first use</text>
+  <rect x="813" y="262" width="237" height="449" rx="14" fill="#fff5e6" stroke="#edc693"/>
+  <text x="831" y="295" class="label remote">EXTERNAL SERVICES</text>
+  <text x="831" y="339" class="name">Calendars</text>
+  <text x="831" y="367">French public APIs</text>
+  <text x="831" y="391">Hebcal</text>
+  <text x="831" y="440" class="name">Weather and maps</text>
+  <text x="831" y="467">Open-Meteo</text>
+  <text x="831" y="491">OpenStreetMap</text>
+  <text x="831" y="540" class="name">Exchange rates</text>
+  <text x="831" y="567">Frankfurter</text>
+  <path stroke="#edc693" d="M831 593H1032"/>
+  <text x="831" y="629" class="name">Calendar links</text>
+  <text x="831" y="657">Google Calendar</text>
+  <text x="831" y="681">Outlook · Microsoft 365</text>
+  <path fill="none" d="M528 481H807" stroke="#974910" stroke-dasharray="7 6" stroke-width="2.5" marker-start="url(#external)" marker-end="url(#external)"/>
+  <rect x="552" y="437" width="191" height="38" rx="7" fill="#e7f1ff"/>
+  <text x="647" y="463" text-anchor="middle" class="remote">Network requests</text>
+</svg>

@@ -19,6 +19,7 @@ jobs:
           node-version: '24'
           cache: npm
       - run: npm ci
+      - run: node scripts/optimize.mjs --check
       - run: npm test
       - run: npm run mobile:prepare && npx --no-install cap sync ios
       - name: Compile Escale for iOS Simulator
@@ -39,7 +40,9 @@ jobs:
           test "$(plutil -extract CFBundleIdentifier raw "$app/Info.plist")" = fr.escale.vacances
           test "$(plutil -extract CFBundleShortVersionString raw "$app/Info.plist")" = "$(node -p "require('./package.json').version")"
           test -s "$app/public/js/components/travel.js"
-          test -s "$app/public/index.html"
+          for file in index.html js/app.min.js css/styles.min.css js/components/{deck36,panels36,family36,qr36}.js js/modules/{smart36,worker36,suggestions36}.js; do
+            cmp "$file" "$app/public/$file"
+          done
           test -s "$app/public/data/vacances-regionales.json"
           test -s "$app/public/js/i18n/en.json"
           xcrun vtool -show-build "$app/App" | grep IOSSIMULATOR
@@ -52,13 +55,20 @@ jobs:
           xcrun simctl install "$device" "$app"
           for attempt in 1 2; do
             xcrun simctl launch "$device" fr.escale.vacances
-            sleep 15
-            xcrun simctl io "$device" screenshot "$RUNNER_TEMP/launch-$attempt.png"
+            # A fresh simulator can still be starting WebKit at the first capture.
+            shot="$RUNNER_TEMP/launch-$attempt.png"
+            for interval in 15 10 10 15 20 30; do
+              sleep "$interval"
+              xcrun simctl io "$device" screenshot "$shot"
+              if [[ $(stat -f%z "$shot") -gt 120000 ]]; then break; fi
+            done
+            test "$(stat -f%z "$shot")" -gt 120000
             sleep 1
             xcrun simctl io "$device" screenshot "$RUNNER_TEMP/launch-$attempt-motion.png"
             xcrun simctl terminate "$device" fr.escale.vacances
           done
       - uses: actions/upload-artifact@v6
+        if: always()
         with:
           name: Simulator-screenshots
           path: ${{ runner.temp }}/launch-*.png

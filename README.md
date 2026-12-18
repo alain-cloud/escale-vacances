@@ -4,15 +4,15 @@
 
 Escale helps families find time off together. Start with school breaks and working days, compare possible dates, check childcare and leave balances, then plan the trip and its budget. The planner runs on one static page. Your household stays in this browser or app unless you choose to share or export data.
 
-**Web and PWA 3.6.0** · [Android and iOS Simulator 3.3.0](https://github.com/alain-cloud/escale-vacances/releases/tag/v3.3.0) · English, French and Spanish · No account or application server
+**Web and PWA 3.6.0** · [Android and iOS Simulator 3.6.0](https://github.com/alain-cloud/escale-vacances/releases/tag/v3.6.0) · English, French and Spanish · No account or application server
 
 ## Features
 
 | What you want to do | Where to start | Available on |
 | --- | --- | --- |
-| Choose widgets, favorites and shortcuts | [My space and Commands](#my-space-and-commands) | Web 3.4+ |
-| Compare leave variants, project balances, import calendars or draft a request | [Smart calendar](#smart-calendar) | Web 3.5+ |
-| See who is free, resolve childcare gaps and exchange selected changes | [Family Hub](#family-hub) and [encrypted sharing](#encrypted-family-exchange) | Web 3.6 |
+| Choose widgets, favorites and shortcuts | [My space and Commands](#my-space-and-commands) | Web and native |
+| Compare leave variants, project balances, import calendars or draft a request | [Smart calendar](#smart-calendar) | Web and native |
+| See who is free, resolve childcare gaps and exchange selected changes | [Family Hub](#family-hub) and [encrypted sharing](#encrypted-family-exchange) | Web and native |
 | Plan around French school breaks, public holidays and custom schedules | [Calendar data](#calendar-data), [leave rules](#how-leave-is-counted) and [care simulator](#family-schedules-and-care) | Web and native |
 | Find long weekends, compare years and visualize busy periods | [Leave review](#leave-review), [annual planner](#annual-planner), [comparison](#compare-two-years) and [heatmap](#leave-heatmap) | Web and native |
 | Ask about dates or revisit the year | [Escale AI](#escale-ai) and [Escale Wrapped](#escale-wrapped) | Web and native |
@@ -66,13 +66,13 @@ GitHub Pages delivers the application files. The browser does the calculations a
 | Platform | How to get started |
 | --- | --- |
 | Desktop or mobile browser | Open [Escale](https://escale.alaeddinenajjar.com/) and let the first online load finish so the browser can cache the app for offline use. |
-| Android 7 or later | Download the [Android test APK](https://github.com/alain-cloud/escale-vacances/releases/download/v3.3.0/Escale-Android.apk), open it and follow the Android installation prompts. This build uses a debug signature. If you grant temporary installation permission to your browser or file manager, revoke it afterward. |
+| Android 7 or later | Download the [Android test APK](https://github.com/alain-cloud/escale-vacances/releases/download/v3.6.0/Escale-Android.apk), open it and follow the Android installation prompts. This build uses a debug signature. If you grant temporary installation permission to your browser or file manager, revoke it afterward. |
 | iPhone or iPad | Open [Escale in Safari](https://escale.alaeddinenajjar.com/), tap **Share → Add to Home Screen**, enable **Open as Web App** if offered, then tap **Add**. Launch the home-screen app once while online. |
-| iOS Simulator on an Apple Silicon Mac | Download the [arm64 simulator ZIP](https://github.com/alain-cloud/escale-vacances/releases/download/v3.3.0/Escale-iOS-Simulator-arm64.zip), unzip it, start an iPhone simulator in Xcode 26 or later and drag `App.app` onto the simulator. |
+| iOS Simulator on an Apple Silicon Mac | Download the [arm64 simulator ZIP](https://github.com/alain-cloud/escale-vacances/releases/download/v3.6.0/Escale-iOS-Simulator-arm64.zip), unzip it, start an iPhone simulator in Xcode 26 or later and drag `App.app` onto the simulator. |
 
 **Physical iPhones and iPads** can use the home-screen web app. The ZIP runs only in the simulator. A native device release requires Apple signing and a distribution channel such as TestFlight or the App Store.
 
-The [published packages](https://github.com/alain-cloud/escale-vacances/releases/tag/v3.3.0) are **3.3.0, build 12**. The [Android](android/app/build.gradle) and [iOS](ios/App/App.xcodeproj/project.pbxproj) source projects target **3.6.0, build 13**. The native downloads do not yet include My space, Smart calendar or Family Hub. Use the web app for those tools. On Android, install over the previous official APK to retain data. Export a backup first.
+The [published packages](https://github.com/alain-cloud/escale-vacances/releases/tag/v3.6.0) and both source projects ([Android](android/app/build.gradle) and [iOS](ios/App/App.xcodeproj/project.pbxproj)) use **3.6.0, build 13**. Both packages include My space, Smart calendar and Family Hub. Export an encrypted backup first. On Android, install over the previous official APK to retain local data. Scanning a family QR link opens the web planner in your browser. Use the encrypted family file to import directly in the native app.
 
 The browser language selects French, English or Spanish, with French as the fallback. The language switch stores your choice on the device.
 
@@ -136,7 +136,7 @@ On screens up to 900 pixels wide, use the fixed bottom bar to reach **Calendar**
 
 ## Global search and filters
 
-Open **Search** using the magnifying glass or the bottom bar. Press **/** outside a text field. On web 3.6, **Ctrl + K** or **Command + K** opens the command palette. Search runs locally and works offline after the first successful load.
+Open **Search** using the magnifying glass or the bottom bar. Press **/** outside a text field. In 3.6, **Ctrl + K** or **Command + K** opens the command palette. Search runs locally and works offline after the first successful load.
 
 - Combine words from titles, family member names, notes, dates, destinations, itinerary stops, booking references and packing items. Matching ignores case and accents. For example, entering `evian hotel` can find a trip to Évian with a Hôtel booking.
 - Select the active year or **All saved years**. Public and school holidays come from the loaded calendar. Religious observances appear when their layer is enabled. The year view lists recurring occurrences. All saved years lists each series once unless you specify a bounded range of up to 366 days.
@@ -392,11 +392,11 @@ The heatmap asks how much shared time off one additional leave date would create
 - Grey marks dates already free. Pink marks blackouts. Stripes indicate insufficient allowance or no parent.
 - Each date is evaluated independently, including past dates for comparison. The map does not book leave or apply the annual planner’s optional budget and reserve targets.
 
-The comparison runs in the browser and works with cached or bundled data offline. Both v3.3.0 apps include year comparison and the heatmap.
+The comparison runs in the browser and works with cached or bundled data offline. Both v3.6.0 apps include year comparison and the heatmap.
 
 ## Escale AI
 
-Use the [web planner](https://escale.alaeddinenajjar.com/), the installed PWA or either [mobile build](https://github.com/alain-cloud/escale-vacances/releases/tag/v3.3.0). **Animate sky** is on by default. Escale respects a saved opt-out, low-power mode and reduced-motion preferences. The optional on-device AI model depends on browser or WebView support. The built-in assistant works offline. No sign-in, API key or application server is required.
+Use the [web planner](https://escale.alaeddinenajjar.com/), the installed PWA or either [mobile build](https://github.com/alain-cloud/escale-vacances/releases/tag/v3.6.0). **Animate sky** is on by default. Escale respects a saved opt-out, low-power mode and reduced-motion preferences. The optional on-device AI model depends on browser or WebView support. The built-in assistant works offline. No sign-in, API key or application server is required.
 
 Select **Escale AI** below the banner. Use a suggestion or type a question in English, French or Spanish. The selected year is the default. Specify another year to inspect it. You can refine a leave search in the same dialog on web and mobile.
 
@@ -802,11 +802,11 @@ On Windows use `gradlew.bat :app:assembleDebug`. The output is `android/app/buil
 
 On macOS with Xcode 26 or later, run `npm run ios:open`. Let Swift Package Manager resolve dependencies, choose the **App** scheme and select a simulator. For a physical device or distribution archive, select an Apple team in **Signing & Capabilities** and verify that the team can use `fr.escale.vacances`.
 
-For a downloadable simulator build, open **Actions → Build iOS Simulator app → Run workflow** on GitHub. The [workflow](.github/workflows/ios-simulator.yml) builds an unsigned arm64 simulator app, checks the bundle identifier, platform and embedded assets, launches the app twice on an iPhone simulator and captures two screenshots one second apart on each launch to check sky motion, then uploads an artifact containing `Escale-iOS-Simulator-arm64.zip`.
+For a downloadable simulator build, open **Actions → Build iOS Simulator app → Run workflow** on GitHub. The [workflow](.github/workflows/ios-simulator.yml) builds an unsigned arm64 simulator app, checks the bundle identifier, platform and embedded assets, launches the app twice on an iPhone simulator and waits for a rendered screen and captures two screenshots one second apart on each launch to check sky motion, then uploads an artifact containing `Escale-iOS-Simulator-arm64.zip`.
 
 ### Native startup and recovery
 
-If Android only shows the banner and empty panels, install the new APK over the previous official test build. Keep the existing app and its storage in place. The 3.3.0 APK uses the same signing certificate as 3.0.1. If installation fails, avoid uninstalling or clearing storage until you have a backup.
+If Android only shows the banner and empty panels, install the new APK over the previous official test build. Keep the existing app and its storage in place. Upgrade using an APK signed with the same certificate. If installation fails, avoid uninstalling or clearing storage until you have a backup.
 
 The native app now opens the planner independently of the export plugins. A startup recovery panel offers a retry and a link to the web version. Browser and app storage are separate. A browser session does not automatically recover a native plan.
 

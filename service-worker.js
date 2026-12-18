@@ -1,4 +1,4 @@
-const VERSION = 43;
+const VERSION = 44;
 const CACHE = 'escale-shell-v'+VERSION;
 const scope = self.registration.scope;
 const index = new URL('index.html',scope).href;
@@ -10,7 +10,7 @@ const shell = [
   'js/components/compass.js','js/modules/compass.js','data/world.json','js/components/design.js','js/components/localMedia.js','js/components/lab.js','js/components/kit.js',
   'js/modules/routes.js','js/modules/routesWorker.js','js/modules/tripKit.js',
   'assets/escale-blue.png','favicon.ico','apple-touch-icon.png',
-  'index.html','manifest.webmanifest','css/styles.min.css?v=43',
+  'index.html','manifest.webmanifest','css/styles.min.css?v=44',
   'assets/escale.svg?v=14','assets/riviera.webp',
   ...[180,192,512].map(size=>'assets/escale-icon-'+size+'.png'),
   'js/components/calendar.js?v=38','js/app.min.js?v='+VERSION,'js/ui.js?v=31','js/components/eventForm.js','js/components/care.js','js/components/privacy.js','js/components/studio.js','js/components/landscape.js','js/components/finance.js','js/components/workspace.js',
